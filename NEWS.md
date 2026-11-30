@@ -8,6 +8,7 @@
 
 ## Bug Fixes
 
+* Backslashes in an abstract, such as those of LaTeX maths, are no longer lost on the certificate page.
 * The licence links on the Wikibase `Project:Copyrights` page render as links instead of raw wikitext.
 * `register_render()` fails after writing every page when a service did not answer, such as OSF during an outage, so CI commits no incomplete register (register#247).
 * The OpenAlex search for a paper without a DOI uses the author filter OpenAlex still supports, so these searches no longer always fail.

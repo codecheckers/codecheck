@@ -319,7 +319,9 @@ render_cert_html <- function(cert_id, repo_link, download_cert_status, cert_type
   # Creating html document yml with breadcrumbs and schema.org metadata
   create_cert_page_section_files(output_dir, cert_id, cert_type, cert_venue, repo_link, openalex_id,
                                  abstract_data, cert_title)
-  generate_html_document_yml(output_dir)
+  # without raw_tex, Pandoc keeps TeX commands outside of maths, e.g. in an
+  # abstract, as text instead of silently dropping them
+  generate_html_document_yml(output_dir, md_extensions = "-raw_tex")
 
   yaml_path <- normalizePath(file.path(getwd(), file.path(output_dir, "html_document.yml")))
 

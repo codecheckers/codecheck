@@ -667,7 +667,9 @@ add_abstract <- function(repo_link, md_content, abstract_data = NULL){
   abstract_source_hyperlink <- paste0("[", abstract$source, "](", platform_link,")")
 
   md_content <- gsub("\\$abstract_source\\$", abstract_source_hyperlink, md_content)
-  md_content <- gsub("\\$abstract_content\\$", abstract$text, md_content)
+  # a literal replacement: as a regular expression one, the backslashes of the
+  # abstract, e.g. of LaTeX maths, would be lost
+  md_content <- gsub("$abstract_content$", abstract$text, md_content, fixed = TRUE)
   return(md_content)
 }
 

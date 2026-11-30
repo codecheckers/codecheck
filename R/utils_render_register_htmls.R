@@ -2,7 +2,8 @@
 #' and postfix.html files.
 #'
 #' @param output_dir The output directory where the html_document needs to be saved.
-generate_html_document_yml <- function(output_dir) {
+#' @param md_extensions Optional Pandoc Markdown extensions for the page, e.g. "-raw_tex".
+generate_html_document_yml <- function(output_dir, md_extensions = NULL) {
   output_dir <- file.path(getwd(), output_dir)
 
   # Build full paths to section files
@@ -28,6 +29,9 @@ generate_html_document_yml <- function(output_dir) {
       lib_dir: libs",
     header_path, prefix_path, postfix_path
   )
+  if (!is.null(md_extensions)) {
+    yaml_content <- sprintf("%s\n      md_extensions: '%s'", yaml_content, md_extensions)
+  }
   writeLines(yaml_content, file.path(output_dir, "html_document.yml"))
 }
 
