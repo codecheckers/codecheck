@@ -1,9 +1,22 @@
 # Changelog
 
-## codecheck 0.33.0.9000
+## codecheck 0.34.0
 
 ### New Features
 
+- A licensing page lists the register’s licences and data sources,
+  linked from page footers and the JSON-LD of detail pages
+  (register#225). New
+  [`create_licensing_page()`](http://codecheck.org.uk/codecheck/reference/create_licensing_page.md).
+- Page footers name only the licence of the register data, no longer
+  also that of the page text (register#225).
+- Certificate pages credit the abstract’s source with a link to the
+  licensing page, and show the paper’s open licence where known
+  (register#225).
+- A certificate’s JSON and JSON-LD record the abstract’s source record
+  and the paper’s licence and spell the source “Crossref”, after one
+  [`register_clear_cache()`](http://codecheck.org.uk/codecheck/reference/register_clear_cache.md)
+  (register#225).
 - The register data is published under CC0 1.0 instead of ODC-By, in the
   FAIR Signposting links, the page footers and the Wikibase
   `Project:Copyrights` page (register#225).
@@ -14,6 +27,10 @@
 
 ### Bug Fixes
 
+- Footer links with an icon no longer underline the gap after the icon,
+  and no longer wrap between icon and text (register#225).
+- Backslashes in an abstract, such as those of LaTeX maths, are no
+  longer lost on the certificate page.
 - The licence links on the Wikibase `Project:Copyrights` page render as
   links instead of raw wikitext.
 - [`register_render()`](http://codecheck.org.uk/codecheck/reference/register_render.md)

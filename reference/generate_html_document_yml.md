@@ -6,7 +6,7 @@ index header, prefix and postfix.html files.
 ## Usage
 
 ``` r
-generate_html_document_yml(output_dir)
+generate_html_document_yml(output_dir, md_extensions = NULL)
 ```
 
 ## Arguments
@@ -14,3 +14,7 @@ generate_html_document_yml(output_dir)
 - output_dir:
 
   The output directory where the html_document needs to be saved.
+
+- md_extensions:
+
+  Optional Pandoc Markdown extensions for the page, e.g. "-raw_tex".

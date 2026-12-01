@@ -25,7 +25,8 @@ cached_lookup(key, dirs, lookup, counts = TRUE)
 - lookup:
 
   Function of no arguments returning a list with elements \`status\`
-  ("found", "absent" or "failed") and \`value\`
+  ("found", "absent" or "failed") and \`value\`; a result that is usable
+  but incomplete can add \`cache = FALSE\` so it is not stored
 
 - counts:
 

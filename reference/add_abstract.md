@@ -24,7 +24,9 @@ add_abstract(repo_link, md_content, abstract_data = NULL)
 
 - abstract_data:
 
-  Optional pre-resolved abstract (list with \`source\`/\`text\`, see
+  Optional pre-resolved abstract (as from
+  [`get_abstract`](http://codecheck.org.uk/codecheck/reference/get_abstract.md),
+  see
   [`resolve_external_field`](http://codecheck.org.uk/codecheck/reference/resolve_external_field.md));
   when \`NULL\`, looked up here directly.
 

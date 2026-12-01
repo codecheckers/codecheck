@@ -18,4 +18,5 @@ get_abstract_text_crossref_result(register_repo)
 ## Value
 
 A list with \`status\` ("found", "absent" or "failed") and \`value\`,
-the abstract text as a string or NULL
+the abstract text as a string or NULL; for a known DOI also \`license\`
+(see \`crossref_license()\`) and, with an abstract, \`record_url\`

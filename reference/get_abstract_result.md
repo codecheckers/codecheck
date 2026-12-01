@@ -22,5 +22,5 @@ get_abstract_result(register_repo)
 ## Value
 
 A list with \`status\` ("found", "absent" or "failed") and \`value\`,
-the latter being the \`source\`/\`text\` list described in
+the latter being the list described in
 [`get_abstract`](http://codecheck.org.uk/codecheck/reference/get_abstract.md)

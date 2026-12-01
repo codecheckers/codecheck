@@ -18,4 +18,5 @@ get_abstract_text_openalex_result(register_repo)
 ## Value
 
 A list with \`status\` ("found", "absent" or "failed") and \`value\`,
-the abstract text as a string or NULL
+the abstract text as a string or NULL; where the record was read also
+\`license\` (see \`openalex_license()\`) and \`record_url\`

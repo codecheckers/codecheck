@@ -264,6 +264,9 @@
 - [`create_index_section_files()`](http://codecheck.org.uk/codecheck/reference/create_index_section_files.md)
   : Creates index postfix, prefix and the header
 
+- [`create_licensing_page()`](http://codecheck.org.uk/codecheck/reference/create_licensing_page.md)
+  : Generate the licensing page of the register
+
 - [`create_md_table()`](http://codecheck.org.uk/codecheck/reference/create_md_table.md)
   : Creates a markdown table from a register template Adds title to the
   markdown and adjusts the column widths of the table before returning
