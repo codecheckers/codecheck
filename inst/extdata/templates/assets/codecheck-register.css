@@ -685,3 +685,29 @@ table thead th[data-sort].sorting-desc::after {
     border-left: 4px solid #008033;
     padding-left: 0.75rem;
 }
+
+/* Footer links with an icon: an inline block with a margin, not a space, so
+   nothing is underlined before the text. Browsers may wrap next to an inline
+   block even at a non-breaking space, hence nowrap. */
+.footer-icon-link {
+    white-space: nowrap;
+}
+
+.footer-icon {
+    display: inline-block;
+    margin-right: 0.25em;
+}
+
+/* Licensing page and the scales icon linking to it */
+.license-link {
+    text-decoration: none;
+}
+
+.licensing-container {
+    max-width: 50rem;
+    margin-top: 1.5rem;
+}
+
+.licensing-container section {
+    margin-top: 1.5rem;
+}

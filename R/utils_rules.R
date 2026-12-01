@@ -31,18 +31,7 @@ generate_rules_pages <- function(output_dir = "docs", rules_dir = ".") {
     system.file("extdata", "templates/general/rules_template.html", package = "codecheck"),
     warn = FALSE), collapse = "\n")
 
-  footer_template <- paste(readLines(
-    system.file("extdata", "templates/general/footer.html", package = "codecheck"),
-    warn = FALSE), collapse = "\n")
-  # CONFIG only exists inside register_render(); standalone, build the metadata
-  build_metadata <- if (exists("CONFIG") && exists("BUILD_METADATA", envir = CONFIG) &&
-                        !is.null(CONFIG$BUILD_METADATA)) {
-    CONFIG$BUILD_METADATA
-  } else {
-    get_build_metadata()
-  }
-  footer_html <- whisker::whisker.render(
-    footer_template, list(build_info = generate_footer_build_info(build_metadata)))
+  footer_html <- render_footer_html(licensing_href("docs/rules/version"))
 
   pages <- vapply(versions, function(version) {
     page_dir <- file.path(output_dir, "rules", version)

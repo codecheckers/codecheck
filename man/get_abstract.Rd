@@ -10,10 +10,13 @@ get_abstract(register_repo)
 \item{register_repo}{URL or path to the repository containing the paper's configuration.}
 }
 \value{
-A list with two elements: `source` (indicating "CrossRef" or "OpenAlex" if found)
-  and `text` (the abstract text as a string, or NULL if unavailable).
+A list with `source` ("Crossref" or "OpenAlex" if found), `text` (the
+  abstract text as a string, or NULL if unavailable), `record_url` (the record
+  the abstract was obtained from) and, where the requests made for the
+  abstract report an open licence for the paper, `license`, a list with
+  `name` and `url`. OpenAlex is only asked when Crossref has no abstract.
 }
 \description{
-This function attempts to retrieve a paper's abstract using the OpenAlex. API first.
-If that fails it then attempts to retrieve from CrossRef
+This function attempts to retrieve a paper's abstract from Crossref first.
+If Crossref has none it then asks OpenAlex.
 }

@@ -99,6 +99,7 @@ create_index_postfix_html <- function(output_dir, filter, table_details){
 
   # Add build_info to hrefs for rendering
   hrefs$build_info <- build_info
+  hrefs$licensing_href <- licensing_href(output_dir)
 
   output <- whisker.render(postfix_template, hrefs)
   writeLines(output, file.path(output_dir, "index_postfix.html"))

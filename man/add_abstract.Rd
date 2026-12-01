@@ -12,7 +12,7 @@ add_abstract(repo_link, md_content, abstract_data = NULL)
 
 \item{md_content}{A character string containing the Markdown content with placeholders for abstract details.}
 
-\item{abstract_data}{Optional pre-resolved abstract (list with `source`/`text`, see
+\item{abstract_data}{Optional pre-resolved abstract (as from \code{\link{get_abstract}}, see
 \code{\link{resolve_external_field}}); when `NULL`, looked up here directly.}
 }
 \value{

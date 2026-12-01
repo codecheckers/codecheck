@@ -210,8 +210,6 @@ CONFIG$HYPERLINKS <- list(
   codecheck_issue = "https://github.com/codecheckers/register/issues/",
   zenodo_deposit = "https://zenodo.org/deposit/",
   zenodo_community = "https://zenodo.org/communities/codecheck/",
-  CrossRef = "https://www.crossref.org",
-  OpenAlex = "https://openalex.org",
   zenodo = "https://zenodo.org/records/",
   wikidata = "https://www.wikidata.org/entity/"
 )
@@ -440,6 +438,91 @@ CONFIG$CERTS_URL_PREFIX <- "https://doi.org/"
 # repository, which puts the code under MIT and the data under CC0.
 CONFIG$LICENSE_CERT <- "https://creativecommons.org/licenses/by/4.0/"
 CONFIG$LICENSE_REGISTER <- "https://creativecommons.org/publicdomain/zero/1.0/"
+
+# THE SOURCES OF THE INFORMATION ON THE REGISTER PAGES
+# One entry per outside service, listed on the licensing page (see
+# create_licensing_page()) and linked from the pages with the scales icon (see
+# license_link_html()). The name of an entry is its anchor on that page.
+# `license` is only given where the service's own documentation states it, with
+# `terms_url` the page that does; checked 2026-11-27 (register#225). OSF's
+# statement could not be verified, so no licence is claimed for it. For
+# ResearchEquals, `terms_url` documents that a module's creator chooses its
+# licence (checked 2026-12-01); that metadata are facts is the maintainer's
+# statement.
+CONFIG$DATA_SOURCES <- list(
+  crossref = list(
+    name = "Crossref", url = "https://www.crossref.org/",
+    used_for = "Abstracts, publication dates, reference types and licences of papers.",
+    license = "Reusable without restriction, except abstracts",
+    terms_url = "https://www.crossref.org/documentation/retrieve-metadata/",
+    note = "The copyright of an abstract is held by the publisher or the authors."),
+  openalex = list(
+    name = "OpenAlex", url = "https://openalex.org/",
+    used_for = "Work identifiers, publication dates and venues of papers, abstracts where Crossref has none, and licences of papers.",
+    license = "CC0 1.0",
+    terms_url = "https://help.openalex.org/access/overview/",
+    note = "An abstract remains the work of its authors or publisher."),
+  datacite = list(
+    name = "DataCite", url = "https://datacite.org/",
+    used_for = "Publication dates and reference types of DOIs registered with DataCite, and the citation preview on certificate pages (data.crosscite.org).",
+    license = "CC0 1.0 (waiver of the DataCite Data File)",
+    terms_url = "https://support.datacite.org/docs/datacite-data-file-use-policy",
+    note = ""),
+  orcid = list(
+    name = "ORCID", url = "https://orcid.org/",
+    used_for = "Identifiers of people and their affiliations.",
+    license = "CC0 1.0 (ORCID Public Data File)",
+    terms_url = "https://info.orcid.org/public-data-file-use-policy/",
+    note = "The register reads the public API. The ORCID name and logos are excluded from the waiver."),
+  ror = list(
+    name = "ROR", url = "https://ror.org/",
+    used_for = "Names, aliases, locations, founding years and websites of organisations.",
+    license = "CC0 1.0",
+    terms_url = "https://doi.org/10.5281/zenodo.6347574",
+    note = ""),
+  wikidata = list(
+    name = "Wikidata", url = "https://www.wikidata.org/",
+    used_for = "Item identifiers of certificates, works, people and organisations, and which logo an organisation has.",
+    license = "CC0 1.0",
+    terms_url = "https://www.wikidata.org/wiki/Wikidata:Licensing",
+    note = ""),
+  commons = list(
+    name = "Wikimedia Commons", url = "https://commons.wikimedia.org/",
+    used_for = "Logos of organisations.",
+    license = "Set for each file on its description page",
+    terms_url = "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+    note = "Logos may also be protected as trademarks."),
+  zenodo = list(
+    name = "Zenodo", url = "https://zenodo.org/",
+    used_for = "Certificates and the metadata of their records, and codecheck.yml files.",
+    license = "Metadata CC0, except email addresses",
+    terms_url = "https://about.zenodo.org/policies/",
+    note = "The files of a record are under the licence of that record."),
+  researchequals = list(
+    name = "ResearchEquals", url = "https://www.researchequals.com/",
+    used_for = "Certificates and the metadata of their records.",
+    license = "Chosen by the creator of each module",
+    terms_url = "https://docs.researchequals.com/chapters/first-module.html",
+    note = "A certificate must be CC BY 4.0. Metadata are facts and in the public domain by default."),
+  osf = list(
+    name = "OSF", url = "https://osf.io/",
+    used_for = "Certificates, the metadata of their records, and codecheck.yml files.",
+    license = "",
+    terms_url = "https://osf.io/terms/",
+    note = "See the terms of the service; files are under the licence of their project."),
+  github = list(
+    name = "GitHub", url = "https://github.com/",
+    used_for = "codecheck.yml files: paper title and authors, codecheckers, and the summary of a check.",
+    license = "The licence of each repository",
+    terms_url = "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    note = ""),
+  gitlab = list(
+    name = "GitLab", url = "https://gitlab.com/",
+    used_for = "codecheck.yml files, as for GitHub.",
+    license = "The licence of each repository",
+    terms_url = "https://about.gitlab.com/terms/",
+    note = "")
+)
 
 # CITATION METADATA OF CERTIFICATE PAGES
 # The publisher of a CODECHECK certificate as a work, used for the Highwire

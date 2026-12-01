@@ -226,6 +226,9 @@ generate_breadcrumb <- function(filter = NA, table_details = list(), base_path =
   } else if (filter == "statistics") {
     # Statistics dashboard page
     items[[2]] <- list(label = "Statistics", url = NULL, active = TRUE)
+
+  } else if (filter == "licensing") {
+    items[[2]] <- list(label = "Licensing", url = NULL, active = TRUE)
   }
 
   # Generate Bootstrap breadcrumb HTML

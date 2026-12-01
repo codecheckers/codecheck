@@ -296,6 +296,8 @@ render_cert_html <- function(cert_id, repo_link, download_cert_status, cert_type
     get_abstract_cached_result(repo_link),
     error = function(e) list(status = "failed", value = list(source = NULL, text = NULL))
   )
+  abstract_lookup <- keep_crossref_abstract(
+    abstract_lookup, read_previous_cert_field(cert_id, c("paper", "abstract")))
   abstract_data <- resolve_external_field(
     cert_id, c("paper", "abstract"), abstract_lookup$status, abstract_lookup$value,
     empty_value = list(source = NULL, text = NULL), prune_unavailable = prune_unavailable
@@ -428,10 +430,15 @@ generate_cert_json <- function(cert_id, repo_link, cert_type, cert_venue,
 
   # Add abstract if available
   if (!is.null(abstract_data$text)) {
-    cert_json$paper$abstract <- list(
+    # kept with its licence and record, so a later render that has to fall back
+    # to this file (see resolve_external_field()) keeps the credit
+    cert_json$paper$abstract <- Filter(Negate(is.null), list(
       text = abstract_data$text,
-      source = abstract_data$source
-    )
+      # one spelling, also for a value rendered or cached as "CrossRef"
+      source = data_source(abstract_data$source)$name,
+      license = abstract_data$license,
+      record_url = abstract_data$record_url
+    ))
   }
 
   # Add manifest if it exists
@@ -543,7 +550,8 @@ create_cert_page_section_files <- function(output_dir, cert_id = NULL, cert_type
   # Always use empty build_info for certificate pages
   build_info <- ""
 
-  output <- whisker.render(paste(postfix_template, collapse = "\n"), list(build_info = build_info))
+  output <- whisker.render(paste(postfix_template, collapse = "\n"), list(
+    build_info = build_info, licensing_href = licensing_href(output_dir)))
   writeLines(output, file.path(output_dir, "index_postfix.html"))
 
   # Create header with schema.org JSON-LD
@@ -636,4 +644,23 @@ create_cert_page_section_files <- function(output_dir, cert_id = NULL, cert_type
 
   output <- whisker.render(paste(header_template, collapse = "\n"), template_data)
   writeLines(output, file.path(output_dir, "index_header.html"))
+}
+
+#' Keep a Crossref abstract when Crossref did not answer
+#'
+#' The OpenAlex abstract found instead counts as "found", which would replace
+#' the previously rendered Crossref abstract, its licence and record. Such a
+#' lookup, marked `cache = FALSE`, is treated as failed then, so that
+#' [resolve_external_field()] keeps the previous value.
+#'
+#' @param lookup The result of the abstract lookup
+#' @param previous The previously rendered abstract, or NULL
+#' @return The lookup, with `status` "failed" if the previous value is to be kept
+#' @keywords internal
+#' @noRd
+keep_crossref_abstract <- function(lookup, previous) {
+  if (isFALSE(lookup$cache) && identical(tolower(previous$source %||% ""), "crossref")) {
+    lookup$status <- "failed"
+  }
+  lookup
 }

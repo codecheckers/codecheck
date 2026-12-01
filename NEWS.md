@@ -2,12 +2,17 @@
 
 ## New Features
 
+* A licensing page lists the register's licences and data sources, linked from page footers and the JSON-LD of detail pages (register#225). New `create_licensing_page()`.
+* Page footers name only the licence of the register data, no longer also that of the page text (register#225).
+* Certificate pages credit the abstract's source with a link to the licensing page, and show the paper's open licence where known (register#225).
+* A certificate's JSON and JSON-LD record the abstract's source record and the paper's licence and spell the source "Crossref", after one `register_clear_cache()` (register#225).
 * The register data is published under CC0 1.0 instead of ODC-By, in the FAIR Signposting links, the page footers and the Wikibase `Project:Copyrights` page (register#225).
 * The register pages' text is published under CC BY 4.0 instead of CC BY-SA 4.0, like codecheck.org.uk (register#225).
 * The Wikibase `Project:Copyrights` page licenses the text in all non-data namespaces under CC BY 4.0 (register#225).
 
 ## Bug Fixes
 
+* Footer links with an icon no longer underline the gap after the icon, and no longer wrap between icon and text (register#225).
 * Backslashes in an abstract, such as those of LaTeX maths, are no longer lost on the certificate page.
 * The licence links on the Wikibase `Project:Copyrights` page render as links instead of raw wikitext.
 * `register_render()` fails after writing every page when a service did not answer, such as OSF during an outage, so CI commits no incomplete register (register#247).

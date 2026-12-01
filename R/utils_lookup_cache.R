@@ -16,7 +16,8 @@
 #' @param key List of values identifying the lookup
 #' @param dirs Cache subdirectory below the R.cache root
 #' @param lookup Function of no arguments returning a list with elements
-#'   `status` ("found", "absent" or "failed") and `value`
+#'   `status` ("found", "absent" or "failed") and `value`; a result that is
+#'   usable but incomplete can add `cache = FALSE` so it is not stored
 #' @param counts Whether a lookup that fails because a service is down counts
 #'   as missing data, see [collect_outages()]; not for a field whose previous
 #'   value [resolve_external_field()] keeps
@@ -47,7 +48,7 @@ cached_lookup_result <- function(key, dirs, lookup, counts = TRUE) {
   # see collect_outages()
   result <- collect_outages(lookup(), failed = function(r) counts && identical(r$status, "failed"))
 
-  if (!identical(result$status, "failed")) {
+  if (!identical(result$status, "failed") && !isFALSE(result$cache)) {
     tryCatch(R.cache::saveCache(result, key = key, dirs = dirs),
              error = function(e) {
                warning("Could not cache lookup result: ", conditionMessage(e))

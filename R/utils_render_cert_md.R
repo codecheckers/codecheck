@@ -43,13 +43,16 @@ add_repository_hyperlink <- function(md_content, repo_link) {
 
 #' Retrieves the abstract of a research paper from CrossRef or OpenAlex.
 #'
-#' This function attempts to retrieve a paper's abstract using the OpenAlex. API first.
-#' If that fails it then attempts to retrieve from CrossRef
+#' This function attempts to retrieve a paper's abstract from Crossref first.
+#' If Crossref has none it then asks OpenAlex.
 #'
 #' @param register_repo URL or path to the repository containing the paper's configuration.
 #'
-#' @return A list with two elements: `source` (indicating "CrossRef" or "OpenAlex" if found)
-#'   and `text` (the abstract text as a string, or NULL if unavailable).
+#' @return A list with `source` ("Crossref" or "OpenAlex" if found), `text` (the
+#'   abstract text as a string, or NULL if unavailable), `record_url` (the record
+#'   the abstract was obtained from) and, where the requests made for the
+#'   abstract report an open licence for the paper, `license`, a list with
+#'   `name` and `url`. OpenAlex is only asked when Crossref has no abstract.
 get_abstract <- function(register_repo) {
   # Every certificate is rendered into markdown, HTML and JSON, each of which
   # asks for the abstract again, so this is cached on disk. Only conclusive
@@ -92,34 +95,32 @@ get_abstract_cached_result <- function(register_repo) {
 #'
 #' @param register_repo URL or path to the repository containing the paper's configuration.
 #' @return A list with `status` ("found", "absent" or "failed") and `value`, the
-#'   latter being the `source`/`text` list described in \code{\link{get_abstract}}
+#'   latter being the list described in \code{\link{get_abstract}}
 get_abstract_result <- function(register_repo) {
-  abstract_source <- NULL
-  abstract_text <- NULL
-
   # Try to get the abstract from Crossref first
   crossref <- get_abstract_text_crossref_result(register_repo)
-  abstract_text <- crossref$value
+  hit <- crossref
+  source <- "Crossref"
 
   # If Crossref has no abstract, try OpenAlex
   openalex <- NULL
-  if (is.null(abstract_text)) {
+  if (is.null(crossref$value)) {
     openalex <- get_abstract_text_openalex_result(register_repo)
-    abstract_text <- openalex$value
-    if (!is.null(abstract_text)) {
-      abstract_source <- "OpenAlex"
-    }
-  }
-  # Crossref did not fail, adding cross ref as the source
-  else {
-    abstract_source <- "CrossRef"
+    hit <- openalex
+    source <- "OpenAlex"
   }
 
-  value <- list(source = abstract_source, text = abstract_text)
-
-  if (!is.null(abstract_text)) {
-    return(list(status = "found", value = value))
+  if (!is.null(hit$value)) {
+    # Crossref names the licence version, so it is preferred, and its answer
+    # often has the licence even when it has no abstract
+    # when Crossref did not answer, the next render has to ask it again
+    return(list(status = "found", cache = !identical(crossref$status, "failed"),
+                value = list(
+                  source = source, text = hit$value,
+                  license = crossref$license %||% openalex$license,
+                  record_url = hit$record_url)))
   }
+  value <- list(source = NULL, text = NULL)
 
   # without an abstract the result is only conclusive if both APIs answered
   answered <- identical(crossref$status, "absent") &&
@@ -144,10 +145,13 @@ get_abstract_text_openalex <- function(register_repo){
 #' @importFrom httr GET status_code content
 #'
 #' @return A list with `status` ("found", "absent" or "failed") and `value`, the
-#'   abstract text as a string or NULL
+#'   abstract text as a string or NULL; where the record was read also `license`
+#'   (see `openalex_license()`) and `record_url`
 get_abstract_text_openalex_result <- function(register_repo){
 
   abstract <- NULL
+  # the OpenAlex work, once it was found
+  data <- NULL
 
   config_yml <- get_codecheck_yml(register_repo)
   doi <- config_yml$paper$reference
@@ -182,7 +186,8 @@ get_abstract_text_openalex_result <- function(register_repo){
       inverted_index <- data$abstract_inverted_index
 
       if (is.null(inverted_index)){
-        return(list(status = "absent", value = NULL))
+        return(list(status = "absent", value = NULL,
+                    license = openalex_license(data, doi)))
       }
 
       # Initialize an empty character vector to store the words by position
@@ -202,7 +207,8 @@ get_abstract_text_openalex_result <- function(register_repo){
     }
   }
 
-  return(list(status = if (is.null(abstract)) "absent" else "found", value = abstract))
+  return(list(status = if (is.null(abstract)) "absent" else "found", value = abstract,
+              license = openalex_license(data, doi), record_url = data$id))
 }
 
 #' Look up the OpenAlex work ID for a paper reference URL
@@ -600,7 +606,8 @@ get_abstract_text_crossref <- function(register_repo) {
 #' @importFrom httr GET status_code content
 #'
 #' @return A list with `status` ("found", "absent" or "failed") and `value`, the
-#'   abstract text as a string or NULL
+#'   abstract text as a string or NULL; for a known DOI also `license` (see
+#'   `crossref_license()`) and, with an abstract, `record_url`
 get_abstract_text_crossref_result <- function(register_repo) {
   config_yml <- get_codecheck_yml(register_repo)
 
@@ -624,14 +631,16 @@ get_abstract_text_crossref_result <- function(register_repo) {
   # Check if the request was successful
   if (httr::status_code(response) == 200) {
     data <- httr::content(response, "parsed")
+    license <- crossref_license(data$message)
     # Retrieve the abstract from the response data, if available
     if (!is.null(data$message$abstract)) {
-      return(list(status = "found", value = data$message$abstract))
+      return(list(status = "found", value = data$message$abstract,
+                  license = license, record_url = api_url))
     }
 
     # No abstract was found, returning NULL
     warning(paste("No abstract available for DOI", doi))
-    return(list(status = "absent", value = NULL))
+    return(list(status = "absent", value = NULL, license = license))
   }
 
   # A DOI CrossRef does not know is an answer, any other error is not
@@ -650,7 +659,7 @@ get_abstract_text_crossref_result <- function(register_repo) {
 #'
 #' @param repo_link A character string containing the repository link from which to retrieve the abstract.
 #' @param md_content A character string containing the Markdown content with placeholders for abstract details.
-#' @param abstract_data Optional pre-resolved abstract (list with `source`/`text`, see
+#' @param abstract_data Optional pre-resolved abstract (as from \code{\link{get_abstract}}, see
 #'   \code{\link{resolve_external_field}}); when `NULL`, looked up here directly.
 #' @return The markdown content with filled abstract placeholder
 add_abstract <- function(repo_link, md_content, abstract_data = NULL){
@@ -662,11 +671,16 @@ add_abstract <- function(repo_link, md_content, abstract_data = NULL){
     return(md_content)
   }
   
-  # Abstract found- we add the abstract details
-  platform_link <- CONFIG$HYPERLINKS[[abstract$source]]
-  abstract_source_hyperlink <- paste0("[", abstract$source, "](", platform_link,")")
+  # Abstract found- we add the abstract details, crediting the service it came
+  # from and, where known, the paper's licence
+  source <- data_source(abstract$source)
+  credit <- whisker::whisker.render(template_text("general/source_credit.html"), list(
+    source_url = source$url,
+    source_name = source$name,
+    license_link_html = license_link_html(source$id, cert_licensing_href()),
+    license = abstract$license))
 
-  md_content <- gsub("\\$abstract_source\\$", abstract_source_hyperlink, md_content)
+  md_content <- gsub("\\$abstract_source\\$", credit, md_content)
   # a literal replacement: as a regular expression one, the backslashes of the
   # abstract, e.g. of LaTeX maths, would be lost
   md_content <- gsub("$abstract_content$", abstract$text, md_content, fixed = TRUE)

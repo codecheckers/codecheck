@@ -19,7 +19,9 @@ generate_404_page <- function(output_dir = "docs") {
 
   nav_header_html <- generate_navigation_header(NA, ".", list())
 
-  output <- whisker::whisker.render(template, list(nav_header_html = nav_header_html))
+  # absolute, as the 404 page is shown for missing paths at any depth
+  output <- whisker::whisker.render(template, list(
+    nav_header_html = nav_header_html, licensing_url = licensing_url()))
 
   page_path <- file.path(output_dir, "404.html")
   writeLines(output, page_path)
@@ -59,6 +61,14 @@ generate_sitemap <- function(register_table,
     lastmod = lastmod,
     changefreq = "weekly",
     priority = "1.0"
+  )
+
+  # Licensing and data sources
+  urls[[length(urls) + 1]] <- list(
+    loc = paste0(base_url, "/licensing/"),
+    lastmod = lastmod,
+    changefreq = "monthly",
+    priority = "0.5"
   )
 
   # Venues overview page

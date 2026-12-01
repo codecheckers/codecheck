@@ -11,7 +11,7 @@ get_abstract_result(register_repo)
 }
 \value{
 A list with `status` ("found", "absent" or "failed") and `value`, the
-  latter being the `source`/`text` list described in \code{\link{get_abstract}}
+  latter being the list described in \code{\link{get_abstract}}
 }
 \description{
 Same lookup as \code{\link{get_abstract}} without the caching, and with the

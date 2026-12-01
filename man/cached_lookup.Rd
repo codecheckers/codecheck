@@ -12,7 +12,8 @@ cached_lookup(key, dirs, lookup, counts = TRUE)
 \item{dirs}{Cache subdirectory below the R.cache root}
 
 \item{lookup}{Function of no arguments returning a list with elements
-`status` ("found", "absent" or "failed") and `value`}
+`status` ("found", "absent" or "failed") and `value`; a result that is
+usable but incomplete can add `cache = FALSE` so it is not stored}
 
 \item{counts}{Whether a lookup that fails because a service is down counts
 as missing data, see [collect_outages()]; not for a field whose previous

@@ -52,7 +52,8 @@ render_statistics_page <- function(docs_dir = "docs") {
   }
   postfix_output <- whisker.render(postfix_template, list(
     json_href = paste0(base_path, "/statistics.json"),
-    build_info = build_info
+    build_info = build_info,
+    licensing_href = paste0(base_path, "/licensing/index.html")
   ))
   writeLines(postfix_output, file.path(output_dir, "index_postfix.html"))
 

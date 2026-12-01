@@ -175,6 +175,17 @@ generate_cert_schema_org <- function(cert_id, config_yml, abstract_data = NULL,
   # Add abstract if available
   if (!is.null(abstract_data) && !is.null(abstract_data$text) && abstract_data$text != "") {
     paper$abstract <- abstract_data$text
+    # the paper's licence, and the record about the paper the abstract was
+    # obtained from (not isBasedOn, which would say the paper is derived from it)
+    paper$license <- abstract_data$license$url
+    if (!is.null(abstract_data$record_url)) {
+      source <- data_source(abstract_data$source)
+      paper$subjectOf <- list(
+        `@type` = "CreativeWork",
+        name = paste(source$name, "metadata record"),
+        url = abstract_data$record_url,
+        publisher = list(`@type` = "Organization", name = source$name, url = source$url))
+    }
   }
 
   # Add paper URL/DOI and OpenAlex identifier (addresses register#185)
@@ -224,6 +235,7 @@ generate_cert_schema_org <- function(cert_id, config_yml, abstract_data = NULL,
     `@id` = cert_url,
     name = if (is_nonempty_string(cert_title)) cert_title else default_cert_title(cert_id),
     url = cert_url,
+    mainEntityOfPage = licensed_web_page(cert_url),
     inLanguage = CONFIG$CERT_LANGUAGE,
     publisher = list(
       `@type` = "Organization",
@@ -404,6 +416,8 @@ generate_codechecker_schema_org <- function(codechecker_orcid, codechecker_name,
   }
 
   # Build @graph structure with Person first, then all Reviews
+  person$mainEntityOfPage <- licensed_web_page(
+    paste0(CONFIG$HYPERLINKS[["codecheckers"]], codechecker_orcid, "/"))
   graph <- c(list(person), reviews)
 
   # Create final structure with @context and @graph
@@ -562,6 +576,7 @@ generate_venue_schema_org <- function(venue_name, venue_type, register_table) {
     }
   }
 
+  if (!is.null(page_url)) venue_entity$mainEntityOfPage <- licensed_web_page(page_url)
   graph <- c(list(venue_entity), reviews)
 
   schema_org <- list(
@@ -643,6 +658,8 @@ generate_work_schema_org <- function(doi, register_table) {
     }
   }
 
+  article$mainEntityOfPage <- licensed_web_page(
+    paste0(CONFIG$HYPERLINKS[["works"]], doi, "/"))
   graph <- c(list(article), reviews)
   schema_org <- list(`@context` = "https://schema.org", `@graph` = graph)
   json_ld <- jsonlite::toJSON(schema_org, pretty = TRUE, auto_unbox = TRUE)
@@ -733,6 +750,8 @@ generate_person_schema_org <- function(orcid, name, github_handle = NULL, regist
     }
   }
 
+  person$mainEntityOfPage <- licensed_web_page(
+    paste0(CONFIG$HYPERLINKS[["persons"]], orcid, "/"))
   graph <- c(list(person), reviews, articles)
   schema_org <- list(`@context` = "https://schema.org", `@graph` = graph)
   json_ld <- jsonlite::toJSON(schema_org, pretty = TRUE, auto_unbox = TRUE)
@@ -1363,6 +1382,7 @@ generate_organisation_schema_org <- function(ror, register_table) {
     )
   }
   if (length(reviews) > 0) organisation$subjectOf <- reviews
+  organisation$mainEntityOfPage <- licensed_web_page(organisation$url)
 
   jsonlite::toJSON(organisation, auto_unbox = TRUE, pretty = TRUE, null = "null")
 }
