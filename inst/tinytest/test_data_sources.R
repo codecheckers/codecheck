@@ -149,6 +149,11 @@ for (id in c("register", "third-party", names(CONFIG$DATA_SOURCES))) {
 expect_true(grepl(CONFIG$LICENSE_REGISTER, page, fixed = TRUE))
 expect_false(grepl("{{", page, fixed = TRUE))
 expect_true(grepl("Text of these pages", page, fixed = TRUE))
+# the layout of the other pages: header and breadcrumb inside the page's column
+expect_true(grepl('main-container.*codecheck-navbar.*breadcrumb-container.*id="third-party"', page))
+expect_true(grepl("libs/bootstrap-3", page, fixed = TRUE))
+expect_false(grepl("JSON export of list", page, fixed = TRUE))
+expect_equal(list.files(file.path(docs, "licensing")), "index.html")
 unlink(dirname(docs), recursive = TRUE)
 
 # no menu entry: the footer and the metadata are enough

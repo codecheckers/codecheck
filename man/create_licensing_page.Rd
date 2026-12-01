@@ -7,7 +7,9 @@
 create_licensing_page(output_dir = "docs")
 }
 \arguments{
-\item{output_dir}{Output directory (default: "docs")}
+\item{output_dir}{The register's "docs" folder (default: "docs"). The page
+links to the libraries in its `libs/`, which a full HTML render creates,
+and finds them by the folder's name.}
 }
 \value{
 Invisibly returns the path of the page

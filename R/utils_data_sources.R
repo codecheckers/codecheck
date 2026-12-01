@@ -161,7 +161,9 @@ openalex_license <- function(work, paper_reference = NULL) {
 #' `CONFIG$DATA_SOURCES`, each under an anchor named after it. Must run while
 #' `CONFIG` is loaded, i.e. within [register_render()].
 #'
-#' @param output_dir Output directory (default: "docs")
+#' @param output_dir The register's "docs" folder (default: "docs"). The page
+#'   links to the libraries in its `libs/`, which a full HTML render creates,
+#'   and finds them by the folder's name.
 #' @return Invisibly returns the path of the page
 #' @export
 create_licensing_page <- function(output_dir = "docs") {
@@ -170,18 +172,18 @@ create_licensing_page <- function(output_dir = "docs") {
     c(source, list(has_license = nzchar(source$license), has_note = nzchar(source$note)))
   })
 
-  html <- whisker::whisker.render(template_text("general/licensing_template.html"), list(
-    nav_header_html = generate_navigation_header(NA, "..", list()),
-    breadcrumb_html = generate_breadcrumb("licensing", list(), ".."),
+  content_html <- whisker::whisker.render(template_text("general/licensing_content.html"), list(
     license_register = CONFIG$LICENSE_REGISTER,
     license_certificate = CONFIG$LICENSE_CERT,
-    sources = sources,
-    footer_html = render_footer_html("index.html")))
+    sources = sources))
 
-  page_dir <- file.path(output_dir, "licensing")
-  dir.create(page_dir, recursive = TRUE, showWarnings = FALSE)
-  page_path <- file.path(page_dir, "index.html")
-  writeLines(html, page_path)
+  # a raw block, so Pandoc passes the HTML through as it is
+  page_path <- render_content_page(
+    output_dir = file.path(output_dir, "licensing"),
+    page_id = "licensing",
+    title = "Licensing and data sources",
+    content_html = paste0("```{=html}\n", content_html, "\n```"))
+
   cli::cli_alert_success("Generated the licensing page {.path {page_path}}")
   invisible(page_path)
 }

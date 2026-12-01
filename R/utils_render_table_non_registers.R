@@ -152,16 +152,17 @@ generate_table_details_non_reg <- function(table, filter, subcat = NULL){
 #' 
 #' @param filter The filter being used such as "venues" or "codecheckers"
 #' @param table_details A list of metadata about the table (e.g., title, subtext, extra text).
+#'   Its `json_href` entry, if there is one, replaces the default; `NULL` leaves
+#'   the JSON link out, for a page without a JSON export.
 #' @return A list of the hrefs.
 generate_html_postfix_hrefs_non_reg <- function(filter, table_details){
-  # index.json always sits right next to this index.html in the same output
+  # index.json sits right next to a list page's index.html in the same output
   # directory (regardless of subcat), so link to it relatively rather than
   # via the absolute codecheck.org.uk URL.
-  hrefs <- list(
-    json_href = "index.json"
-  )
-
-  return(hrefs)
+  if ("json_href" %in% names(table_details)) {
+    return(list(json_href = table_details[["json_href"]]))
+  }
+  list(json_href = "index.json")
 }
 
 #' Render Non-Register Markdown Table

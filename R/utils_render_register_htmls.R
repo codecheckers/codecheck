@@ -3,8 +3,10 @@
 #'
 #' @param output_dir The output directory where the html_document needs to be saved.
 #' @param md_extensions Optional Pandoc Markdown extensions for the page, e.g. "-raw_tex".
+#' @return The absolute path of the file, invisibly: `rmarkdown::render()` reads
+#'   a relative one from within the input's folder.
 generate_html_document_yml <- function(output_dir, md_extensions = NULL) {
-  output_dir <- file.path(getwd(), output_dir)
+  output_dir <- normalizePath(output_dir, mustWork = TRUE)
 
   # Build full paths to section files
   header_path <- file.path(output_dir, "index_header.html")
@@ -32,7 +34,9 @@ generate_html_document_yml <- function(output_dir, md_extensions = NULL) {
   if (!is.null(md_extensions)) {
     yaml_content <- sprintf("%s\n      md_extensions: '%s'", yaml_content, md_extensions)
   }
-  writeLines(yaml_content, file.path(output_dir, "html_document.yml"))
+  yaml_path <- file.path(output_dir, "html_document.yml")
+  writeLines(yaml_content, yaml_path)
+  invisible(yaml_path)
 }
 
 #' Removes the temporary files a page render writes into its output directory
@@ -275,6 +279,63 @@ create_index_section_files <- function(output_dir, filter, table_details, schema
                            signposting = signposting)
 }
 
+#' Render a page of the register that has its own content
+#'
+#' For pages that are neither a register table nor a list, such as the
+#' statistics and the licensing page: they get the header, navigation,
+#' breadcrumb, footer, page template and Pandoc setup of the overview pages.
+#'
+#' @param output_dir The folder of the page, one level below the "docs" folder
+#' @param page_id The page's name for the navigation and the breadcrumb
+#' @param title The page title
+#' @param content_html The content, passed to Pandoc as Markdown
+#' @param subtitle Optional subtitle
+#' @param json_href Optional link to a JSON export of the page
+#' @return The path of the rendered page
+#' @keywords internal
+render_content_page <- function(output_dir, page_id, title, content_html,
+                                subtitle = "", json_href = NULL) {
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  on.exit(remove_render_temp_files(output_dir), add = TRUE)
+
+  create_index_section_files(output_dir, page_id,
+                             list(is_reg_table = FALSE, json_href = json_href))
+  yaml_path <- generate_html_document_yml(output_dir)
+
+  # --- body content ---
+  md_template <- readLines(CONFIG$TEMPLATE_DIR[["non_reg"]][["md_template"]], warn = FALSE)
+  md_content <- gsub("\\$title\\$", title, md_template)
+  md_content <- gsub("\\$subtitle\\$", subtitle, md_content)
+  md_content <- gsub("\\$profile_links\\$", "", md_content)
+  md_content <- gsub("$content$", content_html, md_content, fixed = TRUE)
+  md_content <- gsub("\\$extra_text\\$", "", md_content)
+
+  temp_md_path <- file.path(output_dir, "temp.md")
+  writeLines(md_content, temp_md_path)
+
+  # See register.R's register_render() (codecheckers/codecheck#89): without
+  # this, rmarkdown injects a header-attrs dependency versioned by
+  # packageVersion("rmarkdown") that these pages don't need (a no-op here,
+  # same as elsewhere on the register) but that register_render() otherwise
+  # strips from every other page - set independently so a page renders the
+  # same whether called from register_render() or standalone (e.g.
+  # from register_update_stats()).
+  old_opts <- options(rmarkdown.html_dependency.header_attr = FALSE)
+  on.exit(options(old_opts), add = TRUE)
+
+  rmarkdown::render(
+    input = temp_md_path,
+    output_file = "index.html",
+    output_dir = output_dir,
+    output_yaml = yaml_path,
+    quiet = !isTRUE(CONFIG$VERBOSE)
+  )
+
+  html_file_path <- file.path(output_dir, "index.html")
+  edit_html_lib_paths(html_file_path)
+  html_file_path
+}
+
 #' Renders html for a single table
 #' 
 #' This function can be used to render both register and non-register tables
@@ -389,9 +450,7 @@ render_html <- function(table, table_details, filter, full_register_table = NULL
   create_index_section_files(output_dir, filter, table_details,
                              schema_org_jsonld = schema_org_jsonld,
                              signposting = signposting)
-  generate_html_document_yml(output_dir)
-
-  yaml_path <- normalizePath(file.path(getwd(), output_dir, "html_document.yml"))
+  yaml_path <- generate_html_document_yml(output_dir)
 
   # Render HTML from markdown
   # quiet = !CONFIG$VERBOSE suppresses pandoc command output; use verbose=TRUE in register_render() to see it

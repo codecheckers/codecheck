@@ -12,6 +12,10 @@ generate_html_document_yml(output_dir, md_extensions = NULL)
 
 \item{md_extensions}{Optional Pandoc Markdown extensions for the page, e.g. "-raw_tex".}
 }
+\value{
+The absolute path of the file, invisibly: `rmarkdown::render()` reads
+  a relative one from within the input's folder.
+}
 \description{
 Dynamically generates a html_document.yml with the full paths to the index header, prefix
 and postfix.html files.

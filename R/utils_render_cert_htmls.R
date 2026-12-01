@@ -323,9 +323,7 @@ render_cert_html <- function(cert_id, repo_link, download_cert_status, cert_type
                                  abstract_data, cert_title)
   # without raw_tex, Pandoc keeps TeX commands outside of maths, e.g. in an
   # abstract, as text instead of silently dropping them
-  generate_html_document_yml(output_dir, md_extensions = "-raw_tex")
-
-  yaml_path <- normalizePath(file.path(getwd(), file.path(output_dir, "html_document.yml")))
+  yaml_path <- generate_html_document_yml(output_dir, md_extensions = "-raw_tex")
 
   # Render HTML from markdown
   # quiet = !CONFIG$VERBOSE suppresses pandoc command output; use verbose=TRUE in register_render() to see it

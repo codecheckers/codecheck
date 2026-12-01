@@ -218,7 +218,7 @@ register_render <- function(register = read.csv("register.csv", as.is = TRUE, co
       generate_robots_txt(output_dir = "docs")
       generate_404_page(output_dir = "docs")
       generate_rules_pages(output_dir = "docs")
-      create_licensing_page(output_dir = "docs")
+      if ("html" %in% outputs) create_licensing_page(output_dir = "docs")
 
       register_table
     },

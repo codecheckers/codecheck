@@ -1,0 +1,25 @@
+<p>The pages of the CODECHECK Register combine the register's own data with information from other services. This page says under which terms each of them can be reused. A &#9878;&#65039; icon on a page leads to the matching entry here.</p>
+
+<h2 id="register">The register</h2>
+<ul>
+  <li><strong>Register data</strong> (the list of checks and the data derived from it, such as <a href="../register.json">register.json</a>): public domain, <a href="{{license_register}}">CC0 1.0</a>.</li>
+  <li><strong>Text of these pages</strong>: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+  <li><strong>CODECHECK certificates</strong>: separate publications of their codecheckers, <a href="{{license_certificate}}">CC BY 4.0</a>.</li>
+  <li><strong>Software</strong> that creates these pages: the <a href="https://github.com/codecheckers/codecheck">codecheck R package</a>, <a href="https://opensource.org/licenses/MIT">MIT License</a>.</li>
+</ul>
+<p>See also the <a href="https://github.com/codecheckers/register#license">licence statement of the register repository</a>.</p>
+
+<h2 id="third-party">Abstracts and logos</h2>
+<p>Abstracts and logos are not covered by the licences above, nor by the licence of the service that delivers them. An <strong>abstract</strong> belongs to the authors or the publisher of the paper; the register shows it with the service it was obtained from and, where the requests for the abstract report one, with the open licence of the paper as Crossref or OpenAlex state it. A <strong>logo</strong> belongs to its owner, may be a trademark, and is shown to identify an organisation or venue.</p>
+<p>To ask for a correction or removal, open an issue in the <a href="https://github.com/codecheckers/register/issues">register issue tracker</a> or write to <a href="mailto:team@cdchck.science">team@cdchck.science</a>.</p>
+
+<h2 id="sources">Sources</h2>
+{{#sources}}
+<section id="{{id}}">
+  <h3><a href="{{url}}">{{name}}</a></h3>
+  <p>Used for: {{used_for}}</p>
+  {{#has_license}}<p>Licence: {{license}} (<a href="{{terms_url}}">terms</a>)</p>{{/has_license}}
+  {{^has_license}}<p><a href="{{terms_url}}">Terms</a></p>{{/has_license}}
+  {{#has_note}}<p>{{note}}</p>{{/has_note}}
+</section>
+{{/sources}}

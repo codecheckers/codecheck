@@ -702,12 +702,3 @@ table thead th[data-sort].sorting-desc::after {
 .license-link {
     text-decoration: none;
 }
-
-.licensing-container {
-    max-width: 50rem;
-    margin-top: 1.5rem;
-}
-
-.licensing-container section {
-    margin-top: 1.5rem;
-}

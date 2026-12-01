@@ -24,76 +24,13 @@ render_statistics_page <- function(docs_dir = "docs") {
 
   stats <- jsonlite::fromJSON(stats_path, simplifyVector = FALSE)
 
-  output_dir <- file.path(docs_dir, "statistics")
-  if (!dir.exists(output_dir)) {
-    dir.create(output_dir, recursive = TRUE)
-  }
-  on.exit(remove_render_temp_files(output_dir), add = TRUE)
-
-  table_details <- list(is_reg_table = FALSE)
-  base_path <- ".."
-
-  # --- header (meta tags) ---
-  create_index_header_html(output_dir, schema_org_jsonld = "", include_version_in_meta = TRUE)
-
-  # --- prefix (nav + breadcrumb) ---
-  nav_html <- generate_navigation_header("statistics", base_path, table_details)
-  breadcrumb_html <- generate_breadcrumb("statistics", table_details, base_path)
-  writeLines(
-    paste0(nav_html, '<div class="breadcrumb-container">\n', breadcrumb_html, '\n</div>\n'),
-    file.path(output_dir, "index_prefix.html")
-  )
-
-  # --- postfix (footer, reusing the non-register-table footer template) ---
-  postfix_template <- readLines(CONFIG$TEMPLATE_DIR[["non_reg"]][["postfix"]], warn = FALSE)
-  build_info <- ""
-  if (exists("BUILD_METADATA", envir = CONFIG) && !is.null(CONFIG$BUILD_METADATA)) {
-    build_info <- generate_footer_build_info(CONFIG$BUILD_METADATA)
-  }
-  postfix_output <- whisker.render(postfix_template, list(
-    json_href = paste0(base_path, "/statistics.json"),
-    build_info = build_info,
-    licensing_href = paste0(base_path, "/licensing/index.html")
-  ))
-  writeLines(postfix_output, file.path(output_dir, "index_postfix.html"))
-
-  generate_html_document_yml(output_dir)
-
-  # --- body content ---
-  content_html <- build_statistics_content_html(stats)
-
-  md_template <- readLines(CONFIG$TEMPLATE_DIR[["non_reg"]][["md_template"]], warn = FALSE)
-  md_content <- gsub("\\$title\\$", "CODECHECK Statistics", md_template)
-  md_content <- gsub("\\$subtitle\\$", "An overview of checks, venues, codecheckers and publishers in the CODECHECK register", md_content)
-  md_content <- gsub("\\$profile_links\\$", "", md_content)
-  md_content <- gsub("$content$", content_html, md_content, fixed = TRUE)
-  md_content <- gsub("\\$extra_text\\$", "", md_content)
-
-  temp_md_path <- file.path(output_dir, "temp.md")
-  writeLines(md_content, temp_md_path)
-
-  yaml_path <- normalizePath(file.path(getwd(), output_dir, "html_document.yml"))
-
-  # See register.R's register_render() (codecheckers/codecheck#89): without
-  # this, rmarkdown injects a header-attrs dependency versioned by
-  # packageVersion("rmarkdown") that this page doesn't need (a no-op here,
-  # same as elsewhere on the register) but that register_render() otherwise
-  # strips from every other page - set independently so this function renders
-  # the same page whether called from register_render() or standalone (e.g.
-  # from register_update_stats()).
-  old_opts <- options(rmarkdown.html_dependency.header_attr = FALSE)
-  on.exit(options(old_opts), add = TRUE)
-
-  rmarkdown::render(
-    input = temp_md_path,
-    output_file = "index.html",
-    output_dir = output_dir,
-    output_yaml = yaml_path,
-    quiet = !isTRUE(CONFIG$VERBOSE)
-  )
-
-  html_file_path <- file.path(output_dir, "index.html")
-  edit_html_lib_paths(html_file_path)
+  html_file_path <- render_content_page(
+    output_dir = file.path(docs_dir, "statistics"),
+    page_id = "statistics",
+    title = "CODECHECK Statistics",
+    subtitle = "An overview of checks, venues, codecheckers and publishers in the CODECHECK register",
+    content_html = build_statistics_content_html(stats),
+    json_href = "../statistics.json")
 
   cli::cli_alert_success("Rendered statistics dashboard to {.path {html_file_path}}")
   invisible(html_file_path)

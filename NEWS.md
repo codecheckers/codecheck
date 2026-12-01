@@ -1,5 +1,9 @@
 # codecheck 0.34.0.9000
 
+## Bug Fixes
+
+* The licensing page has the same layout and margins as the other register pages (register#225).
+
 # codecheck 0.34.0
 
 ## New Features
