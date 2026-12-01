@@ -4,14 +4,21 @@
 \alias{register_page_header_data}
 \title{The page-level metadata of a register page}
 \usage{
-register_page_header_data()
+register_page_header_data(title = NULL, url = NULL, description = NULL)
+}
+\arguments{
+\item{title}{The page title, `NULL` for the register's}
+
+\item{url}{The page address, `NULL` for the register's}
+
+\item{description}{The page description, `NULL` for the generic one}
 }
 \value{
 Named list of template values
 }
 \description{
-The defaults the shared header template is filled with, describing the
-register as a whole. Certificate pages override them with
+The values the shared header template is filled with. Without arguments they
+describe the register as a whole. Certificate pages override them with
 \code{\link{generate_cert_opengraph}} and add their citation metadata, see
 \code{\link{generate_cert_citation_meta}}.
 }

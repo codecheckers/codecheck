@@ -30,7 +30,8 @@ render_statistics_page <- function(docs_dir = "docs") {
     title = "CODECHECK Statistics",
     subtitle = "An overview of checks, venues, codecheckers and publishers in the CODECHECK register",
     content_html = build_statistics_content_html(stats),
-    json_href = "../statistics.json")
+    json_href = "../statistics.json",
+    description = "Statistics on checks, venues, codecheckers and publishers in the CODECHECK Register.")
 
   cli::cli_alert_success("Rendered statistics dashboard to {.path {html_file_path}}")
   invisible(html_file_path)

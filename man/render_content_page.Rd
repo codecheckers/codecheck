@@ -10,7 +10,8 @@ render_content_page(
   title,
   content_html,
   subtitle = "",
-  json_href = NULL
+  json_href = NULL,
+  description = NULL
 )
 }
 \arguments{
@@ -25,6 +26,8 @@ render_content_page(
 \item{subtitle}{Optional subtitle}
 
 \item{json_href}{Optional link to a JSON export of the page}
+
+\item{description}{The description for link previews, `NULL` for the generic one}
 }
 \value{
 The path of the rendered page

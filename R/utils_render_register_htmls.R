@@ -3,9 +3,11 @@
 #'
 #' @param output_dir The output directory where the html_document needs to be saved.
 #' @param md_extensions Optional Pandoc Markdown extensions for the page, e.g. "-raw_tex".
+#' @param page_title The page's title, for the browser tab. With `NULL` the tab
+#'   shows the title of the Markdown file, as on certificate pages.
 #' @return The absolute path of the file, invisibly: `rmarkdown::render()` reads
 #'   a relative one from within the input's folder.
-generate_html_document_yml <- function(output_dir, md_extensions = NULL) {
+generate_html_document_yml <- function(output_dir, md_extensions = NULL, page_title = NULL) {
   output_dir <- normalizePath(output_dir, mustWork = TRUE)
 
   # Build full paths to section files
@@ -31,6 +33,14 @@ generate_html_document_yml <- function(output_dir, md_extensions = NULL) {
       lib_dir: libs",
     header_path, prefix_path, postfix_path
   )
+  # Pandoc variables, unlike metadata in the Markdown front matter, are not read
+  # as Markdown, which would turn brackets or dollar signs in a paper title into
+  # maths. A JSON array is a YAML list.
+  pandoc_args <- c("--variable", "lang=en")
+  if (!is.null(page_title)) {
+    pandoc_args <- c(pandoc_args, "--variable", paste0("pagetitle=", tab_title_html(page_title)))
+  }
+  yaml_content <- sprintf("%s\n      pandoc_args: %s", yaml_content, jsonlite::toJSON(pandoc_args))
   if (!is.null(md_extensions)) {
     yaml_content <- sprintf("%s\n      md_extensions: '%s'", yaml_content, md_extensions)
   }
@@ -54,6 +64,18 @@ remove_render_temp_files <- function(output_dir) {
   }
 }
 
+#' The folder names of a path
+#'
+#' @param dir A directory path
+#' @return The names, without the empty ones of double slashes as in
+#'   "docs//certs", and without "."
+#' @keywords internal
+#' @noRd
+path_parts <- function(dir) {
+  parts <- strsplit(dir, "/")[[1]]
+  parts[!parts %in% c("", ".")]
+}
+
 #' The number of directory levels a directory is below the "docs" folder
 #'
 #' @param dir A directory path containing the "docs" folder, e.g.
@@ -63,9 +85,7 @@ remove_render_temp_files <- function(output_dir) {
 #'   component.
 #' @return 0 for "docs" itself, 2 for "docs/certs/2024-001"
 docs_depth <- function(dir) {
-  path_components <- strsplit(dir, "/")[[1]]
-  # Filter out empty components (caused by double slashes like "docs//certs")
-  path_components <- path_components[path_components != "" & path_components != "."]
+  path_components <- path_parts(dir)
   docs_index <- max(1, which(path_components == "docs"))
   length(path_components) - docs_index
 }
@@ -143,9 +163,11 @@ create_index_prefix_html <- function(output_dir, filter = NA, table_details = li
 #'        Set to FALSE for individual detail pages (will use "codecheck" only).
 #' @param signposting Optional FAIR Signposting `<link>` elements for the page,
 #'   see [generate_page_signposting()] (default: "")
+#' @param title The page title for link previews, `NULL` for the register's
+#' @param description The description for link previews, `NULL` for the generic one
 #' @importFrom whisker whisker.render
 create_index_header_html <- function(output_dir, schema_org_jsonld = "", include_version_in_meta = TRUE,
-                                    signposting = ""){
+                                    signposting = "", title = NULL, description = NULL){
   # Using the index_header_template
   header_template <- readLines(CONFIG$TEMPLATE_DIR[["reg"]][["header"]], warn = FALSE)
 
@@ -170,9 +192,10 @@ create_index_header_html <- function(output_dir, schema_org_jsonld = "", include
 
   # Render the template with meta generator tag, base path, and optional schema.org
   # If schema_org_jsonld is empty string, template will use generic fallback
-  # register and overview pages describe the register itself; certificate pages
-  # override these in create_cert_index_header_html()
-  page_metadata <- register_page_header_data()
+  # link previews show the page's own title and address; certificate pages
+  # set theirs in create_cert_page_section_files()
+  page_metadata <- register_page_header_data(title = title, url = register_page_url(output_dir),
+                                             description = description)
   page_metadata$signposting <- signposting
 
   template_data <- header_template_data(page_metadata,
@@ -259,8 +282,9 @@ generate_href <- function(filter, table_details, href_type) {
 #' @param schema_org_jsonld Optional Schema.org JSON-LD string to include in header (default: "")
 #' @param signposting Optional FAIR Signposting `<link>` elements for the page,
 #'   see [generate_page_signposting()] (default: "")
+#' @inheritParams create_index_header_html
 create_index_section_files <- function(output_dir, filter, table_details, schema_org_jsonld = "",
-                                       signposting = "") {
+                                       signposting = "", title = NULL, description = NULL) {
   create_index_postfix_html(output_dir, filter, table_details)
   create_index_prefix_html(output_dir, filter, table_details)
 
@@ -276,7 +300,74 @@ create_index_section_files <- function(output_dir, filter, table_details, schema
 
   create_index_header_html(output_dir, schema_org_jsonld = schema_org_jsonld,
                            include_version_in_meta = include_version_in_meta,
-                           signposting = signposting)
+                           signposting = signposting,
+                           title = title, description = description)
+}
+
+#' A page title without markup
+#'
+#' Paper titles can contain tags such as `<i>`, which the heading renders but the
+#' browser tab and link previews would show as text. Only known formatting and
+#' MathML tags are removed, because "p<n and q>0" is part of a title.
+#'
+#' @param title A page title
+#' @return The title without those tags, on one line
+#' @keywords internal
+#' @noRd
+plain_page_title <- function(title) {
+  tags <- "(?i)</?(?:i|b|u|em|strong|sub|sup|inf|sc|scp|tt|span|br|italic|bold|mml:[a-z]+)\\b[^<>]*>"
+  trimws(gsub("\\s+", " ", gsub(tags, "", title, perl = TRUE)))
+}
+
+#' A page title escaped for HTML
+#'
+#' @param title A page title
+#' @return The title without markup, for an element or an attribute. A character
+#'   reference such as `&ndash;` stays as it is, for the browser to resolve.
+#' @keywords internal
+#' @noRd
+escape_page_title <- function(title) {
+  title <- gsub("&(?!(?:#[0-9]+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);)", "&amp;",
+                plain_page_title(title), perl = TRUE)
+  for (character in c("<", ">", "\"", "'")) {
+    title <- gsub(character, escape_html_attribute(character), title, fixed = TRUE)
+  }
+  title
+}
+
+#' The content of a page's `<title>` element
+#'
+#' @param title The page title
+#' @return The title as HTML in ASCII, because non-ASCII text in a command line
+#'   argument for Pandoc fails in the C locale. It ends in the site's name,
+#'   except on the home page, whose title is that name.
+#' @keywords internal
+#' @noRd
+tab_title_html <- function(title) {
+  site <- CONFIG$MD_TITLES[["default"]]()
+  title <- escape_page_title(title)
+  if (title != site) {
+    title <- paste(title, "-", site)
+  }
+  codes <- utf8ToInt(enc2utf8(title))
+  paste(ifelse(codes < 128, intToUtf8(codes, multiple = TRUE), sprintf("&#%d;", codes)),
+        collapse = "")
+}
+
+#' The public address of a register page
+#'
+#' @param output_dir The folder of the page, in or below the "docs" folder
+#' @return The address, with the folder names encoded; the register's own address
+#'   for the "docs" folder and for a folder outside of it
+#' @keywords internal
+#' @noRd
+register_page_url <- function(output_dir) {
+  parts <- path_parts(output_dir)
+  docs <- which(parts == "docs")
+  below <- if (length(docs) > 0) parts[-seq_len(max(docs))] else character(0)
+  # "repeated", as a "%3c" in a folder name is literal text to encode too
+  encoded <- vapply(below, utils::URLencode, character(1), reserved = TRUE, repeated = TRUE)
+  paste0(CONFIG$HYPERLINKS[["register"]], paste0(encoded, "/", collapse = "", recycle0 = TRUE))
 }
 
 #' Render a page of the register that has its own content
@@ -291,20 +382,23 @@ create_index_section_files <- function(output_dir, filter, table_details, schema
 #' @param content_html The content, passed to Pandoc as Markdown
 #' @param subtitle Optional subtitle
 #' @param json_href Optional link to a JSON export of the page
+#' @inheritParams create_index_header_html
 #' @return The path of the rendered page
 #' @keywords internal
 render_content_page <- function(output_dir, page_id, title, content_html,
-                                subtitle = "", json_href = NULL) {
+                                subtitle = "", json_href = NULL, description = NULL) {
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   on.exit(remove_render_temp_files(output_dir), add = TRUE)
 
   create_index_section_files(output_dir, page_id,
-                             list(is_reg_table = FALSE, json_href = json_href))
-  yaml_path <- generate_html_document_yml(output_dir)
+                             list(is_reg_table = FALSE, json_href = json_href),
+                             title = title, description = description)
+  yaml_path <- generate_html_document_yml(output_dir, page_title = title)
 
   # --- body content ---
   md_template <- readLines(CONFIG$TEMPLATE_DIR[["non_reg"]][["md_template"]], warn = FALSE)
-  md_content <- gsub("\\$title\\$", title, md_template)
+  # a JSON string is a YAML string, so a title may contain a colon or quotes
+  md_content <- gsub("$title$", jsonlite::toJSON(jsonlite::unbox(title)), md_template, fixed = TRUE)
   md_content <- gsub("\\$subtitle\\$", subtitle, md_content)
   md_content <- gsub("\\$profile_links\\$", "", md_content)
   md_content <- gsub("$content$", content_html, md_content, fixed = TRUE)
@@ -447,10 +541,15 @@ render_html <- function(table, table_details, filter, full_register_table = NULL
                                            has_jsonld = has_jsonld)
 
   # Creating the index section files and yml document
+  page_title <- if (table_details[["is_reg_table"]]) {
+    register_page_title(table_details, filter)
+  } else {
+    table_details[["title"]]
+  }
   create_index_section_files(output_dir, filter, table_details,
                              schema_org_jsonld = schema_org_jsonld,
-                             signposting = signposting)
-  yaml_path <- generate_html_document_yml(output_dir)
+                             signposting = signposting, title = page_title)
+  yaml_path <- generate_html_document_yml(output_dir, page_title = page_title)
 
   # Render HTML from markdown
   # quiet = !CONFIG$VERBOSE suppresses pandoc command output; use verbose=TRUE in register_render() to see it

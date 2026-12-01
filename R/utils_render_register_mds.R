@@ -1,14 +1,11 @@
-#' Function to add the markdown title based on the specific register table name.
-#' 
-#' @param table_details List containing details such as the table name, subcat name.
-#' @param md_table The markdown table where the title needs to be added
-#' @param filter The filter
+#' The title of a register table page
 #'
-#' @return The modified markdown table
-add_markdown_title <- function(table_details, md_table, filter){
+#' @inheritParams add_markdown_title
+#' @return The title, from `CONFIG$MD_TITLES`
+#' @keywords internal
+#' @noRd
+register_page_title <- function(table_details, filter) {
   # The filter is in the CONFIG$MD_TITLES
-  title_fn <- NULL
-  
   if (is.na(filter)) {
     title_fn <- CONFIG$MD_TITLES[["default"]]
   } else if (filter %in% names(CONFIG$MD_TITLES)) {
@@ -19,8 +16,18 @@ add_markdown_title <- function(table_details, md_table, filter){
     # Stopping the process
     stop("Invalid filter provided.")
   }
+  title_fn(table_details)
+}
 
-  title <- title_fn(table_details)
+#' Function to add the markdown title based on the specific register table name.
+#' 
+#' @param table_details List containing details such as the table name, subcat name.
+#' @param md_table The markdown table where the title needs to be added
+#' @param filter The filter
+#'
+#' @return The modified markdown table
+add_markdown_title <- function(table_details, md_table, filter){
+  title <- register_page_title(table_details, filter)
 
   # The title lands in a YAML frontmatter line ("title: $title$") unquoted,
   # which every other filter's title happened never to break (they're all

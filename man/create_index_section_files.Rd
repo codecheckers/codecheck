@@ -9,7 +9,9 @@ create_index_section_files(
   filter,
   table_details,
   schema_org_jsonld = "",
-  signposting = ""
+  signposting = "",
+  title = NULL,
+  description = NULL
 )
 }
 \arguments{
@@ -23,6 +25,10 @@ create_index_section_files(
 
 \item{signposting}{Optional FAIR Signposting `<link>` elements for the page,
 see [generate_page_signposting()] (default: "")}
+
+\item{title}{The page title for link previews, `NULL` for the register's}
+
+\item{description}{The description for link previews, `NULL` for the generic one}
 }
 \description{
 Creates index postfix, prefix and the header

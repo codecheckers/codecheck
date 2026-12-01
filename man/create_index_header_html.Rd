@@ -8,7 +8,9 @@ create_index_header_html(
   output_dir,
   schema_org_jsonld = "",
   include_version_in_meta = TRUE,
-  signposting = ""
+  signposting = "",
+  title = NULL,
+  description = NULL
 )
 }
 \arguments{
@@ -21,6 +23,10 @@ Set to FALSE for individual detail pages (will use "codecheck" only).}
 
 \item{signposting}{Optional FAIR Signposting `<link>` elements for the page,
 see [generate_page_signposting()] (default: "")}
+
+\item{title}{The page title for link previews, `NULL` for the register's}
+
+\item{description}{The description for link previews, `NULL` for the generic one}
 }
 \description{
 Dynamically generates the index_header.html from a template file

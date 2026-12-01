@@ -5,12 +5,15 @@
 \title{Dynamically generates a html_document.yml with the full paths to the index header, prefix
 and postfix.html files.}
 \usage{
-generate_html_document_yml(output_dir, md_extensions = NULL)
+generate_html_document_yml(output_dir, md_extensions = NULL, page_title = NULL)
 }
 \arguments{
 \item{output_dir}{The output directory where the html_document needs to be saved.}
 
 \item{md_extensions}{Optional Pandoc Markdown extensions for the page, e.g. "-raw_tex".}
+
+\item{page_title}{The page's title, for the browser tab. With `NULL` the tab
+shows the title of the Markdown file, as on certificate pages.}
 }
 \value{
 The absolute path of the file, invisibly: `rmarkdown::render()` reads

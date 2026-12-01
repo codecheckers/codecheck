@@ -1259,19 +1259,23 @@ generate_page_signposting <- function(filter, table_details,
 
 #' The page-level metadata of a register page
 #'
-#' The defaults the shared header template is filled with, describing the
-#' register as a whole. Certificate pages override them with
+#' The values the shared header template is filled with. Without arguments they
+#' describe the register as a whole. Certificate pages override them with
 #' \code{\link{generate_cert_opengraph}} and add their citation metadata, see
 #' \code{\link{generate_cert_citation_meta}}.
 #'
+#' @param title The page title, `NULL` for the register's
+#' @param url The page address, `NULL` for the register's
+#' @param description The page description, `NULL` for the generic one
 #' @return Named list of template values
 #' @keywords internal
-register_page_header_data <- function() {
+register_page_header_data <- function(title = NULL, url = NULL, description = NULL) {
   list(
     page_author = "Stephen Eglen &amp; Daniel N\u00fcst",
-    og_title = "CODECHECK Register",
-    og_url = CONFIG$HYPERLINKS[["register"]],
-    og_description = "CODECHECK is a process for independent execution of computations underlying scholarly research articles.",
+    og_title = escape_page_title(title %||% CONFIG$MD_TITLES[["default"]]()),
+    og_url = escape_html_attribute(url %||% CONFIG$HYPERLINKS[["register"]]),
+    og_description = escape_html_attribute(description %||%
+      "CODECHECK is a process for independent execution of computations underlying scholarly research articles."),
     og_type = "website",
     og_image = "",
     citation_meta = "",

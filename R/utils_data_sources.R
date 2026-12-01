@@ -182,6 +182,7 @@ create_licensing_page <- function(output_dir = "docs") {
     output_dir = file.path(output_dir, "licensing"),
     page_id = "licensing",
     title = "Licensing and data sources",
+    description = "The licences of the CODECHECK Register and of the data sources it uses.",
     content_html = paste0("```{=html}\n", content_html, "\n```"))
 
   cli::cli_alert_success("Generated the licensing page {.path {page_path}}")

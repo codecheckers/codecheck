@@ -3,6 +3,9 @@
 ## Bug Fixes
 
 * The licensing page has the same layout and margins as the other register pages (register#225).
+* Register and certificate pages declare that they are in English (register#225).
+* The browser tab of a register page names the register after the page title (register#225).
+* Link previews of register pages show the page's own title and address, no longer the home page's (register#225).
 
 # codecheck 0.34.0
 
