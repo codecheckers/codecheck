@@ -1,7 +1,5 @@
 # Changelog
 
-## codecheck (development version)
-
 ## codecheck 0.34.1
 
 ### Bug Fixes
