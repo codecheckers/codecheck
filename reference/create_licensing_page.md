@@ -14,7 +14,9 @@ create_licensing_page(output_dir = "docs")
 
 - output_dir:
 
-  Output directory (default: "docs")
+  The register's "docs" folder (default: "docs"). The page links to the
+  libraries in its \`libs/\`, which a full HTML render creates, and
+  finds them by the folder's name.
 
 ## Value
 

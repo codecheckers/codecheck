@@ -9,7 +9,9 @@ create_index_header_html(
   output_dir,
   schema_org_jsonld = "",
   include_version_in_meta = TRUE,
-  signposting = ""
+  signposting = "",
+  title = NULL,
+  description = NULL
 )
 ```
 
@@ -32,3 +34,11 @@ create_index_header_html(
 
   Optional FAIR Signposting \`\<link\>\` elements for the page, see
   \[generate_page_signposting()\] (default: "")
+
+- title:
+
+  The page title for link previews, \`NULL\` for the register's
+
+- description:
+
+  The description for link previews, \`NULL\` for the generic one

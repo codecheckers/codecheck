@@ -9,7 +9,7 @@ and postfix.html files."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">codecheck</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.34.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.34.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@ and postfix.html files.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">generate_html_document_yml</span><span class="op">(</span><span class="va">output_dir</span>, md_extensions <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">generate_html_document_yml</span><span class="op">(</span><span class="va">output_dir</span>, md_extensions <span class="op">=</span> <span class="cn">NULL</span>, page_title <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -62,7 +62,17 @@ and postfix.html files.</p>
 <dt id="arg-md-extensions">md_extensions<a class="anchor" aria-label="anchor" href="#arg-md-extensions"></a></dt>
 <dd><p>Optional Pandoc Markdown extensions for the page, e.g. "-raw_tex".</p></dd>
 
+
+<dt id="arg-page-title">page_title<a class="anchor" aria-label="anchor" href="#arg-page-title"></a></dt>
+<dd><p>The page's title, for the browser tab. With `NULL` the tab
+shows the title of the Markdown file, as on certificate pages.</p></dd>
+
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>The absolute path of the file, invisibly: `rmarkdown::render()` reads
+  a relative one from within the input's folder.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
