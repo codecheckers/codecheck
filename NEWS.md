@@ -3,14 +3,6 @@
 ## New Features
 
 * New option `codecheck.max_attempts` sets how often a failing request is tried before it counts as failed, default 4.
-
-## Bug Fixes
-
-* A `codecheck.yml` that cannot be fetched is tried once per render, no longer by every step, so an OSF outage does not stall renders.
-* A render during an OSF outage writes all pages and reports the failed lookups, no longer stopping with the raw error while writing the register JSON.
-
-## New Features
-
 * Certificate pages have a green "View certificate" button next to Previous and Next that opens the certificate's DOI landing page on its publishing platform.
 * The "Paper details" box on certificate pages is now called "Work details", matching the term used elsewhere in the register.
 * Register tables, CSV and JSON files name the checked item "Work" in their column headers, e.g. `Work title`, instead of `Paper Title`.
@@ -24,6 +16,8 @@
 
 ## Bug Fixes
 
+* A `codecheck.yml` that cannot be fetched is tried once per render, no longer by every step, so an OSF outage does not stall renders.
+* A render during an OSF outage writes all pages and reports the failed lookups, no longer stopping with the raw error while writing the register JSON.
 * Abstracts are stored and shown as plain text, so Crossref's JATS markup no longer appears on certificate pages and no HTML in an abstract is rendered.
 
 # codecheck 0.34.1
