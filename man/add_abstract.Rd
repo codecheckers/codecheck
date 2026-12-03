@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_render_cert_md.R
 \name{add_abstract}
 \alias{add_abstract}
-\title{Inserts the abstract text and source link into the Markdown content if an abstract is found for the given repository. 
+\title{Inserts the abstract text and source link into the Markdown content if an abstract is found for the given repository.
 If no abstract is found, an empty string is inserted in place of the abstract content.}
 \usage{
 add_abstract(repo_link, md_content, abstract_data = NULL)
@@ -19,6 +19,6 @@ add_abstract(repo_link, md_content, abstract_data = NULL)
 The markdown content with filled abstract placeholder
 }
 \description{
-Inserts the abstract text and source link into the Markdown content if an abstract is found for the given repository. 
+Inserts the abstract text and source link into the Markdown content if an abstract is found for the given repository.
 If no abstract is found, an empty string is inserted in place of the abstract content.
 }

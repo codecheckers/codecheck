@@ -150,8 +150,10 @@ render_register_md <- function(register_table, table_details, filter) {
 
   md_table <- gsub("\\$profile_links\\$", profile_links, md_table)
   md_table <- gsub("\\$profile_frontmatter\\$", profile_frontmatter, md_table)
-  md_table <- gsub("\\$venue_metadata\\$", venue_metadata, md_table)
-  md_table <- gsub("\\$venue_frontmatter\\$", venue_frontmatter, md_table)
+  # literal replacements: an abstract in the metadata may hold backslashes,
+  # e.g. of LaTeX maths, which a regular expression replacement would drop
+  md_table <- gsub("$venue_metadata$", venue_metadata, md_table, fixed = TRUE)
+  md_table <- gsub("$venue_frontmatter$", venue_frontmatter, md_table, fixed = TRUE)
 
   # A note below the page content, for the filters that have one - everything
   # else empties the slot (see CONFIG$PAGE_NOTES).
@@ -198,7 +200,7 @@ create_persons_md_table <- function(register_table, table_details) {
   authored <- if (has_role) register_table[register_table$Role == "author", , drop = FALSE] else register_table[0, , drop = FALSE]
   checked  <- if (has_role) register_table[register_table$Role == "codechecker", , drop = FALSE] else register_table[0, , drop = FALSE]
 
-  authored_cols <- intersect(c("Report", "Work title", "Venue", "Check date"), names(authored))
+  authored_cols <- intersect(c("Certificate", "Report", "Work title", "Venue", "Check date"), names(authored))
   checked_cols  <- intersect(c("Certificate", "Report", "Work title", "Venue", "Type", "Check date"), names(checked))
 
   authored_md <- if (nrow(authored) > 0) {
@@ -245,7 +247,7 @@ create_organisations_md_table <- function(register_table, table_details) {
   authored <- if (has_role) register_table[register_table$Role == "author", , drop = FALSE] else register_table[0, , drop = FALSE]
   checked  <- if (has_role) register_table[register_table$Role == "codechecker", , drop = FALSE] else register_table[0, , drop = FALSE]
 
-  authored_cols <- intersect(c("Report", "Work title", "Person", "Venue", "Check date"), names(authored))
+  authored_cols <- intersect(c("Certificate", "Report", "Work title", "Person", "Venue", "Check date"), names(authored))
   checked_cols  <- intersect(c("Certificate", "Report", "Work title", "Person", "Venue", "Type", "Check date"), names(checked))
 
   authored_md <- if (nrow(authored) > 0) {

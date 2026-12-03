@@ -29,6 +29,7 @@ The certificate can be found at this $codecheck_report_subtext$
   <p>$abstract_content$</p>
   </div>
   $publication_date_link$
+  $work_page_link$
   </div>
   </div>
   </div>
@@ -46,7 +47,7 @@ The certificate can be found at this $codecheck_report_subtext$
   <p><strong>Time of check</strong>: $codecheck_time$</p>
   <p><strong>Repository</strong>: $codecheck_repo$</p>
   <p><strong>Full certificate</strong>: $codecheck_full_certificate$</p>
-  <p><strong>Certificate on Wikidata</strong>: $codecheck_wikidata$</p>
+  <p><strong>Wikidata</strong>: $codecheck_wikidata$</p>
   <p><strong>Type</strong>: $codecheck_type$</p>
   <p><strong>Venue</strong>: $codecheck_venue$</p>
 

@@ -15,6 +15,12 @@
 * The "Paper details" box on certificate pages is now called "Work details", matching the term used elsewhere in the register.
 * Register tables, CSV and JSON files name the checked item "Work" in their column headers, e.g. `Work title`, instead of `Paper Title`.
 * Navigation tooltips, the licensing page, the abstract licence credit and the organisations note say "work" instead of "paper".
+* The CODECHECK details box on certificate pages labels the certificate's Wikidata item "Wikidata" instead of "Certificate on Wikidata".
+* The work details box on certificate pages has an "All details" button to the work page.
+* Certificate pages show the OpenAlex link only for works without a DOI, which have no work page; the work page shows it for all others.
+* Work pages show the work's abstract, with its source and licence, beside the metadata list.
+* Work pages label the work's publication date "Publication" instead of "Work publication date".
+* The "Works authored" table on person and organisation pages has a Certificate column linking to each certificate page.
 
 # codecheck 0.34.1
 

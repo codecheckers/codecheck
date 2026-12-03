@@ -349,7 +349,8 @@ page_rows <- rows[rows$Work == "10.5555/ro-y", , drop = FALSE]
 page_rows$Repository <- NA_character_
 with_mocked_codecheck(list(get_reference_type = fake_type,
                            get_codecheck_yml_or_null = function(...) NULL,
-                           wikidata_id_for = function(...) NULL), {
+                           wikidata_id_for = function(...) NULL,
+                           read_previous_cert_field = function(...) NULL), {
   panel <- codecheck:::generate_work_metadata_html(details_y, page_rows)
 })
 expect_true(grepl("Same work as:", panel, fixed = TRUE))
@@ -361,6 +362,23 @@ expect_true(grepl("This DOI is another reference to the same work as", panel, fi
 # no role badges, and the field's name nowhere on the page
 expect_false(grepl("reference of", panel, fixed = TRUE))
 expect_false(grepl("reference-other", panel, fixed = TRUE))
+# without an abstract the metadata list has the panel to itself
+expect_false(grepl("work-abstract", panel, fixed = TRUE))
+
+# an abstract stored with each certificate, as render_cert_htmls() writes it
+stored_abstract <- function(cert_id, json_key_path) list(
+  text = "An abstract with $\\alpha$.", source = "Crossref",
+  license = list(name = "CC BY 4.0", url = "https://creativecommons.org/licenses/by/4.0/"))
+# this DOI is only a further reference of its certificates, whose stored
+# abstract is that of another DOI: the page shows none
+with_mocked_codecheck(list(get_reference_type = fake_type,
+                           get_codecheck_yml_or_null = function(...) NULL,
+                           wikidata_id_for = function(...) NULL,
+                           read_previous_cert_field = stored_abstract), {
+  panel_other <- codecheck:::generate_work_metadata_html(details_y, page_rows)
+})
+expect_false(grepl("work-abstract", panel_other, fixed = TRUE),
+             info = "no abstract of another DOI on a page of a further reference")
 
 # the page of a reference has the row, but not the note
 details_x <- list(name = "10.5555/ro-x", output_dir = "docs/works/10.5555/ro-x/", for_html_file = TRUE)
@@ -368,7 +386,8 @@ page_x <- rows[rows$Work == "10.5555/ro-x", , drop = FALSE]
 page_x$Repository <- NA_character_
 with_mocked_codecheck(list(get_reference_type = fake_type,
                            get_codecheck_yml_or_null = function(...) NULL,
-                           wikidata_id_for = function(...) NULL), {
+                           wikidata_id_for = function(...) NULL,
+                           read_previous_cert_field = function(...) NULL), {
   panel_x <- codecheck:::generate_work_metadata_html(details_x, page_x)
   stats_x <- codecheck:::build_work_stats_field("10.5555/ro-x", page_x)
 })
@@ -380,6 +399,32 @@ expect_true(grepl('10.5555/ro-x</a> <span class="reference-kind"', panel_x, fixe
 expect_equal(sort(vapply(stats_x$related, function(r) r$doi, character(1))),
              c("10.5555/ro-a", "10.5555/ro-y"))
 expect_equal(unique(vapply(stats_x$related, function(r) r$type, character(1))), "Journal article")
+
+# the work's abstract, credited as on the certificate page, in a second column;
+# taken from the first certificate that has one, the one listed first has none
+references_x <- page_x[page_x$`Referenced as` == "Reference", , drop = FALSE]
+expect_true(nrow(references_x) > 0, info = "fixture: a certificate names ro-x as its reference")
+no_abstract_row <- references_x[1, , drop = FALSE]
+no_abstract_row$Certificate <- "NOABSTRACT"
+page_x2 <- rbind(no_abstract_row, page_x)
+with_mocked_codecheck(list(get_reference_type = fake_type,
+                           get_codecheck_yml_or_null = function(...) NULL,
+                           wikidata_id_for = function(...) NULL,
+                           read_previous_cert_field = function(cert_id, json_key_path) {
+                             if (cert_id == "NOABSTRACT") NULL else stored_abstract(cert_id, json_key_path)
+                           }), {
+  panel_abstract <- codecheck:::generate_work_metadata_html(details_x, page_x2)
+})
+expect_true(grepl('<div class="work-abstract" id="work-abstract">', panel_abstract, fixed = TRUE))
+expect_true(grepl("An abstract with $\\alpha$.", panel_abstract, fixed = TRUE),
+            info = "the abstract keeps its backslashes")
+expect_true(grepl('<a href="https://www.crossref.org/">Crossref</a>', panel_abstract, fixed = TRUE))
+expect_true(grepl("../../../licensing/index.html#crossref", panel_abstract, fixed = TRUE),
+            info = "the licensing link is relative to the work page's depth")
+expect_true(grepl('Licence of the work: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
+                  panel_abstract, fixed = TRUE))
+# the abstract is the second column, after the metadata list
+expect_true(regexpr("work-abstract", panel_abstract) > regexpr("venue-metadata-list", panel_abstract))
 CONFIG$WORK_RELATIONS <- list()
 
 # --- register_check(): linked versions are not near-duplicates -------------------------

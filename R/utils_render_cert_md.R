@@ -654,7 +654,27 @@ get_abstract_text_crossref_result <- function(register_repo) {
   return(list(status = "failed", value = NULL))
 }
 
-#' Inserts the abstract text and source link into the Markdown content if an abstract is found for the given repository. 
+#' The credit line of an abstract
+#'
+#' Names the service the abstract was obtained from, links its entry on the
+#' licensing page and, where known, gives the work's open licence; shared by
+#' certificate and work pages.
+#'
+#' @param abstract An abstract as from [get_abstract()], with `source` and,
+#'   optionally, `license`.
+#' @param licensing_href The link from the page to the licensing page.
+#' @return An HTML string.
+#' @keywords internal
+abstract_credit_html <- function(abstract, licensing_href) {
+  source <- data_source(abstract$source)
+  whisker::whisker.render(template_text("general/source_credit.html"), list(
+    source_url = source$url,
+    source_name = source$name,
+    license_link_html = license_link_html(source$id, licensing_href),
+    license = abstract$license))
+}
+
+#' Inserts the abstract text and source link into the Markdown content if an abstract is found for the given repository.
 #' If no abstract is found, an empty string is inserted in place of the abstract content.
 #'
 #' @param repo_link A character string containing the repository link from which to retrieve the abstract.
@@ -673,12 +693,7 @@ add_abstract <- function(repo_link, md_content, abstract_data = NULL){
   
   # Abstract found- we add the abstract details, crediting the service it came
   # from and, where known, the paper's licence
-  source <- data_source(abstract$source)
-  credit <- whisker::whisker.render(template_text("general/source_credit.html"), list(
-    source_url = source$url,
-    source_name = source$name,
-    license_link_html = license_link_html(source$id, cert_licensing_href()),
-    license = abstract$license))
+  credit <- abstract_credit_html(abstract, cert_licensing_href())
 
   md_content <- gsub("\\$abstract_source\\$", credit, md_content)
   # a literal replacement: as a regular expression one, the backslashes of the
@@ -816,7 +831,9 @@ add_paper_details_md <- function(md_content, repo_link, openalex_id = NULL, abst
   # Adding abstract
   md_content <- add_abstract(repo_link, md_content, abstract_data = abstract_data)
 
-  # Adding OpenAlex link (addresses register#185)
+  # The OpenAlex ID, for the link below and the publication date. The link
+  # (register#185) is on the work page, which the "All details" button leads
+  # to; only a work without a DOI, which has no work page, keeps it here.
   if (is.null(openalex_id)) {
     openalex_id <- tryCatch(
       get_openalex_id_cached(
@@ -827,16 +844,11 @@ add_paper_details_md <- function(md_content, repo_link, openalex_id = NULL, abst
       error = function(e) NA_character_
     )
   }
-  if (!is.na(openalex_id)) {
-    # mt-3 matches the top spacing of "Cite this certificate" in the
-    # CODECHECK details card - without it, this paragraph (a bare <p>, whose
-    # default top margin Bootstrap's reboot zeroes out) sits flush against
-    # the abstract box above it.
-    openalex_html <- paste0('<p class="mt-3"><strong>OpenAlex</strong>: <a href="', openalex_id, '">', openalex_id, '</a></p>')
-  } else {
-    openalex_html <- ""
-  }
-  md_content <- gsub("\\$openalex_link\\$", openalex_html, md_content)
+  # A work page exists only for a DOI-identified work (register#150)
+  work_page_html <- trimws(whisker::whisker.render(template_text("cert/work_page_link.html"), list(
+    work_page_url = if (!is.na(work_key)) paper_title_url,
+    openalex = if (!is.na(openalex_id)) openalex_id)))
+  md_content <- gsub("$work_page_link$", work_page_html, md_content, fixed = TRUE)
 
   # Adding the work's publication date: the same fact the statistics
   # dashboard's publication-to-check interval is computed from, so a reader

@@ -36,4 +36,31 @@ for (template in cert_templates) {
   } else {
     expect_equal(length(read_btn), 0, info = "no-cert template has no View certificate button")
   }
+
+  # The work details box leads to the work page, which carries the OpenAlex
+  # link; the box itself no longer shows it
+  expect_equal(sum(grepl("$work_page_link$", lines, fixed = TRUE)), 1,
+               info = paste(template, "has the All details button placeholder"))
+  expect_false(any(grepl("$openalex_link$", lines, fixed = TRUE)),
+               info = paste(template, "has no OpenAlex link"))
+
+  # The CODECHECK details box labels the certificate's Wikidata item plainly
+  expect_true(any(grepl("<strong>Wikidata</strong>: $codecheck_wikidata$", lines, fixed = TRUE)),
+              info = paste(template, "labels the Wikidata item \"Wikidata\""))
 }
+
+# The work details box: "All details" to the work page of a DOI-identified
+# work; a work without a DOI has no work page and keeps its OpenAlex link
+render_work_link <- function(...) {
+  trimws(whisker::whisker.render(codecheck:::template_text("cert/work_page_link.html"), list(...)))
+}
+with_page <- render_work_link(work_page_url = "../../works/10.1/x/", openalex = "https://openalex.org/W1")
+expect_true(grepl('href="../../works/10.1/x/"', with_page, fixed = TRUE))
+expect_true(grepl(">All details</a>", with_page, fixed = TRUE))
+expect_false(grepl("openalex.org", with_page, fixed = TRUE),
+             info = "the OpenAlex link is on the work page, not beside the button")
+without_page <- render_work_link(openalex = "https://openalex.org/W1")
+expect_false(grepl("All details", without_page, fixed = TRUE))
+expect_true(grepl('<strong>OpenAlex</strong>: <a href="https://openalex.org/W1">', without_page, fixed = TRUE),
+            info = "a work without a work page keeps its OpenAlex link")
+expect_equal(render_work_link(), "", info = "neither a work page nor OpenAlex: nothing")

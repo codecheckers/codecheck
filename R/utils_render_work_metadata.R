@@ -154,6 +154,28 @@ generate_work_metadata_html <- function(table_details, register_table) {
   # references, for the note that says what this DOI is
   primary <- Filter(function(r) isTRUE(r$is_reference), fields$related)
 
+  # The abstract, beside the metadata list: as a certificate page shows it,
+  # read from the index.json that render_cert_htmls() wrote earlier in this
+  # render, so the pages agree (including an abstract kept from a previous
+  # render when this render's lookup failed) and no service is asked again.
+  # Only a certificate that names this DOI as its reference has the work's
+  # abstract - one that names it under reference-other carries the abstract of
+  # another DOI. `Certificate` is still the plain ID here (see add_cert_links()).
+  primary_certs <- if ("Certificate" %in% names(register_table)) {
+    is_primary <- if ("Referenced as" %in% names(register_table)) {
+      register_table$`Referenced as` %in% "Reference"
+    } else {
+      rep(TRUE, nrow(register_table))
+    }
+    register_table$Certificate[is_primary]
+  }
+  abstract <- NULL
+  for (cert_id in primary_certs) {
+    abstract <- read_previous_cert_field(cert_id, c("paper", "abstract"))
+    if (!is.null(abstract$text) && nzchar(abstract$text)) break
+  }
+  has_abstract <- !is.null(abstract$text) && nzchar(abstract$text)
+
   template <- template_text("general/work_metadata.html")
 
   data <- list(
@@ -180,7 +202,10 @@ generate_work_metadata_html <- function(table_details, register_table) {
     has_dates = has_dates,
     first_check_date = fields$first_check_date,
     last_check_date = fields$last_check_date,
-    single_check = fields$check_count == 1
+    single_check = fields$check_count == 1,
+    has_abstract = has_abstract,
+    abstract_text = if (has_abstract) abstract$text,
+    abstract_credit = if (has_abstract) abstract_credit_html(abstract, licensing_href(table_details$output_dir))
   )
 
   whisker.render(template, data, partials = reference_partials())
