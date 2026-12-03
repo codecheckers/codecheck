@@ -58,13 +58,38 @@ get_abstract <- function(register_repo) {
   # asks for the abstract again, so this is cached on disk. Only conclusive
   # results are cached, otherwise a rate limited request would remove the
   # abstract from the register until the cache is cleared.
-  cached_lookup(
+  abstract <- cached_lookup(
     key = list("abstract", register_repo),
     # resolve_external_field() keeps the previous value
     counts = FALSE,
     dirs = c("codecheck", "abstract"),
     lookup = function() get_abstract_result(register_repo)
   )
+  # the cache holds the abstract as delivered, so it is cleaned on the way out
+  clean_abstract(abstract)
+}
+
+#' An abstract with its text as plain text
+#'
+#' Cleans the `text` with [abstract_plain_text()] and records that with
+#' `format = "text"`, which the certificate's `index.json` keeps. An abstract
+#' that carries the mark is returned as it is: cleaning is not idempotent (a
+#' second pass would decode an entity spelled out in the text once more and
+#' strip what then looks like a tag), and an abstract read back from an
+#' `index.json` may or may not have been cleaned, depending on the render that
+#' wrote it. So every place an abstract enters a render calls this, and no text
+#' is cleaned twice.
+#'
+#' @param abstract An abstract as from [get_abstract()] or a certificate's
+#'   `index.json`, or `NULL`
+#' @return The abstract, its `text` plain text and marked `format = "text"`
+#' @keywords internal
+#' @noRd
+clean_abstract <- function(abstract) {
+  if (is.null(abstract$text) || identical(abstract$format, "text")) return(abstract)
+  abstract$text <- abstract_plain_text(abstract$text)
+  abstract$format <- "text"
+  abstract
 }
 
 #' Cached version of get_abstract, with the lookup status
@@ -84,6 +109,75 @@ get_abstract_cached_result <- function(register_repo) {
     dirs = c("codecheck", "abstract"),
     lookup = function() get_abstract_result(register_repo)
   )
+}
+
+#' An abstract as plain text
+#'
+#' Crossref delivers abstracts as JATS XML (`<jats:title>`, `<jats:sec>`,
+#' `<jats:p>`, `<jats:italic>`, ...), and any abstract may carry markup that
+#' must never reach a page as HTML. This keeps only the text: the content of
+#' `script` and `style` elements and comments goes, the leading "Abstract"
+#' heading goes (the pages label the abstract already), inline elements such
+#' as sub- and superscripts are removed without a gap ("CO<sub>2</sub>" reads
+#' "CO2"), every other tag becomes a space, entities are decoded and white
+#' space is collapsed. Only namespaced tags (`<jats:p>`) and known HTML and
+#' JATS elements count as tags, so "n<N and N>m" or "p < 0.05" is text and
+#' stays, and so do backslashes, e.g. of LaTeX maths. Whatever is left is made
+#' safe by escaping it for HTML, with [escape_html_attribute()]; stripping only
+#' makes the text readable.
+#'
+#' Use [clean_abstract()], which marks the result: this is not idempotent.
+#'
+#' @param text The abstract, or `NULL`
+#' @return The plain text, or `text` unchanged if it is `NULL` or `NA`
+#' @keywords internal
+abstract_plain_text <- function(text) {
+  if (is.null(text) || length(text) != 1 || is.na(text)) return(text)
+  # the optional namespace prefix of a tag name, e.g. "jats:"
+  ns <- "(?:[A-Za-z][\\w.-]*:)?"
+  # the end of a tag name: "sub" is not "sub-article"
+  end <- "(?=[\\s/>])"
+  text <- gsub(paste0("(?is)<(", ns, "(?:script|style))", end, "[^>]*>.*?</\\1\\s*>"), " ", text, perl = TRUE)
+  text <- gsub("(?s)<!--.*?-->", " ", text, perl = TRUE)
+  text <- sub(paste0("(?i)^\\s*<(", ns, "title)", end, "[^>]*>\\s*abstract\\s*</\\1\\s*>"), "", text, perl = TRUE)
+  inline <- "italic|bold|sub|sup|sc|underline|monospace|i|b|em|strong|u|span|a|ext-link|inline-formula|named-content|uri|xref"
+  text <- gsub(paste0("(?i)</?", ns, "(?:", inline, ")", end, "[^<>]*>"), "", text, perl = TRUE)
+  # a namespaced tag, or a known element: a "<" before any other word is text
+  block <- paste0("p|br|hr|div|sec|title|abstract|trans-abstract|label|caption|list|list-item|",
+                  "def-list|def-item|term|def|disp-quote|disp-formula|fig|graphic|table-wrap|table|",
+                  "thead|tbody|tr|td|th|ul|ol|li|dl|dt|dd|h[1-6]|blockquote|pre|code|section|article|",
+                  "header|footer|img|svg|math|iframe|object|embed|form|input|button|",
+                  "link|meta|base|html|head|body")
+  tag_name <- paste0("(?:[A-Za-z][\\w.-]*:[A-Za-z][\\w.-]*|(?i:", block, "))")
+  text <- gsub(paste0("</?", tag_name, end, "[^<>]*>"), " ", text, perl = TRUE)
+  text <- decode_html_entities(text)
+  # \s does not match a no-break space, e.g. from &nbsp;
+  trimws(gsub("[\\s\\x{00a0}]+", " ", text, perl = TRUE))
+}
+
+#' Decode the HTML entities of a text
+#'
+#' Every entity on its own, by the HTML parser of xml2, so all named entities
+#' are known (`&ndash;`, `&eacute;`, ...) and the rest of the text, which may
+#' hold a "<" that is no tag, is never parsed. In one pass, so `&amp;lt;`
+#' reads `&lt;`. An entity the parser does not know stays as it is.
+#'
+#' @param text A character value
+#' @return The text with the entities replaced by their characters
+#' @keywords internal
+#' @noRd
+decode_html_entities <- function(text) {
+  matches <- gregexpr("&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);", text, perl = TRUE)
+  found <- regmatches(text, matches)
+  # each distinct entity parsed once, however often it occurs
+  entities <- unique(unlist(found))
+  decoded <- vapply(entities, function(entity) {
+    value <- tryCatch(xml2::xml_text(xml2::read_html(paste0("<p>", entity, "</p>"))),
+                      error = function(e) NA_character_)
+    if (length(value) != 1 || is.na(value) || !nzchar(value)) entity else value
+  }, character(1))
+  regmatches(text, matches) <- lapply(found, function(e) unname(decoded[e]))
+  text
 }
 
 #' Retrieves the abstract and reports whether the answer is conclusive
@@ -696,9 +790,11 @@ add_abstract <- function(repo_link, md_content, abstract_data = NULL){
   credit <- abstract_credit_html(abstract, cert_licensing_href())
 
   md_content <- gsub("\\$abstract_source\\$", credit, md_content)
-  # a literal replacement: as a regular expression one, the backslashes of the
-  # abstract, e.g. of LaTeX maths, would be lost
-  md_content <- gsub("$abstract_content$", abstract$text, md_content, fixed = TRUE)
+  # plain text already (see abstract_plain_text()), so only escaped. A literal
+  # replacement: as a regular expression one, the backslashes of the abstract,
+  # e.g. of LaTeX maths, would be lost
+  md_content <- gsub("$abstract_content$", escape_html_attribute(abstract$text),
+                     md_content, fixed = TRUE)
   return(md_content)
 }
 

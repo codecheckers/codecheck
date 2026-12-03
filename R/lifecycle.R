@@ -68,12 +68,8 @@ get_lifecycle_metadata <- function(identifier) {
   })
 
   # Extract abstract if available
-  abstract <- if (!is.null(data$abstract)) {
-    # Remove XML tags that might be present
-    gsub("<[^>]+>", "", data$abstract)
-  } else {
-    NULL
-  }
+  # as plain text, the same way as the register's abstracts
+  abstract <- abstract_plain_text(data$abstract)
 
   # Build the metadata list
   metadata <- list(

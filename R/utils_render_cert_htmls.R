@@ -302,6 +302,10 @@ render_cert_html <- function(cert_id, repo_link, download_cert_status, cert_type
     cert_id, c("paper", "abstract"), abstract_lookup$status, abstract_lookup$value,
     empty_value = list(source = NULL, text = NULL), prune_unavailable = prune_unavailable
   )
+  # Plain text, whichever it came from: the lookup or the previous index.json,
+  # which holds it as delivered if a render before abstracts were cleaned wrote
+  # it; clean_abstract() leaves an abstract it cleaned before as it is
+  abstract_data <- clean_abstract(abstract_data)
 
   # The title of the record on the platform the certificate is published on -
   # Zenodo, OSF or ResearchEquals - which is what the citation metadata has to
@@ -433,6 +437,8 @@ generate_cert_json <- function(cert_id, repo_link, cert_type, cert_venue,
     # to this file (see resolve_external_field()) keeps the credit
     cert_json$paper$abstract <- Filter(Negate(is.null), list(
       text = abstract_data$text,
+      # "text" once cleaned, so a later render does not clean it again (see clean_abstract())
+      format = abstract_data$format,
       # one spelling, also for a value rendered or cached as "CrossRef"
       source = data_source(abstract_data$source)$name,
       license = abstract_data$license,

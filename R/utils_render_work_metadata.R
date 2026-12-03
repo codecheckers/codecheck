@@ -169,9 +169,13 @@ generate_work_metadata_html <- function(table_details, register_table) {
     }
     register_table$Certificate[is_primary]
   }
+  # As plain text: an index.json that this render did not rewrite, e.g. of a
+  # certificate whose render failed, may hold it as delivered; one this render
+  # wrote is marked as cleaned and left as it is (see clean_abstract()). The
+  # page escapes it.
   abstract <- NULL
   for (cert_id in primary_certs) {
-    abstract <- read_previous_cert_field(cert_id, c("paper", "abstract"))
+    abstract <- clean_abstract(read_previous_cert_field(cert_id, c("paper", "abstract")))
     if (!is.null(abstract$text) && nzchar(abstract$text)) break
   }
   has_abstract <- !is.null(abstract$text) && nzchar(abstract$text)
@@ -204,7 +208,7 @@ generate_work_metadata_html <- function(table_details, register_table) {
     last_check_date = fields$last_check_date,
     single_check = fields$check_count == 1,
     has_abstract = has_abstract,
-    abstract_text = if (has_abstract) abstract$text,
+    abstract_text = if (has_abstract) escape_html_attribute(abstract$text),
     abstract_credit = if (has_abstract) abstract_credit_html(abstract, licensing_href(table_details$output_dir))
   )
 

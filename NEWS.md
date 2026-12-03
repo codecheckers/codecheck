@@ -22,6 +22,10 @@
 * Work pages label the work's publication date "Publication" instead of "Work publication date".
 * The "Works authored" table on person and organisation pages has a Certificate column linking to each certificate page.
 
+## Bug Fixes
+
+* Abstracts are stored and shown as plain text, so Crossref's JATS markup no longer appears on certificate pages and no HTML in an abstract is rendered.
+
 # codecheck 0.34.1
 
 ## Bug Fixes
