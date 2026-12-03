@@ -68,43 +68,30 @@ render_cert_htmls <- function(register_table, force_download = FALSE, parallel =
 
       # PDF download and conversion
       if (CONFIG$CERT_DOWNLOAD_AND_CONVERT) {
-        pdf_path <- file.path(CONFIG$CERTS_DIR[["cert"]], cert_id, "cert.pdf")
-        pdf_exists <- file.exists(pdf_path)
+        pdf <- ensure_cert_pdf(cert_id, report_link, force_download)
+        download_cert_status <- pdf$status
 
-        if (!pdf_exists || force_download) {
-          # Download PDF (I/O-bound)
-          download_cert_status <- tryCatch(
-            download_cert_pdf(report_link, cert_id),
-            error = function(e) {
-              warning(cert_id, " | Error downloading PDF: ", e$message)
-              0
-            }
-          )
-
-          # Convert PDF to PNG (CPU/I/O-bound). Poppler's own parsing diagnostics
-          # are captured and classified by convert_cert_pdf_to_png() rather than
-          # printed raw to the console; a genuinely broken PDF is reported below
-          # via the returned pdf_issue, which (unlike warning()) survives being
-          # returned from a parallel worker back to the coordinating process.
-          if (download_cert_status == 1) {
-            conversion <- convert_cert_pdf_to_png(cert_id)
-            pdf_cosmetic_count <- conversion$cosmetic_count
-            if (!conversion$success || length(conversion$fatal) > 0) {
-              pdf_issue <- list(
-                cert_id = cert_id,
-                pdf_path = pdf_path,
-                detail = if (!conversion$success) conversion$error else paste(conversion$fatal, collapse = "; ")
-              )
-            }
+        # Poppler's own parsing diagnostics are captured and classified by
+        # convert_cert_pdf_to_png() rather than printed raw to the console; a
+        # genuinely broken PDF is reported below via the returned pdf_issue,
+        # which (unlike warning()) survives being returned from a parallel
+        # worker back to the coordinating process.
+        conversion <- pdf$conversion
+        if (!is.null(conversion)) {
+          pdf_cosmetic_count <- conversion$cosmetic_count
+          if (!conversion$success || length(conversion$fatal) > 0) {
+            pdf_issue <- list(
+              cert_id = cert_id,
+              pdf_path = file.path(CONFIG$CERTS_DIR[["cert"]], cert_id, "cert.pdf"),
+              detail = if (!conversion$success) conversion$error else paste(conversion$fatal, collapse = "; ")
+            )
           }
+        }
 
-          # Rate limiting - only in sequential mode
-          # In parallel mode, each worker handles its own requests without global delay
-          if (!parallel) {
-            Sys.sleep(CONFIG$CERT_REQUEST_DELAY)
-          }
-        } else {
-          download_cert_status <- 1
+        # Rate limiting - only in sequential mode
+        # In parallel mode, each worker handles its own requests without global delay
+        if (pdf$downloaded && !parallel) {
+          Sys.sleep(CONFIG$CERT_REQUEST_DELAY)
         }
       } else {
         download_cert_status <- 0

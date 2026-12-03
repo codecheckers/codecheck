@@ -4,55 +4,55 @@
 #'
 #' @param report_link URL of the report from which to download the certificate.
 #' @param cert_id ID of the certificate, used for directory naming and logging.
+#' @param cert_dir Directory to save `cert.pdf` in, by default the certificate's
+#'   directory in the register.
 #' @importFrom httr status_code GET write_disk
 #'
+#' @details A successful download also records where the PDF came from, see
+#'   [cert_pdf_download_reason()].
+#'
 #' @return 1 if the certificate is successfully downloaded and saved; otherwise, 0.
-download_cert_pdf <- function(report_link, cert_id){
-  # Checking if the certs dir exist
-  cert_dir <- CONFIG$CERTS_DIR[["cert"]]
-  cert_sub_dir <- file.path(cert_dir, cert_id)
-
-  if (!dir.exists(cert_sub_dir)) {
-    dir.create(cert_sub_dir, recursive = TRUE)
+download_cert_pdf <- function(report_link, cert_id,
+                              cert_dir = file.path(CONFIG$CERTS_DIR[["cert"]], cert_id)){
+  if (!dir.exists(cert_dir)) {
+    dir.create(cert_dir, recursive = TRUE)
   }
 
   # Obtaining the pdf download link from the report link
   cert_download_url <- get_cert_link(report_link, cert_id)
-
-  # Could not find a cert download url
   if (is.null(cert_download_url)){
     warning(cert_id, " | Failed to download the file. No download link found")
     return(0)
   }
 
-  # Found a cert download url
-  else{
-    if (grepl("zip", cert_download_url)){
-      pdf_cert_retrieval_status <- extract_cert_pdf_from_zip(cert_download_url, cert_sub_dir, cert_id)
-      return(pdf_cert_retrieval_status)
-    }
+  if (grepl("zip", cert_download_url)){
+    status <- extract_cert_pdf_from_zip(cert_download_url, cert_dir, cert_id)
+  } else {
+    # Download the PDF file into a temporary file first: an error page or a
+    # download cut off must neither replace a good cert.pdf nor be taken for
+    # one by the next render
+    pdf_path <- file.path(cert_dir, "cert.pdf")
+    partial <- paste0(pdf_path, ".download")
+    on.exit(unlink(partial), add = TRUE)
+    download_response <- codecheck_GET_retry(cert_download_url, httr::write_disk(partial, overwrite = TRUE))
 
-    else {
-      # Download the PDF file
-      # into a temporary file first: an error page or a download cut off must
-      # neither replace a good cert.pdf nor be taken for one by the next render
-      pdf_path <- file.path(cert_sub_dir, "cert.pdf")
-      partial <- paste0(pdf_path, ".download")
-      on.exit(unlink(partial), add = TRUE)
-      download_response <- codecheck_GET_retry(cert_download_url, httr::write_disk(partial, overwrite = TRUE))
-
-      if (!is.null(download_response) && httr::status_code(download_response) == 200) {
-        file.rename(partial, pdf_path)
-        cli::cli_alert_success("{cert_id} | Downloaded successfully")
-        return(1)
-      }
-      # Failed to download file
-      else{
-        warning(cert_id, " | Unsuccessful GET request to download certificate")
-        return(0)
-      }
+    if (is.null(download_response) || httr::status_code(download_response) != 200) {
+      warning(cert_id, " | Unsuccessful GET request to download certificate")
+      return(0)
     }
+    if (!is_pdf_file(partial)) {
+      warning(cert_id, " | The download from ", cert_download_url, " is not a PDF")
+      return(0)
+    }
+    file.rename(partial, pdf_path)
+    cli::cli_alert_success("{cert_id} | Downloaded successfully")
+    status <- 1
   }
+
+  if (status == 1) {
+    write_cert_source(cert_dir, report_link, cert_download_url)
+  }
+  status
 }
 
 #' Retrieves the download link for a certificate file from Zenodo, OSF, or ResearchEquals.
@@ -421,38 +421,36 @@ get_researchequals_cert_link <- function(report_link, cert_id) {
 #'
 #' @return 1 if "codecheck.pdf" is found and saved, otherwise 0.
 extract_cert_pdf_from_zip <- function(zip_download_url, cert_sub_dir, cert_id){
-  zip_dir <- file.path(cert_sub_dir, "content.zip")
-  
-  # Download the ZIP file
-  utils::download.file(zip_download_url, zip_dir)
-  
-  # Create a temporary unzip directory inside cert_sub_dir
-  temp_unzip_dir <- file.path(cert_sub_dir, "temp_unzip")
-  dir.create(temp_unzip_dir)  # Create the directory if it doesn't exist
-  
-  # Unzip the contents into the temp_unzip_dir
-  unzip(zip_dir, exdir = temp_unzip_dir)
+  # Downloaded and unpacked outside the certificate's directory, so that a
+  # failed or partial download leaves nothing behind in the rendered register
+  work_dir <- tempfile("cert_zip")
+  dir.create(work_dir)
+  on.exit(unlink(work_dir, recursive = TRUE), add = TRUE)
+  zip_path <- file.path(work_dir, "content.zip")
+  utils::download.file(zip_download_url, zip_path, quiet = TRUE)
+  unzip(zip_path, exdir = file.path(work_dir, "content"))
 
   # Find the "codecheck.pdf" in the unzipped directory (including subdirectories)
-  codecheck_path <- list.files(temp_unzip_dir, pattern = "codecheck\\.pdf$", recursive = TRUE, full.names = TRUE)
-  
-  # If "codecheck.pdf" exists, move it to the cert_sub_dir
-    if (length(codecheck_path) == 1) {
-      file.rename(codecheck_path, file.path(cert_sub_dir, "cert.pdf"))
+  codecheck_path <- list.files(file.path(work_dir, "content"), pattern = "codecheck\\.pdf$",
+                               recursive = TRUE, full.names = TRUE)
+  if (length(codecheck_path) != 1 || !is_pdf_file(codecheck_path)) {
+    warning(cert_id, " | 'codecheck.pdf' not found in ZIP file")
+    return(0)
+  }
+  file.copy(codecheck_path, file.path(cert_sub_dir, "cert.pdf"), overwrite = TRUE)
+  return(1)
+}
 
-      # Delete the unzipped temporary directory and all its contents
-      unlink(temp_unzip_dir, recursive = TRUE)
-      unlink(zip_dir)
-      return(1)
-    }
-    else {
-      warning(cert_id, " | 'codecheck.pdf' not found in ZIP file")
-
-      # Cleanup: Delete the unzipped temporary directory and all its contents
-      unlink(temp_unzip_dir, recursive = TRUE)
-      unlink(zip_dir)
-      return(0)
-    }
+#' Whether a file is a PDF, judged by its first bytes
+#'
+#' An archive can answer a download with status 200 and an HTML page (a login,
+#' a landing page, an error), which must not take the place of a certificate.
+#'
+#' @param path the file to look at
+#' @return `TRUE` if the file starts with `%PDF-`.
+#' @keywords internal
+is_pdf_file <- function(path) {
+  file.exists(path) && identical(readBin(path, "raw", n = 5L), charToRaw("%PDF-"))
 }
 
 #' Poppler (via pdftools) reports PDF parsing problems by printing "PDF error: ..."
@@ -510,6 +508,10 @@ convert_cert_pdf_to_png <- function(cert_id){
   # Checking if the certs dir exist
   cert_dir <- file.path(CONFIG$CERTS_DIR[["cert"]], cert_id)
   cert_pdf_path <- file.path(cert_dir, "cert.pdf")
+
+  # The images of a previous PDF go first: one with fewer pages would otherwise
+  # leave its last pages behind, shown after the new certificate's.
+  unlink(cert_page_images(cert_dir))
 
   outcome <- capture_poppler_log({
     # Get the number of pages in the PDF

@@ -50,6 +50,15 @@ for (cert in c("2025-009", "2025-010")) {
 store(list(record_id = 1234567L), "zenodo-policy")
 store(list("orcid_affiliations", "0000-0003-3247-7777"), c("codecheck", "orcid_affiliations"))
 
+# ... and in the rendered certificates
+certs <- tempfile("certs")
+for (cert in c("2025-009", "2025-010")) {
+  dir.create(file.path(certs, cert), recursive = TRUE)
+  for (file in c("cert.pdf", "cert_1.png", "cert_2.png", "cert-source.json", "index.html")) {
+    writeLines(cert, file.path(certs, cert, file))
+  }
+}
+
 refetched <- character(0)
 removed <- with_mocked_codecheck(
   list(get_codecheck_yml = function(x) if (x == "osf::gv2z4") old_config else other_config,
@@ -57,7 +66,7 @@ removed <- with_mocked_codecheck(
          refetched <<- c(refetched, paste(x, force))
          if (x == "osf::gv2z4") new_config else other_config
        }),
-  suppressMessages(register_clear_cache("2025-009", register = register)))
+  suppressMessages(register_clear_cache("2025-009", register = register, certs_dir = certs)))
 
 expect_equal(refetched, "osf::gv2z4 TRUE",
              info = "only the named certificate's codecheck.yml is fetched again, forced")
@@ -69,14 +78,22 @@ expect_false(is_cached(list(report_link = old_config$report, cert_id = "2025-009
 expect_false(is_cached(list(report_url = old_config$report), c("codecheck", "report_platform")))
 expect_false(is_cached(list(record_id = 1234567L), "zenodo-policy"))
 
+# The certificate PDF is marked for a refresh and stays until a download
+# replaces it
+expect_true(setequal(list.files(file.path(certs, "2025-009")),
+                     c("cert_1.png", "cert_2.png", "cert-source.json", "cert.pdf", "index.html")))
+expect_equal(codecheck:::cert_pdf_download_reason(file.path(certs, "2025-009"), "https://doi.org/10.5281/zenodo.1234567"),
+             "refresh requested by register_clear_cache()")
+
 # The other certificate and the per-person entries are untouched.
+expect_equal(readLines(file.path(certs, "2025-010", "cert-source.json")), "2025-010")
 expect_true(is_cached(list("abstract", "osf::fxkws"), c("codecheck", "abstract")))
 expect_true(is_cached(openalex_key(other_config), c("codecheck", "openalex_id")))
 expect_true(is_cached(list(report_url = other_config$report), c("codecheck", "report_platform")))
 expect_true(is_cached(list("orcid_affiliations", "0000-0003-3247-7777"),
                       c("codecheck", "orcid_affiliations")))
 
-expect_error(register_clear_cache("2099-001", register = register),
+expect_error(register_clear_cache("2099-001", register = register, certs_dir = certs),
              pattern = "Not in the register: 2099-001")
 
 unlink(R.cache::getCacheRootPath(), recursive = TRUE)

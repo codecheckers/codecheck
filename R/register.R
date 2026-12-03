@@ -398,30 +398,21 @@ register_render_cert <- function(cert_id,
     report_link <- config_yml$report
 
     pdf_path <- file.path(CONFIG$CERTS_DIR[["cert"]], cert_id, "cert.pdf")
-    pdf_exists <- file.exists(pdf_path)
+    pdf <- ensure_cert_pdf(cert_id, report_link, force_download)
+    download_cert_status <- pdf$status
+    conversion <- pdf$conversion
 
-    if (!pdf_exists || force_download) {
-      download_cert_status <- tryCatch(
-        download_cert_pdf(report_link, cert_id),
-        error = function(e) {
-          cli::cli_alert_warning("{cert_id} | Error downloading PDF: {e$message}")
-          0
-        }
-      )
-
-      if (download_cert_status == 1) {
-        conversion <- convert_cert_pdf_to_png(cert_id)
-        if (!conversion$success) {
-          cli::cli_alert_danger("{cert_id} | PDF could not be converted: {conversion$error} - inspect {.path {pdf_path}}")
-        } else if (length(conversion$fatal) > 0) {
-          cli::cli_alert_danger("{cert_id} | PDF could not be fully parsed ({paste(conversion$fatal, collapse = '; ')}) - inspect {.path {pdf_path}}")
-        } else if (conversion$cosmetic_count > 0) {
-          cli::cli_alert_info("{cert_id} | Suppressed {conversion$cosmetic_count} cosmetic poppler warning{?s}")
-        }
+    if (!pdf$downloaded) {
+      cli::cli_alert_info(paste0("{cert_id} | Keeping the PDF: its report is unchanged or it has no source record ",
+                                 "(see register_audit_cert_pdfs(), or use force_download = TRUE)"))
+    } else if (!is.null(conversion)) {
+      if (!conversion$success) {
+        cli::cli_alert_danger("{cert_id} | PDF could not be converted: {conversion$error} - inspect {.path {pdf_path}}")
+      } else if (length(conversion$fatal) > 0) {
+        cli::cli_alert_danger("{cert_id} | PDF could not be fully parsed ({paste(conversion$fatal, collapse = '; ')}) - inspect {.path {pdf_path}}")
+      } else if (conversion$cosmetic_count > 0) {
+        cli::cli_alert_info("{cert_id} | Suppressed {conversion$cosmetic_count} cosmetic poppler warning{?s}")
       }
-    } else {
-      download_cert_status <- 1
-      cli::cli_alert_info("PDF already exists, skipping download (use force_download = TRUE to re-download)")
     }
   }
 

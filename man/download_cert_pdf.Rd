@@ -6,12 +6,19 @@
 If the download link is a ZIP file, it extracts the PDF from 
 the archive. Returns status based on success.}
 \usage{
-download_cert_pdf(report_link, cert_id)
+download_cert_pdf(
+  report_link,
+  cert_id,
+  cert_dir = file.path(CONFIG$CERTS_DIR[["cert"]], cert_id)
+)
 }
 \arguments{
 \item{report_link}{URL of the report from which to download the certificate.}
 
 \item{cert_id}{ID of the certificate, used for directory naming and logging.}
+
+\item{cert_dir}{Directory to save `cert.pdf` in, by default the certificate's
+directory in the register.}
 }
 \value{
 1 if the certificate is successfully downloaded and saved; otherwise, 0.
@@ -20,4 +27,8 @@ download_cert_pdf(report_link, cert_id)
 Downloads a certificate PDF from a report link and saves it locally. 
 If the download link is a ZIP file, it extracts the PDF from 
 the archive. Returns status based on success.
+}
+\details{
+A successful download also records where the PDF came from, see
+  [cert_pdf_download_reason()].
 }

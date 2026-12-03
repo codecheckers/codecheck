@@ -11,21 +11,27 @@
 #' abstract, OpenAlex ID, certificate PDF link, report platform and Zenodo or
 #' ResearchEquals policy record are removed, so the next render or check looks
 #' them up anew. Entries shared with other certificates, such as a person's
-#' ORCID affiliations, are kept.
+#' ORCID affiliations, are kept. The certificate PDF in `certs_dir` is marked
+#' for a refresh, so the next render downloads it again even when its `report`
+#' is unchanged, e.g. after a file was replaced in the same OSF project; it
+#' stays in place until a download replaces it.
 #'
 #' @param certificates Certificate identifiers, e.g. `"2025-009"`. `NULL`, the
 #'   default, clears the whole cache.
 #' @param register The register as a data frame, or a path to `register.csv`,
 #'   used to find each certificate's repository.
+#' @param certs_dir The directory of the rendered certificates, used with
+#'   `certificates`.
 #' @return 0 for success, 1 for failure, invisibly (see `unlink`); with
 #'   `certificates`, invisibly the number of cache entries removed
 #'
 #' @author Daniel Nuest
 #' @importFrom R.cache getCacheRootPath findCache
 #' @export
-register_clear_cache <- function(certificates = NULL, register = "register.csv") {
+register_clear_cache <- function(certificates = NULL, register = "register.csv",
+                                 certs_dir = "docs/certs") {
   if (!is.null(certificates)) {
-    return(invisible(clear_certificate_cache(certificates, register)))
+    return(invisible(clear_certificate_cache(certificates, register, certs_dir)))
   }
   path <- R.cache::getCacheRootPath()
   cli::cli_alert_info("Deleting cache path {.path {path}}")
@@ -33,12 +39,14 @@ register_clear_cache <- function(certificates = NULL, register = "register.csv")
   clear_cert_link_cache()
 }
 
-#' Refresh what is cached about some certificates, see [register_clear_cache()]
+#' Read the register and check that it lists some certificates
 #'
-#' @inheritParams register_clear_cache
-#' @return The number of cache entries removed.
+#' @param register the register as a data frame, or the path of `register.csv`
+#' @param certificates certificate identifiers that must be in it
+#' @return The register as a data frame; an error naming the certificates it
+#'   does not list.
 #' @keywords internal
-clear_certificate_cache <- function(certificates, register = "register.csv") {
+register_with_certificates <- function(register, certificates) {
   if (is.character(register) && length(register) == 1) {
     register <- utils::read.csv(register, as.is = TRUE, comment.char = "#")
   }
@@ -46,6 +54,17 @@ clear_certificate_cache <- function(certificates, register = "register.csv") {
   if (length(unknown) > 0) {
     stop("Not in the register: ", toString(unknown))
   }
+  register
+}
+
+#' Refresh what is cached about some certificates, see [register_clear_cache()]
+#'
+#' @inheritParams register_clear_cache
+#' @return The number of cache entries removed.
+#' @keywords internal
+clear_certificate_cache <- function(certificates, register = "register.csv",
+                                    certs_dir = "docs/certs") {
+  register <- register_with_certificates(register, certificates)
 
   removed <- 0
   remove_entry <- function(key, dirs) {
@@ -96,6 +115,8 @@ clear_certificate_cache <- function(certificates, register = "register.csv") {
         }
       }
     }
+
+    request_cert_pdf_refresh(file.path(certs_dir, cert))
 
     cli::cli_alert_success(
       "{cert} | refreshed codecheck.yml{if (is.null(after)) ' (failed)' else ''} from {repository}")

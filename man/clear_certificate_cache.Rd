@@ -4,7 +4,11 @@
 \alias{clear_certificate_cache}
 \title{Refresh what is cached about some certificates, see [register_clear_cache()]}
 \usage{
-clear_certificate_cache(certificates, register = "register.csv")
+clear_certificate_cache(
+  certificates,
+  register = "register.csv",
+  certs_dir = "docs/certs"
+)
 }
 \arguments{
 \item{certificates}{Certificate identifiers, e.g. `"2025-009"`. `NULL`, the
@@ -12,6 +16,9 @@ default, clears the whole cache.}
 
 \item{register}{The register as a data frame, or a path to `register.csv`,
 used to find each certificate's repository.}
+
+\item{certs_dir}{The directory of the rendered certificates, used with
+`certificates`.}
 }
 \value{
 The number of cache entries removed.

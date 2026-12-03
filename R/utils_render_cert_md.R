@@ -845,9 +845,9 @@ create_cert_md <- function(cert_id, repo_link, download_cert_status, cert_type, 
 
   # Inserting the cert 
   if (download_cert_status == 1){
-    no_cert_pages <- length(list.files(path = cert_dir, pattern = "^cert_.*\\.png$", full.names = TRUE))
+    no_cert_pages <- length(cert_page_images(cert_dir))
     # Creating a list of images to slide through based on number of cert pages
-    list_images <- paste0('"cert_', 1:no_cert_pages, '.png"', collapse = ", ")
+    list_images <- paste0('"cert_', seq_len(no_cert_pages), '.png"', collapse = ", ")
     # Replacing the list of images for the slider
     md_content <- gsub("\\$var_images\\$", 
                       paste0("var images = [", list_images, "];"), 
