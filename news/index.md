@@ -1,5 +1,7 @@
 # Changelog
 
+## codecheck (development version)
+
 ## codecheck 0.35.0
 
 ### New Features

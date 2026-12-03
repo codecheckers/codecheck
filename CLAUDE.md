@@ -158,7 +158,14 @@ them under the release heading, regenerate `man/`, or touch
 - Update the hardcoded `version:` and `date-released:` fields in
   `CITATION.cff` - nothing else touches this file, so it silently
   drifted for several releases (last correct at 0.21.0) before being
-  caught at 0.26.0.
+  caught at 0.26.0. Its authors must match `DESCRIPTION`’s (by ORCID).
+- Regenerate `codemeta.json` after every version bump, the dev bump
+  included:
+  `Rscript -e 'source("tools/check_metadata.R"); write_package_codemeta()'`,
+  never by hand. `Rscript tools/check_metadata.R` checks both files
+  against `DESCRIPTION` and `sh tools/check-aidecl.sh` checks
+  `aidecl.yaml`; CI runs both (`.github/workflows/metadata.yaml`). Keep
+  `aidecl.yaml` true when the tools, models or the AI share change.
 
 After the release commit lands, complete the release: annotated-tag it
 as `X.Y.Z` (no `v` prefix, matching the existing tags), push `master`
