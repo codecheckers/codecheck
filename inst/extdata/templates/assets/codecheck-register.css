@@ -407,6 +407,29 @@ h1 {
 }
 
 /* ====================
+   View Certificate Button (solid CODECHECK green)
+   ==================== */
+
+.btn-codecheck {
+    background-color: #008033;
+    border-color: #008033;
+    color: #ffffff;
+}
+
+.btn-codecheck:hover,
+.btn-codecheck:focus,
+.btn-codecheck:active {
+    background-color: #005522;
+    border-color: #005522;
+    color: #ffffff;
+}
+
+.btn-codecheck h4 {
+    margin: 0;
+    color: inherit;
+}
+
+/* ====================
    Venue Metadata Panel
    ==================== */
 

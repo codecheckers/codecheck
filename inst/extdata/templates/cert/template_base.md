@@ -18,6 +18,9 @@ title: $title$
   <button type="button" onclick="changeImage(1)" class="btn btn-outline-secondary mx-2" id="next-btn" title="View next page">
   <h4>Next</h4>
   </button>
+  <a href="$codecheck_full_certificate$" class="btn btn-codecheck mx-2" id="view-cert-btn" title="View full published certificate document" target="_blank" rel="noopener">
+  <h4>View certificate</h4>
+  </a>
   </div>
 
   <!-- Cert image -->

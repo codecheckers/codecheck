@@ -9,6 +9,10 @@
 * A `codecheck.yml` that cannot be fetched is tried once per render, no longer by every step, so an OSF outage does not stall renders.
 * A render during an OSF outage writes all pages and reports the failed lookups, no longer stopping with the raw error while writing the register JSON.
 
+## New Features
+
+* Certificate pages have a green "View certificate" button next to Previous and Next that opens the certificate's DOI landing page on its publishing platform.
+
 # codecheck 0.34.1
 
 ## Bug Fixes

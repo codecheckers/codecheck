@@ -22,4 +22,18 @@ for (template in cert_templates) {
   expect_equal(length(link_line), 1, info = paste(template, "has one footer link"))
   expect_true(any(grepl('<div class="col-12">', lines[link_line - 1])),
               info = paste(template, "wraps the footer link in a full-width column"))
+
+  # The certificate page links to the certificate's DOI (its landing page on the
+  # publishing platform, not the PDF copy in the register) next to the slider
+  # buttons; the no-certificate variant has no slider and so no button
+  read_btn <- grep('id="view-cert-btn"', lines, fixed = TRUE)
+  if (template == "template_base.md") {
+    expect_equal(length(read_btn), 1, info = "base template has one View certificate button")
+    expect_true(grepl('href="$codecheck_full_certificate$"', lines[read_btn], fixed = TRUE),
+                info = "button links to the certificate DOI")
+    expect_false(grepl("cert.pdf", lines[read_btn], fixed = TRUE),
+                 info = "button does not link to the PDF in the register")
+  } else {
+    expect_equal(length(read_btn), 0, info = "no-cert template has no View certificate button")
+  }
 }
