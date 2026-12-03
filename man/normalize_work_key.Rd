@@ -7,7 +7,7 @@
 normalize_work_key(paper_reference)
 }
 \arguments{
-\item{paper_reference}{The `Paper reference` / `config_yml$paper$reference`
+\item{paper_reference}{The `Work reference` / `config_yml$paper$reference`
 value, expected to be a DOI URL (`https://doi.org/10...`) for a work
 page to exist at all; anything else (a PDF URL, a non-DOI landing page)
 yields `NA` - such a certificate simply has no work page, per #150.}

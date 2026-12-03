@@ -565,7 +565,7 @@ render_html <- function(table, table_details, filter, full_register_table = NULL
 
   # Marking sortable columns for the stupidtable.js click-to-sort behaviour
   # (see table-sort-init.js).
-  add_sortable_th_attributes(html_file_path)
+  add_sortable_th_attributes(html_file_path, filter = filter)
 
   # Hiding the least important columns on a phone (see codecheck-register.css),
   # after the sortable markers so both rewrites see the same <th> tags.
@@ -582,13 +582,19 @@ render_html <- function(table, table_details, filter, full_register_table = NULL
 #' stupidtable.js treats a <th> with no data-sort attribute as unsortable, so
 #' this only needs to opt sortable columns in: "string" for plain text/ISO
 #' dates (which already sort correctly lexicographically), "int" for the
-#' known numeric count columns, and nothing at all for Report/Work, whose
+#' known numeric count columns, and nothing at all for Report/Work title, whose
 #' cells hold titles/links rather than sortable values, or "Check types"
 #' (register#92), whose cells hold a stacked bar with no comparable value.
 #'
+#' The works overview (filter "works") also has a "Work title" header; it stays
+#' sortable there, as it was before the register tables' title column was named
+#' the same, so only the other tables exempt it.
+#'
 #' @param html_file_path The path to the rendered index.html file.
-add_sortable_th_attributes <- function(html_file_path) {
-  unsortable_headers <- c("Report", "Work", "Check types")
+#' @param filter The table's filter, e.g. "works"; `NULL` for none.
+add_sortable_th_attributes <- function(html_file_path, filter = NULL) {
+  unsortable_headers <- c("Report", "Work title", "Check types")
+  if (identical(filter, "works")) unsortable_headers <- setdiff(unsortable_headers, "Work title")
   numeric_headers <- c("No. of codechecks", "No. of checks", "Works authored", "Checks conducted", "People")
 
   html <- paste(readLines(html_file_path), collapse = "\n")

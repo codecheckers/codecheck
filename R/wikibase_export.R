@@ -43,7 +43,7 @@ wikidata_transform <- function(x, transform = NULL) {
     # resolver URLs. A lookup that does not match this exactly finds nothing.
     doi = {
       bare <- toupper(sub("^https?://(dx\\.)?doi\\.org/", "", trimws(x)))
-      # A "Paper reference" is not always a DOI - some papers are linked by
+      # A "Work reference" is not always a DOI - some papers are linked by
       # their publisher URL or an arXiv page. Only a DOI resolves an item, and
       # pretending otherwise would create one item per URL shape.
       ifelse(grepl("^10\\.[0-9]{4,9}/", bare), bare, NA_character_)
@@ -333,6 +333,14 @@ read_register_records <- function(dir) {
                                  simplifyDataFrame = FALSE)
   venues <- utils::read.csv(file.path(dir, "venues.csv"), colClasses = "character")
 
+  # A register.json rendered before the "Paper ..." columns became "Work ..."
+  # would otherwise read as certificates without works
+  if (length(register) > 0 && "Paper reference" %in% names(register[[1]])) {
+    stop("`", file.path(dir, "docs", "register.json"), "` still has the old ",
+         "`Paper ...` column names; run register_render() again before the export.",
+         call. = FALSE)
+  }
+
   certificates <- lapply(register, function(entry) {
     id <- entry[["Certificate ID"]]
     detail <- file.path(dir, "docs", "certs", id, "index.json")
@@ -344,7 +352,7 @@ read_register_records <- function(dir) {
       codecheckers <- parsed$codecheck$codecheckers %||% list()
       authors <- parsed$paper$authors %||% list()
       other <- parsed$paper$reference_other %||% list()
-      entry[["Paper reference type"]] <- parsed$paper$reference_type
+      entry[["Work reference type"]] <- parsed$paper$reference_type
     }
     entry <- lapply(entry, function(field) {
       if (is.null(field) || length(field) == 0) NA_character_ else as.character(field)[1]
@@ -356,7 +364,7 @@ read_register_records <- function(dir) {
   })
 
   # A field the render could not fill is absent from that entry's JSON rather
-  # than empty - a certificate whose paper has no DOI has no "Paper reference"
+  # than empty - a certificate whose paper has no DOI has no "Work reference"
   # key at all - so the columns are the union and a row that lacks one gets NA.
   columns <- unique(unlist(lapply(certificates, names)))
   certificates <- lapply(certificates, function(entry) {
@@ -369,8 +377,8 @@ read_register_records <- function(dir) {
     # I(), so a certificate with no codecheckers - or with three - is still one
     # row holding one list, rather than none or three.
     row$Codechecker <- I(list(codecheckers))
-    row$`Paper authors` <- I(list(authors))
-    row$`Paper reference other` <- I(list(other))
+    row$`Work authors` <- I(list(authors))
+    row$`Work reference other` <- I(list(other))
     row
   })
 
@@ -379,11 +387,11 @@ read_register_records <- function(dir) {
   # A register.json rendered before these columns existed still exports with
   # them: the lookup is the same cached one the render uses, so this costs
   # nothing once the register has been rendered with them.
-  for (column in c("Paper ISSN", "Paper venue", "Work publication date", "Paper reference type")) {
+  for (column in c("Work ISSN", "Work venue", "Work publication date", "Work reference type")) {
     if (!column %in% names(certificates)) certificates[[column]] <- NA_character_
   }
-  certificates$`Paper reference type` <- registry_reference_types(certificates)
-  certificates$`Paper kind` <- paper_kind(certificates$`Paper reference type`, certificates$Venue)
+  certificates$`Work reference type` <- registry_reference_types(certificates)
+  certificates$`Work kind` <- paper_kind(certificates$`Work reference type`, certificates$Venue)
   certificates$`Rejected OpenAlex` <- NA_character_
   for (i in which(!is.na(certificates$OpenAlex))) {
     result <- tryCatch(get_openalex_work_fields_cached_result(certificates$OpenAlex[i]),
@@ -406,7 +414,7 @@ read_register_records <- function(dir) {
     # own server (2025-019, see openalex_location_fields()). Such a record of
     # the same kind is the work's own, and its ID is kept too, see
     # openalex_record_is_copy().
-    reference <- certificates$`Paper reference`[i]
+    reference <- certificates$`Work reference`[i]
     absent <- identical(result$status, "absent")
     if (absent || !openalex_record_is_work(fields$doi, reference)) {
       if (identical(certificates$`Work publication date`[i], fields$publication_date)) {
@@ -417,9 +425,9 @@ read_register_records <- function(dir) {
       } else {
         openalex_location_fields(fields, reference)
       }
-      certificates$`Paper ISSN`[i] <- located$issn
-      certificates$`Paper venue`[i] <- located$venue
-      if (absent || !openalex_record_is_copy(fields, reference, certificates$`Paper kind`[i])) {
+      certificates$`Work ISSN`[i] <- located$issn
+      certificates$`Work venue`[i] <- located$venue
+      if (absent || !openalex_record_is_copy(fields, reference, certificates$`Work kind`[i])) {
         certificates$`Rejected OpenAlex`[i] <- certificates$OpenAlex[i]
         certificates$OpenAlex[i] <- NA_character_
       } else {
@@ -429,9 +437,9 @@ read_register_records <- function(dir) {
       }
       next
     }
-    if (!is.na(certificates$`Paper ISSN`[i])) next
-    certificates$`Paper ISSN`[i] <- fields$issn %||% NA_character_
-    certificates$`Paper venue`[i] <- fields$venue %||% NA_character_
+    if (!is.na(certificates$`Work ISSN`[i])) next
+    certificates$`Work ISSN`[i] <- fields$issn %||% NA_character_
+    certificates$`Work venue`[i] <- fields$venue %||% NA_character_
     if (is.na(certificates$`Work publication date`[i])) {
       certificates$`Work publication date`[i] <- fields$publication_date %||% NA_character_
     }
@@ -451,13 +459,13 @@ read_register_records <- function(dir) {
 #' the same cache, and stops if the registry still cannot be asked.
 #'
 #' @param certificates the certificates of [read_register_records()]
-#' @return the `Paper reference type` column, filled where the registry knows it
+#' @return the `Work reference type` column, filled where the registry knows it
 #' @keywords internal
 registry_reference_types <- function(certificates) {
-  types <- certificates$`Paper reference type`
+  types <- certificates$`Work reference type`
   failed <- character(0)
   for (i in which(is.na(types))) {
-    looked_up <- get_reference_type(certificates$`Paper reference`[i])
+    looked_up <- get_reference_type(certificates$`Work reference`[i])
     if (identical(looked_up$status, "failed")) {
       failed <- c(failed, certificates$`Certificate ID`[i])
     }
@@ -504,11 +512,11 @@ reference_version_kind <- function(type) {
 #' @return a `data.frame` with the paper columns the model reads, or `NULL`
 #' @keywords internal
 reference_other_works <- function(certificates, dir) {
-  if (!"Paper reference other" %in% names(certificates)) return(NULL)
-  taken <- wikidata_transform(certificates$`Paper reference`, "doi")
+  if (!"Work reference other" %in% names(certificates)) return(NULL)
+  taken <- wikidata_transform(certificates$`Work reference`, "doi")
   rows <- list()
   for (i in seq_len(nrow(certificates))) {
-    for (ref in certificates$`Paper reference other`[[i]]) {
+    for (ref in certificates$`Work reference other`[[i]]) {
       key <- wikidata_transform(ref$url %||% NA_character_, "doi")
       if (is.na(key) || key %in% taken) next
       type <- ref$type %||% NA_character_
@@ -525,7 +533,7 @@ reference_other_works <- function(certificates, dir) {
       kind <- reference_version_kind(type)
       # only the other version, which wikibase_version_links() links: a second
       # copy of the same kind would be an item linked to nothing
-      if (is.na(kind) || identical(kind, certificates$`Paper kind`[i])) next
+      if (is.na(kind) || identical(kind, certificates$`Work kind`[i])) next
       taken <- c(taken, key)
       row <- tryCatch(
         reference_other_work_row(ref, kind, certificates$`Certificate Link`[i], dir),
@@ -574,19 +582,19 @@ reference_other_work_row <- function(ref, kind, certificate_link, dir) {
   }
 
   row <- data.frame(
-    `Paper reference` = ref$url,
+    `Work reference` = ref$url,
     Title = meta$title,
-    `Paper kind` = kind,
+    `Work kind` = kind,
     OpenAlex = openalex,
     `Work publication date` = if (is.na(fields$publication_date %||% NA)) {
       registry_date_result(record)$value
     } else fields$publication_date,
-    `Paper ISSN` = fields$issn %||% NA_character_,
-    `Paper venue` = fields$venue %||% NA_character_,
+    `Work ISSN` = fields$issn %||% NA_character_,
+    `Work venue` = fields$venue %||% NA_character_,
     `Certificate Link` = certificate_link,
     check.names = FALSE, stringsAsFactors = FALSE
   )
-  row$`Paper authors` <- I(list(as.list(meta$authors %||% character(0))))
+  row$`Work authors` <- I(list(as.list(meta$authors %||% character(0))))
   row
 }
 
@@ -699,7 +707,7 @@ wikibase_export_rows <- function(records) {
   if (!is.null(people)) people <- people[!duplicated(people$orcid), , drop = FALSE]
 
   papers <- certificates[!duplicated(
-    wikidata_transform(certificates$`Paper reference`, "doi")
+    wikidata_transform(certificates$`Work reference`, "doi")
   ), , drop = FALSE]
   papers <- papers[!is.na(wikibase_key_column(papers, "paper")), , drop = FALSE]
   papers <- wikibase_version_links(bind_export_rows(papers, records$other_works), certificates)
@@ -716,21 +724,21 @@ wikibase_export_rows <- function(records) {
   # everything, so the rest get an item too, from what the work's own OpenAlex
   # record says - otherwise a work's "published in" statement has no target and
   # is dropped, and the mirror stops matching what the export means.
-  if ("Paper ISSN" %in% names(certificates)) {
+  if ("Work ISSN" %in% names(certificates)) {
     # and the publications of the works named in reference-other
-    named <- c("Paper ISSN", "Paper venue")
+    named <- c("Work ISSN", "Work venue")
     publications <- rbind(certificates[, named, drop = FALSE],
                           if (!is.null(records$other_works)) records$other_works[, named, drop = FALSE])
-    publications <- publications[which(!is.na(publications$`Paper ISSN`) &
-                                         !publications$`Paper ISSN` %in% venues$issn), , drop = FALSE]
-    publications <- publications[!duplicated(publications$`Paper ISSN`), , drop = FALSE]
+    publications <- publications[which(!is.na(publications$`Work ISSN`) &
+                                         !publications$`Work ISSN` %in% venues$issn), , drop = FALSE]
+    publications <- publications[!duplicated(publications$`Work ISSN`), , drop = FALSE]
     if (nrow(publications) > 0) {
       extra <- data.frame(
-        name = publications$`Paper venue`,
-        longname = publications$`Paper venue`,
+        name = publications$`Work venue`,
+        longname = publications$`Work venue`,
         identifiers = NA_character_,
         website_url = NA_character_,
-        issn = publications$`Paper ISSN`,
+        issn = publications$`Work ISSN`,
         stringsAsFactors = FALSE
       )
       # A publication OpenAlex names without a title cannot be labelled, and an
@@ -764,20 +772,20 @@ bind_export_rows <- function(rows, extra) {
 #' certificate's "review of" stays with the work it checked.
 #'
 #' @param papers the paper rows
-#' @param certificates the certificates, with `Paper kind` and `Paper reference
+#' @param certificates the certificates, with `Work kind` and `Work reference
 #'   other`
 #' @return `papers` with list columns `Version of` and `Has version`, DOI URLs
 #' @keywords internal
 wikibase_version_links <- function(papers, certificates) {
   # one preprint-article pair per further reference of the other kind
   pairs <- list()
-  if ("Paper reference other" %in% names(certificates)) {
+  if ("Work reference other" %in% names(certificates)) {
     for (i in seq_len(nrow(certificates))) {
-      kind <- certificates$`Paper kind`[i]
-      for (ref in certificates$`Paper reference other`[[i]]) {
+      kind <- certificates$`Work kind`[i]
+      for (ref in certificates$`Work reference other`[[i]]) {
         other <- reference_version_kind(ref$type %||% NA_character_)
         if (is.na(other) || is.null(ref$doi) || identical(other, kind)) next
-        both <- c(certificates$`Paper reference`[i], ref$url)
+        both <- c(certificates$`Work reference`[i], ref$url)
         pairs[[length(pairs) + 1]] <- if (identical(kind, "preprint")) both else rev(both)
       }
     }
@@ -898,7 +906,7 @@ load_wikibase_register <- function(dir = "../register", dry_run = TRUE,
   check_export_keys(rows)
   if (!is.null(limit)) {
     rows$certificate <- utils::head(rows$certificate, limit)
-    keep <- wikidata_transform(rows$certificate$`Paper reference`, "doi")
+    keep <- wikidata_transform(rows$certificate$`Work reference`, "doi")
     rows$paper <- rows$paper[wikibase_key_column(rows$paper, "paper") %in% keep, , drop = FALSE]
   }
 
@@ -1017,7 +1025,7 @@ wikibase_certificates_wikitext <- function(written, certificates,
                                            register_qids = character(0),
                                            generated_at = Sys.time()) {
   certificates$key <- wikibase_key_column(certificates, "certificate")
-  certificates$paper_key <- wikidata_transform(certificates$`Paper reference`, "doi")
+  certificates$paper_key <- wikidata_transform(certificates$`Work reference`, "doi")
 
   items <- written[which(written$kind == "certificate"), ]
   papers <- written[which(written$kind == "paper"), ]

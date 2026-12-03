@@ -456,7 +456,7 @@ wikidata_item_names <- function(qids) {
 wikidata_rejected_values <- function(existing, claims, method = "search") {
   records <- lapply(existing, function(e) {
     if (e$kind != "paper") return(list())
-    reference <- e$row$`Paper reference`
+    reference <- e$row$`Work reference`
     ids <- c(e$row$`Rejected OpenAlex` %||% NA_character_,
              vapply(claims[[e$item]]$P10283 %||% list(), wikidata_claim_key, character(1)))
     ids <- unique(stats::na.omit(wikidata_transform(ids, "openalex")))
@@ -467,7 +467,7 @@ wikidata_rejected_values <- function(existing, claims, method = "search") {
       if (is.null(result) || identical(result$status, "failed")) next
       if (identical(result$status, "absent") ||
           (!openalex_record_is_work(result$value$doi, reference) &&
-           !openalex_record_is_copy(result$value, reference, e$row$`Paper kind` %||% NA_character_))) {
+           !openalex_record_is_copy(result$value, reference, e$row$`Work kind` %||% NA_character_))) {
         wrong[[id]] <- result$value
       }
     }

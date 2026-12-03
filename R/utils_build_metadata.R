@@ -742,8 +742,8 @@ generate_person_schema_org <- function(orcid, name, github_handle = NULL, regist
         author = list(`@id` = person_id)
       )
       title_row <- authored[authored$Work == doi, , drop = FALSE][1, ]
-      if ("Paper Title" %in% names(title_row) && !is.na(title_row[["Paper Title"]])) {
-        title_cell <- title_row[["Paper Title"]]
+      if ("Work title" %in% names(title_row) && !is.na(title_row[["Work title"]])) {
+        title_cell <- title_row[["Work title"]]
         article$name <- if (grepl("\\[.*\\]\\(.*\\)", title_cell)) sub("\\[(.*)\\]\\(.*\\)", "\\1", title_cell) else title_cell
       }
       articles[[length(articles) + 1]] <- article

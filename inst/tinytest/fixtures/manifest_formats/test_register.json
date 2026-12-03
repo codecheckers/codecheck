@@ -7,7 +7,7 @@
     "Venue": "GigaScience",
     "Report": "http://doi.org/10.5281/zenodo.3674056",
     "Title": "ShinyLearner: A containerized benchmarking tool for machine-learning classification of tabular data.",
-    "Paper reference": "https://doi.org/10.1093/gigascience/giaa026",
+    "Work reference": "https://doi.org/10.1093/gigascience/giaa026",
     "Check date": "2019-02-14"
   },
   {
@@ -18,7 +18,7 @@
     "Venue": "codecheck",
     "Report": "http://doi.org/10.5281/zenodo.3750741",
     "Title": "The principal components of natural images",
-    "Paper reference": "https://doi.org/10.1088/0954-898X_3_1_008",
+    "Work reference": "https://doi.org/10.1088/0954-898X_3_1_008",
     "Check date": "2020-04-13"
   },
   {
@@ -29,7 +29,7 @@
     "Venue": "codecheck",
     "Report": "https://doi.org/10.5281/zenodo.3741797",
     "Title": "Neural networks and physical systems with emergent collective computational abilities",
-    "Paper reference": "https://doi.org/10.1073/pnas.79.8.2554",
+    "Work reference": "https://doi.org/10.1073/pnas.79.8.2554",
     "Check date": "2020-04-06"
   }
 ]

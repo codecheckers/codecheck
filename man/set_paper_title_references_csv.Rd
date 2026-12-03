@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_create_filtered_register_csvs.R
 \name{set_paper_title_references_csv}
 \alias{set_paper_title_references_csv}
-\title{Set "Title" and "Paper reference" columns for CSV files}
+\title{Set "Title" and "Work reference" columns for CSV files}
 \usage{
 set_paper_title_references_csv(register_table)
 }
@@ -10,10 +10,10 @@ set_paper_title_references_csv(register_table)
 \item{register_table}{The register table}
 }
 \value{
-Updated register table including "Title" and "Paper reference" columns
+Updated register table including "Title" and "Work reference" columns
 }
 \description{
 Extracts plain text title and paper reference URL from the preprocessed register table.
-If the table has a "Paper Title" column (hyperlinked), extracts from that.
+If the table has a "Work title" column (hyperlinked), extracts from that.
 Otherwise, fetches from codecheck.yml files.
 }

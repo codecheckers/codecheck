@@ -29,11 +29,11 @@ title: $title$
   </div>
   </div>
 
-  <!-- Right Side Content (Paper details + CODECHECK details) -->
+  <!-- Right Side Content (Work details + CODECHECK details) -->
   <div class="col-md-6 d-flex flex-column">
   <div class="card mb-3 flex-grow-1">
   <div class="card-header pt-4">
-  <h2 class="card-title cert-card-title">Paper details</h2>
+  <h2 class="card-title cert-card-title">Work details</h2>
   </div>
   <div class="card-body d-flex flex-column">
 

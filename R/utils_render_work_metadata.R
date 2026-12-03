@@ -14,7 +14,7 @@
 #' @param doi The work's DOI (`table_details[["name"]]` on a work page).
 #' @param register_table The work's filtered register rows (one per
 #'   certificate that checked this DOI), still carrying `Repository`,
-#'   `Paper Title`, `OpenAlex`, `Venue`, `Check date`.
+#'   `Work title`, `OpenAlex`, `Venue`, `Check date`.
 #' @return A list with `title`, `doi`, `openalex` (`NA_character_` if none),
 #'   `publication_date` (`NA_character_` if none), `venues` (unique,
 #'   comma-joined), `check_count`, `first_check_date`, `last_check_date`, and
@@ -24,10 +24,10 @@
 #'   certificate on the page names this DOI as a further reference only).
 #' @keywords internal
 get_work_metadata_fields <- function(doi, register_table) {
-  # "Paper Title" only survives to this point on the HTML/md path (see
+  # "Work title" only survives to this point on the HTML/md path (see
   # REGISTER_COLUMNS$works$html) - the JSON path drops it before
   # render_register_json() calls this (its "json"/"csv" column sets use the
-  # plain "Title"/"Paper reference" pair instead, synthesised later by
+  # plain "Title"/"Work reference" pair instead, synthesised later by
   # set_paper_title_references(), same as every other filter). So this
   # falls back to fetching the title from codecheck.yml directly, the same
   # source the authors list below already needs.
@@ -36,8 +36,8 @@ get_work_metadata_fields <- function(doi, register_table) {
     config_yml <- get_codecheck_yml_or_null(register_table$Repository[1])
   }
 
-  title_cell <- if ("Paper Title" %in% names(register_table) && nrow(register_table) > 0) {
-    register_table[["Paper Title"]][1]
+  title_cell <- if ("Work title" %in% names(register_table) && nrow(register_table) > 0) {
+    register_table[["Work title"]][1]
   } else {
     NA_character_
   }

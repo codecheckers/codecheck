@@ -11,7 +11,7 @@ get_work_metadata_fields(doi, register_table)
 
 \item{register_table}{The work's filtered register rows (one per
 certificate that checked this DOI), still carrying `Repository`,
-`Paper Title`, `OpenAlex`, `Venue`, `Check date`.}
+`Work title`, `OpenAlex`, `Venue`, `Check date`.}
 }
 \value{
 A list with `title`, `doi`, `openalex` (`NA_character_` if none),

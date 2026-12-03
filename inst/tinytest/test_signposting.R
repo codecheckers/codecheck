@@ -76,7 +76,7 @@ expect_equal(sum(rels(generate_cert_signposting("2025-028", no_orcid)) == "autho
 
 work_table <- data.frame(
   Certificate = "2025-001",
-  `Paper Title` = "Example Research Paper",
+  `Work title` = "Example Research Paper",
   stringsAsFactors = FALSE,
   check.names = FALSE
 )

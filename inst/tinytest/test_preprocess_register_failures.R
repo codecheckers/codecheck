@@ -50,8 +50,8 @@ with_mocked_codecheck(list(get_codecheck_yml = failing_get_codecheck_yml), {
   expect_warning(papers <- add_paper_links_(register, register),
                  pattern = "Could not retrieve codecheck.yml")
   expect_equal(nrow(papers), 2L)
-  expect_true(is.na(papers$`Paper Title`[1]))
-  expect_equal(papers$`Paper Title`[2], "[A paper](https://doi.org/10.1000/xyz)")
+  expect_true(is.na(papers$`Work title`[1]))
+  expect_equal(papers$`Work title`[2], "[A paper](https://doi.org/10.1000/xyz)")
 
   # check dates ----
   times <- NULL

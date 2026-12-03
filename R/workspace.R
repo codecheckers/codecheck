@@ -4,7 +4,7 @@ utils::globalVariables(c(
   ":=",           # data.table assignment operator
   "CONFIG",       # Global configuration environment
   "Codechecker",  # Column name in register data
-  "Paper Title",  # Column name in register data
+  "Work title",  # Column name in register data
   "Repository",   # Column name in register data
   "Type",         # Column name in register data
   "Venue",        # Column name in register data

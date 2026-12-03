@@ -8,13 +8,13 @@ add_journal_venue_issn(register_table, venues)
 }
 \arguments{
 \item{register_table}{The register table, with `Type`, `Venue`, `OpenAlex`,
-`Paper ISSN` and `Paper venue` columns}
+`Work ISSN` and `Work venue` columns}
 
 \item{venues}{The venues table from `venues.csv`, with `name`, `longname`
 and `identifiers`; `NULL` leaves the table unchanged}
 }
 \value{
-The register table, with `Paper ISSN` and `Paper venue` filled in
+The register table, with `Work ISSN` and `Work venue` filled in
   from the venue where that applies
 }
 \description{

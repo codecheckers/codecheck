@@ -376,7 +376,7 @@ WIKIDATA_MODEL <- list(
       ),
       wikidata_statement(
         "review_of", "P6977", "review of", datatype = "wikibase-item",
-        list(kind = "entity", entity = "paper", field = "Paper reference"),
+        list(kind = "entity", entity = "paper", field = "Work reference"),
         note = paste(
           "the checked paper, and on certificate items this property is used",
           "for nothing else - that exclusivity is what makes the relation",
@@ -430,7 +430,7 @@ WIKIDATA_MODEL <- list(
   paper = list(
     label = "{{Title}}",
     description = NULL,
-    resolve = list(property = "P356", field = "Paper reference", transform = "doi", endpoint = "scholarly"),
+    resolve = list(property = "P356", field = "Work reference", transform = "doi", endpoint = "scholarly"),
     # Papers are ordinary scholarly articles and are created on Wikidata through
     # WikiProject Source MetaData tooling, not by this pipeline.
     # The checked works are created on Wikidata as well as mirrored here: two
@@ -444,7 +444,7 @@ WIKIDATA_MODEL <- list(
         "instance_of", "P31", "instance of", datatype = "wikibase-item",
         list(
           kind = "switch",
-          field = "Paper kind",
+          field = "Work kind",
           cases = list(preprint = WIKIDATA_ITEMS$preprint),
           default = WIKIDATA_ITEMS$scholarly_article
         ),
@@ -458,7 +458,7 @@ WIKIDATA_MODEL <- list(
       ),
       wikidata_statement(
         "doi", "P356", "DOI", datatype = "external-id",
-        list(kind = "field", field = "Paper reference", transform = "doi"),
+        list(kind = "field", field = "Work reference", transform = "doi"),
         required = TRUE
       ),
       wikidata_statement(
@@ -467,7 +467,7 @@ WIKIDATA_MODEL <- list(
       ),
       wikidata_statement(
         "author_name_string", "P2093", "author name string", datatype = "string",
-        list(kind = "field", field = "Paper authors", transform = "author_names"),
+        list(kind = "field", field = "Work authors", transform = "author_names"),
         note = paste(
           "the paper's authors as strings. A created work should say who wrote",
           "it, and P50 would need an item per author - which this export does",
@@ -505,7 +505,7 @@ WIKIDATA_MODEL <- list(
       ),
       wikidata_statement(
         "published_in", "P1433", "published in", datatype = "wikibase-item",
-        list(kind = "entity", entity = "venue", field = "Paper ISSN"),
+        list(kind = "entity", entity = "venue", field = "Work ISSN"),
         note = paste(
           "the publication the checked article appeared in, resolved from the",
           "paper's own record rather than from the register's Venue column. A",

@@ -79,7 +79,7 @@ licensed <- codecheck:::add_abstract("unused", template, abstract_data = list(
   license = list(name = "CC BY 4.0", url = "https://creativecommons.org/licenses/by/4.0/")))
 expect_true(grepl('<a href="https://openalex.org/">OpenAlex</a>', licensed, fixed = TRUE))
 expect_true(grepl("licensing/index.html#openalex", licensed, fixed = TRUE))
-expect_true(grepl('Licence of the paper: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
+expect_true(grepl('Licence of the work: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
                   licensed, fixed = TRUE))
 expect_true(grepl("An abstract.", licensed, fixed = TRUE))
 
@@ -88,7 +88,7 @@ old <- codecheck:::add_abstract("unused", template, abstract_data = list(
   source = "CrossRef", text = "An old abstract."))
 expect_true(grepl('<a href="https://www.crossref.org/">Crossref</a>', old, fixed = TRUE))
 expect_true(grepl("An old abstract.", old, fixed = TRUE))
-expect_false(grepl("Licence of the paper", old, fixed = TRUE))
+expect_false(grepl("Licence of the work", old, fixed = TRUE))
 
 # --- machine-readable credit ------------------------------------------------
 

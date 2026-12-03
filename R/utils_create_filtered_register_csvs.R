@@ -23,24 +23,24 @@ add_repository_links_csv <- function(register_table) {
   return(register_table)
 }
 
-#' Set "Title" and "Paper reference" columns for CSV files
+#' Set "Title" and "Work reference" columns for CSV files
 #'
 #' Extracts plain text title and paper reference URL from the preprocessed register table.
-#' If the table has a "Paper Title" column (hyperlinked), extracts from that.
+#' If the table has a "Work title" column (hyperlinked), extracts from that.
 #' Otherwise, fetches from codecheck.yml files.
 #'
 #' @param register_table The register table
-#' @return Updated register table including "Title" and "Paper reference" columns
+#' @return Updated register table including "Title" and "Work reference" columns
 set_paper_title_references_csv <- function(register_table){
   titles <- c()
   references <- c()
 
-  # Check if Paper Title column exists
-  has_paper_title <- "Paper Title" %in% names(register_table)
+  # Check if Work title column exists
+  has_paper_title <- "Work title" %in% names(register_table)
 
   for (i in seq_len(nrow(register_table))) {
     if (has_paper_title) {
-      paper_title <- register_table[i, ]$`Paper Title`
+      paper_title <- register_table[i, ]$`Work title`
 
       # Extract plain text and URL from markdown link [Title](URL)
       # Pattern: [text](url)
@@ -71,7 +71,7 @@ set_paper_title_references_csv <- function(register_table){
   }
 
   register_table$Title <- stringr::str_trim(titles)
-  register_table$`Paper reference` <- stringr::str_trim(references)
+  register_table$`Work reference` <- stringr::str_trim(references)
 
   return(register_table)
 }
@@ -82,7 +82,7 @@ set_paper_title_references_csv <- function(register_table){
 #' For "codecheckers", a temporary CSV is loaded and processed as the original register.csv
 #' does not have the codechecker column.
 #' The register is then grouped by the filter column, and for each group, a CSV file is generated.
-#' CSV files include all fields that JSON files have (Repository Link, Title, Paper reference).
+#' CSV files include all fields that JSON files have (Repository Link, Title, Work reference).
 #'
 #' @param register_table The preprocessed register table with enriched columns.
 #' @param filter_by List of filters to apply (e.g., "venues", "codecheckers").
@@ -137,7 +137,7 @@ create_filtered_reg_csvs <- function(register_table, filter_by){
     # Enrich register with additional fields (matching JSON output)
     # Add Repository Link column
     register_table <- add_repository_links_csv(register_table)
-    # Add Title and Paper reference columns (extracted from hyperlinked Paper Title)
+    # Add Title and Work reference columns (extracted from hyperlinked Work title)
     register_table <- set_paper_title_references_csv(register_table)
 
     filter_col_name <- CONFIG$FILTER_COLUMN_NAMES[[filter]]

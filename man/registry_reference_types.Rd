@@ -10,7 +10,7 @@ registry_reference_types(certificates)
 \item{certificates}{the certificates of [read_register_records()]}
 }
 \value{
-the `Paper reference type` column, filled where the registry knows it
+the `Work reference type` column, filled where the registry knows it
 }
 \description{
 A render whose registry lookup failed leaves the type out of the

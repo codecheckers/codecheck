@@ -31,7 +31,7 @@ possible `reference-other` entry, see [suggest_reference_other()].}
 same length and order as `register_table`'s rows}
 }
 \value{
-The register table with added "Paper ISSN", "Paper venue" and
+The register table with added "Work ISSN", "Work venue" and
   "Work publication date" columns
 }
 \description{

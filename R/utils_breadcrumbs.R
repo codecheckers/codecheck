@@ -87,9 +87,9 @@ generate_navigation_header <- function(filter = NA, base_path = ".", table_detai
     <nav class="navbar-menu">
       <a href="', logo_link, '" class="nav-link" title="Browse all CODECHECK certificates">Checks</a>
       <a href="', venues_path, '" class="nav-link', venues_active, '" title="Browse venues that have hosted a CODECHECK">Venues</a>
-      <a href="', works_path, '" class="nav-link', works_active, '" title="Browse checked papers">Works</a>
-      <a href="', persons_path, '" class="nav-link', persons_active, '" title="Browse people who authored or checked a paper">People</a>
-      <a href="', organisations_path, '" class="nav-link', organisations_active, '" title="Browse organisations whose people authored or checked a paper">Organisations</a>
+      <a href="', works_path, '" class="nav-link', works_active, '" title="Browse checked works">Works</a>
+      <a href="', persons_path, '" class="nav-link', persons_active, '" title="Browse people who authored or checked a work">People</a>
+      <a href="', organisations_path, '" class="nav-link', organisations_active, '" title="Browse organisations whose people authored or checked a work">Organisations</a>
       <a href="', statistics_path, '" class="nav-link', statistics_active, '" title="View register statistics">Statistics</a>
       <a href="https://codecheck.org.uk/" class="nav-link" title="About the CODECHECK project">About</a>
     </nav>')

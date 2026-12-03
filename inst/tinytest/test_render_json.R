@@ -81,15 +81,15 @@ cert_ids <- sapply(full_json, "[[", "Certificate ID")
 expect_equal(cert_ids, sort(cert_ids), info = "register-full.json sorted by Certificate ID")
 # Should have expected fields
 expected_fields <- c("Certificate ID", "Repository", "Repository Link", "Type", "Venue",
-                     "Check date", "Report", "Title", "Paper reference",
-                     "Paper authors", "Codecheckers", "Summary", "Source")
+                     "Check date", "Report", "Title", "Work reference",
+                     "Work authors", "Codecheckers", "Summary", "Source")
 expect_true(all(expected_fields %in% names(full_json[[1]])),
             info = "register-full.json has all expected fields")
-# Paper authors should be an array of objects with name (and optionally orcid)
-first_with_authors <- Filter(function(e) length(e$`Paper authors`) > 0, full_json)
+# Work authors should be an array of objects with name (and optionally orcid)
+first_with_authors <- Filter(function(e) length(e$`Work authors`) > 0, full_json)
 if (length(first_with_authors) > 0) {
-  author <- first_with_authors[[1]]$`Paper authors`[[1]]
-  expect_true("name" %in% names(author), info = "Paper authors have name field")
+  author <- first_with_authors[[1]]$`Work authors`[[1]]
+  expect_true("name" %in% names(author), info = "Work authors have name field")
 }
 # Codecheckers should be an array of objects with name (and optionally orcid)
 first_with_cc <- Filter(function(e) length(e$Codecheckers) > 0, full_json)
@@ -101,7 +101,7 @@ if (length(first_with_cc) > 0) {
 # CSV should have flat columns
 full_csv <- read.csv("docs/register-full.csv", as.is = TRUE)
 expect_equal(nrow(full_csv), nrow(test_register), info = "register-full.csv has all entries")
-csv_expected <- c("Certificate.ID", "Paper.authors", "Paper.author.ORCIDs",
+csv_expected <- c("Certificate.ID", "Work.authors", "Work.author.ORCIDs",
                   "Codecheckers", "Codechecker.ORCIDs")
 expect_true(all(csv_expected %in% names(full_csv)),
             info = "register-full.csv has flat author/codechecker columns")

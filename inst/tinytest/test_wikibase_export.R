@@ -23,7 +23,7 @@ expect_equal(codecheck:::wikidata_transform("https://doi.org/10.1093/gigascience
              "10.1093/GIGASCIENCE/GIAA026")
 expect_equal(codecheck:::wikidata_transform("http://dx.doi.org/10.5281/zenodo.3674056", "doi"),
              "10.5281/ZENODO.3674056")
-# Not every "Paper reference" is a DOI - some are publisher or arXiv URLs, and
+# Not every "Work reference" is a DOI - some are publisher or arXiv URLs, and
 # pretending they are would create one item per URL shape.
 expect_true(is.na(codecheck:::wikidata_transform("https://arxiv.org/abs/2101.00001", "doi")))
 expect_equal(codecheck:::wikidata_transform("2019-02-14 10:00:00", "date_day"), "2019-02-14")
@@ -75,7 +75,7 @@ row <- list(
   `Repository Link` = "https://github.com/codecheckers/Piccolo-2020",
   Report = "http://doi.org/10.5281/zenodo.3674056",
   Title = "ShinyLearner",
-  `Paper reference` = "https://doi.org/10.1093/gigascience/giaa026",
+  `Work reference` = "https://doi.org/10.1093/gigascience/giaa026",
   Venue = "GigaScience",
   `Check date` = "2019-02-14",
   Codechecker = list(list(
@@ -180,7 +180,7 @@ expect_equal(payload$descriptions$en$value,
 
 # Wikibase rejects a label over 250 characters, and paper titles reach that.
 long <- list(Title = paste(rep("word", 100), collapse = " "),
-             `Paper reference` = "https://doi.org/10.1234/x")
+             `Work reference` = "https://doi.org/10.1234/x")
 long_payload <- codecheck:::wikibase_entity_payload("paper", long, local)
 expect_true(nchar(long_payload$labels$en$value) <= 250)
 expect_true(endsWith(long_payload$labels$en$value, "..."))
@@ -188,7 +188,7 @@ expect_true(endsWith(long_payload$labels$en$value, "..."))
 # A checked work carries its OpenAlex id: it is the identifier most likely to be
 # there when the DOI alone does not find the work, and it leads to the authors,
 # venue and citations this export deliberately does not mirror.
-paper_row <- list(`Paper reference` = "https://doi.org/10.1093/gigascience/giaa026",
+paper_row <- list(`Work reference` = "https://doi.org/10.1093/gigascience/giaa026",
                   Title = "ShinyLearner", Venue = "GigaScience",
                   OpenAlex = "https://openalex.org/W3014157798")
 paper_payload <- codecheck:::wikibase_entity_payload("paper", paper_row, local)
@@ -205,14 +205,14 @@ expect_equal(length(Filter(function(claim) claim$mainsnak$property == "P29",
 
 expect_equal(codecheck:::wikibase_entity_key("certificate", row), "10.5281/ZENODO.3674056")
 expect_equal(codecheck:::wikibase_entity_key("paper", row), "10.1093/GIGASCIENCE/GIAA026")
-expect_true(is.na(codecheck:::wikibase_entity_key("paper", list(`Paper reference` = "no-doi"))))
+expect_true(is.na(codecheck:::wikibase_entity_key("paper", list(`Work reference` = "no-doi"))))
 
 # A person is one item however many certificates they checked, and a paper one
 # item however many times it was checked.
 records <- list(
   certificates = do.call(rbind, lapply(1:2, function(i) {
     frame <- data.frame(`Certificate ID` = paste0("2020-00", i),
-                        `Paper reference` = "https://doi.org/10.1234/same",
+                        `Work reference` = "https://doi.org/10.1234/same",
                         Report = paste0("https://doi.org/10.5281/zenodo.", i),
                         Title = "Same paper", Venue = "GigaScience",
                         `Check date` = "2020-01-01", check.names = FALSE,
@@ -259,7 +259,7 @@ expect_true(grepl("load_wikibase_register()", page, fixed = TRUE))
 # A certificate whose paper has no DOI has no paper item to link to, and says so
 # rather than printing NA.
 no_paper <- certificates
-no_paper$`Paper reference` <- "https://example.org/no-doi"
+no_paper$`Work reference` <- "https://example.org/no-doi"
 sparse <- paste(codecheck:::wikibase_certificates_wikitext(written, no_paper), collapse = "\n")
 expect_false(grepl("Item:NA", sparse, fixed = TRUE))
 expect_true(grepl("&mdash;", sparse, fixed = TRUE))
@@ -289,7 +289,7 @@ expect_true(codecheck:::check_export_keys(rows, kinds = c("paper", "certificate"
 # Rows with no identifier are not all the same entity: they are simply not
 # exported, and must not read as a collision.
 no_keys <- records
-no_keys$certificates$`Paper reference` <- c("https://example.org/a", "https://example.org/b")
+no_keys$certificates$`Work reference` <- c("https://example.org/a", "https://example.org/b")
 expect_true(codecheck:::check_export_keys(codecheck:::wikibase_export_rows(no_keys),
                                           kinds = "paper"))
 
@@ -300,9 +300,9 @@ expect_true(codecheck:::check_export_keys(codecheck:::wikibase_export_rows(no_ke
 # the years. The publication comes from the work's own OpenAlex record.
 work_row <- list(
   Title = "ShinyLearner",
-  `Paper reference` = "https://doi.org/10.1093/gigascience/giaa026",
+  `Work reference` = "https://doi.org/10.1093/gigascience/giaa026",
   Venue = "AGILEGIS",
-  `Paper ISSN` = "2047-217X",
+  `Work ISSN` = "2047-217X",
   `Work publication date` = "2020-04-01"
 )
 local_with_venue <- c(local, list(P577 = "P13"))
@@ -320,14 +320,14 @@ expect_equal(published_on[[1]]$mainsnak$datavalue$value$time, "+2020-04-01T00:00
 # A work whose publication has no ISSN - a preprint, a report - gets no venue
 # statement rather than a guess from the register's venue.
 no_issn <- work_row
-no_issn$`Paper ISSN` <- NA_character_
+no_issn$`Work ISSN` <- NA_character_
 expect_equal(length(Filter(
   function(claim) claim$mainsnak$property == "P21",
   codecheck:::wikibase_entity_payload("paper", no_issn, local_with_venue)$claims)), 0L)
 
 # A register rendered before this enrichment existed has neither column, and
 # the work is exported without those statements rather than failing.
-older <- work_row[c("Title", "Paper reference", "Venue")]
+older <- work_row[c("Title", "Work reference", "Venue")]
 expect_true(length(codecheck:::wikibase_entity_payload("paper", older, local_with_venue)$claims) > 0)
 
 # The publications the works appeared in ----
@@ -337,8 +337,8 @@ expect_true(length(codecheck:::wikibase_entity_payload("paper", older, local_wit
 # publication the register does not know still gets an item - otherwise the
 # work's "published in" statement has no target and is silently dropped.
 with_publications <- records
-with_publications$certificates$`Paper ISSN` <- c("2047-217X", "0027-8424")
-with_publications$certificates$`Paper venue` <- c("GigaScience",
+with_publications$certificates$`Work ISSN` <- c("2047-217X", "0027-8424")
+with_publications$certificates$`Work venue` <- c("GigaScience",
                                                   "Proceedings of the National Academy of Sciences")
 venues <- codecheck:::wikibase_export_rows(with_publications)$venue
 expect_equal(nrow(venues), 2L)
@@ -350,14 +350,14 @@ expect_equal(sum(venues$issn == "2047-217X"), 1L)
 
 # Two works in one publication are one venue item.
 same_venue <- with_publications
-same_venue$certificates$`Paper ISSN` <- c("0027-8424", "0027-8424")
-same_venue$certificates$`Paper venue` <- rep("Proceedings of the National Academy of Sciences", 2)
+same_venue$certificates$`Work ISSN` <- c("0027-8424", "0027-8424")
+same_venue$certificates$`Work venue` <- rep("Proceedings of the National Academy of Sciences", 2)
 expect_equal(nrow(codecheck:::wikibase_export_rows(same_venue)$venue), 2L)
 
 # A publication OpenAlex has no name for cannot be labelled, and an item with an
 # ISSN and nothing else says less than no item at all.
 unnamed <- with_publications
-unnamed$certificates$`Paper venue` <- c("GigaScience", NA_character_)
+unnamed$certificates$`Work venue` <- c("GigaScience", NA_character_)
 expect_equal(nrow(codecheck:::wikibase_export_rows(unnamed)$venue), 1L)
 
 # Every venue row still has the identifier it is found again by.
@@ -402,23 +402,23 @@ unplaced <- data.frame(
   Venue = c("Lifecycle Journal", "AGILEGIS", "GigaScience", "GigaScience", "Lifecycle Journal"),
   OpenAlex = c("https://openalex.org/W1", "https://openalex.org/W2", "https://openalex.org/W3",
                "https://openalex.org/W4", NA),
-  `Paper ISSN` = c(NA, NA, NA, "0027-8424", NA),
-  `Paper venue` = c(NA, NA, "bioRxiv", "PNAS", NA),
+  `Work ISSN` = c(NA, NA, NA, "0027-8424", NA),
+  `Work venue` = c(NA, NA, "bioRxiv", "PNAS", NA),
   check.names = FALSE, stringsAsFactors = FALSE
 )
 placed <- codecheck:::add_journal_venue_issn(unplaced, journal_venues)
-expect_equal(placed$`Paper ISSN`[1], "3069-2229")
-expect_equal(placed$`Paper venue`[1], "Lifecycle Journal")
+expect_equal(placed$`Work ISSN`[1], "3069-2229")
+expect_equal(placed$`Work venue`[1], "Lifecycle Journal")
 # A conference venue is not a publication: AGILE papers appeared in different
 # series over the years.
-expect_true(is.na(placed$`Paper ISSN`[2]))
+expect_true(is.na(placed$`Work ISSN`[2]))
 # A source OpenAlex does name - a preprint server without an ISSN - is kept.
-expect_true(is.na(placed$`Paper ISSN`[3]))
-expect_equal(placed$`Paper venue`[3], "bioRxiv")
+expect_true(is.na(placed$`Work ISSN`[3]))
+expect_equal(placed$`Work venue`[3], "bioRxiv")
 # What OpenAlex knows is never overwritten.
-expect_equal(placed$`Paper ISSN`[4], "0027-8424")
+expect_equal(placed$`Work ISSN`[4], "0027-8424")
 # A work OpenAlex does not know at all is not placed either.
-expect_true(is.na(placed$`Paper ISSN`[5]))
+expect_true(is.na(placed$`Work ISSN`[5]))
 
 # Without venues, or before the enrichment columns exist, nothing changes.
 expect_identical(codecheck:::add_journal_venue_issn(unplaced, NULL), unplaced)
@@ -449,3 +449,11 @@ with_mocked_codecheck(list(get_openalex_work_fields_cached_result = merged), {
 })
 expect_true(all(is.na(unlist(of_preprint$value[c("issn", "venue", "publication_date")]))))
 expect_equal(of_article$value$issn, "1932-6203")
+
+# A register.json from before the "Paper ..." columns became "Work ..." is refused ----
+legacy_dir <- tempfile("legacy_register")
+dir.create(file.path(legacy_dir, "docs"), recursive = TRUE)
+writeLines('[{"Certificate ID": "2020-001", "Paper reference": "https://doi.org/10.1/x"}]',
+           file.path(legacy_dir, "docs", "register.json"))
+writeLines("Venue", file.path(legacy_dir, "venues.csv"))
+expect_error(codecheck:::read_register_records(legacy_dir), "register_render")

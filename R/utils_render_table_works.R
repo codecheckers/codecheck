@@ -22,7 +22,7 @@ create_all_works_table <- function(register_table) {
 
   title_lookup <- register_table %>%
     group_by(Work) %>%
-    summarise(title_cell = dplyr::first(`Paper Title`), .groups = "drop") %>%
+    summarise(title_cell = dplyr::first(`Work title`), .groups = "drop") %>%
     mutate(Title = ifelse(
       !is.na(title_cell) & grepl("\\[.*\\]\\(.*\\)", title_cell),
       sub("\\[(.*)\\]\\(.*\\)", "\\1", title_cell),

@@ -198,16 +198,16 @@ create_persons_md_table <- function(register_table, table_details) {
   authored <- if (has_role) register_table[register_table$Role == "author", , drop = FALSE] else register_table[0, , drop = FALSE]
   checked  <- if (has_role) register_table[register_table$Role == "codechecker", , drop = FALSE] else register_table[0, , drop = FALSE]
 
-  authored_cols <- intersect(c("Report", "Paper Title", "Venue", "Check date"), names(authored))
-  checked_cols  <- intersect(c("Certificate", "Report", "Paper Title", "Venue", "Type", "Check date"), names(checked))
+  authored_cols <- intersect(c("Report", "Work title", "Venue", "Check date"), names(authored))
+  checked_cols  <- intersect(c("Certificate", "Report", "Work title", "Venue", "Type", "Check date"), names(checked))
 
   authored_md <- if (nrow(authored) > 0) {
-    capture.output(kable(rename_paper_title_column_for_display(authored[, authored_cols, drop = FALSE]), format = "markdown"))
+    capture.output(kable(authored[, authored_cols, drop = FALSE], format = "markdown"))
   } else {
     "*No authored works with a DOI-identified check yet.*"
   }
   checked_md <- if (nrow(checked) > 0) {
-    capture.output(kable(rename_paper_title_column_for_display(checked[, checked_cols, drop = FALSE]), format = "markdown"))
+    capture.output(kable(checked[, checked_cols, drop = FALSE], format = "markdown"))
   } else {
     "*No checks conducted yet.*"
   }
@@ -245,16 +245,16 @@ create_organisations_md_table <- function(register_table, table_details) {
   authored <- if (has_role) register_table[register_table$Role == "author", , drop = FALSE] else register_table[0, , drop = FALSE]
   checked  <- if (has_role) register_table[register_table$Role == "codechecker", , drop = FALSE] else register_table[0, , drop = FALSE]
 
-  authored_cols <- intersect(c("Report", "Paper Title", "Person", "Venue", "Check date"), names(authored))
-  checked_cols  <- intersect(c("Certificate", "Report", "Paper Title", "Person", "Venue", "Type", "Check date"), names(checked))
+  authored_cols <- intersect(c("Report", "Work title", "Person", "Venue", "Check date"), names(authored))
+  checked_cols  <- intersect(c("Certificate", "Report", "Work title", "Person", "Venue", "Type", "Check date"), names(checked))
 
   authored_md <- if (nrow(authored) > 0) {
-    capture.output(kable(rename_paper_title_column_for_display(authored[, authored_cols, drop = FALSE]), format = "markdown"))
+    capture.output(kable(authored[, authored_cols, drop = FALSE], format = "markdown"))
   } else {
     "*No authored works with a DOI-identified check yet.*"
   }
   checked_md <- if (nrow(checked) > 0) {
-    capture.output(kable(rename_paper_title_column_for_display(checked[, checked_cols, drop = FALSE]), format = "markdown"))
+    capture.output(kable(checked[, checked_cols, drop = FALSE], format = "markdown"))
   } else {
     "*No checks conducted yet.*"
   }
@@ -300,27 +300,6 @@ add_person_hyperlinks_reg <- function(register_table, table_details = NULL) {
   register_table
 }
 
-#' Rename the "Paper Title" column to "Work" for display
-#'
-#' The underlying data column stays "Paper Title" everywhere it is read
-#' internally (title extraction, work-key lookups, etc.) - only the header
-#' text a reader actually sees in a rendered table is renamed, to align with
-#' "work" as used everywhere else on the platform (the `/works/` section,
-#' the `Work` column in `CONFIG$NON_REG_TABLE_COL_NAMES[["works"]]`, the
-#' JSON `work` field). Renaming the data column itself would touch every
-#' function that reads it; this only ever runs on a copy about to be handed
-#' straight to `kable()`.
-#'
-#' @param register_table A register table, possibly with a "Paper Title" column.
-#' @return The same table, with that column renamed to "Work" if present.
-#' @keywords internal
-rename_paper_title_column_for_display <- function(register_table) {
-  if ("Paper Title" %in% names(register_table)) {
-    names(register_table)[names(register_table) == "Paper Title"] <- "Work"
-  }
-  register_table
-}
-
 #' Creates a markdown table from a register template
 #' Adds title to the markdown and adjusts the column widths of the table 
 #' before returning it.
@@ -334,7 +313,6 @@ create_md_table <- function(register_table, table_details, filter){
   # Loading the template and filling in the content
   md_table <- readLines(CONFIG$TEMPLATE_DIR[["reg"]][["md_template"]])
 
-  register_table <- rename_paper_title_column_for_display(register_table)
   md_content <- capture.output(kable(register_table, format = "markdown"))
   md_table <- add_markdown_title(table_details, md_table, filter)
   md_table <- gsub("\\$content\\$", paste(md_content, collapse = "\n"), md_table)

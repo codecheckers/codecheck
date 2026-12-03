@@ -16,12 +16,12 @@ biorxiv <- "https://doi.org/10.1101/2025.11.10.687546"
 other <- function(url, type) list(url = url, doi = sub("^https://doi.org/", "", url), type = type)
 certificates <- data.frame(
   `Certificate ID` = c("2024-016", "2026-023", "2025-019"),
-  `Paper reference` = c(preprint, jov, "https://doi.org/10.48550/arXiv.2503.21065"),
-  `Paper kind` = c("preprint", "article", "preprint"),
+  `Work reference` = c(preprint, jov, "https://doi.org/10.48550/arXiv.2503.21065"),
+  `Work kind` = c("preprint", "article", "preprint"),
   `Certificate Link` = paste0("https://codecheck.org.uk/register/certs/",
                               c("2024-016", "2026-023", "2025-019"), "/"),
   check.names = FALSE, stringsAsFactors = FALSE)
-certificates$`Paper reference other` <- I(list(
+certificates$`Work reference other` <- I(list(
   list(other(article, "Journal article")),
   list(other(biorxiv, "Preprint")),
   # another copy of the same preprint is not a version to link
@@ -73,29 +73,29 @@ with_mocked_codecheck(list(get_registry_record_cached_result = registry,
   # 2025-019's SSRN copy is a preprint of a preprint: no item, so no lookup
   expect_silent(works <- codecheck:::reference_other_works(certificates, dir))
 })
-expect_equal(works$`Paper reference`, c(article, biorxiv))
-expect_equal(works$`Paper kind`, c("article", "preprint"))
+expect_equal(works$`Work reference`, c(article, biorxiv))
+expect_equal(works$`Work kind`, c("article", "preprint"))
 # The article's own title, not the preprint's, and its own publication
 expect_equal(works$Title[1], "Integrating agent-based disease, mobility and wastewater models for the study of the spread of communicable diseases")
 expect_equal(works$OpenAlex, c("https://openalex.org/W4407369653", NA))
-expect_equal(works$`Paper ISSN`, c("1827-1987", NA))
+expect_equal(works$`Work ISSN`, c("1827-1987", NA))
 # OpenAlex's date first, then the registry's, written as a full ISO date
 expect_equal(works$`Work publication date`, c("2025-02-11", "2025-11-02"))
-expect_equal(works$`Paper authors`[[1]], list("Néstor DelaPaz-Ruíz", "Ellen-Wien Augustijn"))
+expect_equal(works$`Work authors`[[1]], list("Néstor DelaPaz-Ruíz", "Ellen-Wien Augustijn"))
 # The statements' reference is the page of the certificate that names it
 expect_equal(works$`Certificate Link`[1], "https://codecheck.org.uk/register/certs/2024-016/")
 # A checked work is not repeated as a further reference of another certificate
 certificates_twice <- certificates
-certificates_twice$`Paper reference other`[[3]] <- list(other(jov, "Journal article"))
+certificates_twice$`Work reference other`[[3]] <- list(other(jov, "Journal article"))
 with_mocked_codecheck(list(get_registry_record_cached_result = registry,
                            get_openalex_work_fields_for = openalex_fields), {
-  expect_false(jov %in% codecheck:::reference_other_works(certificates_twice, dir)$`Paper reference`)
+  expect_false(jov %in% codecheck:::reference_other_works(certificates_twice, dir)$`Work reference`)
 })
 
 # A reference whose registry record has no title, or that has no record, gets
 # no item
 untitled <- certificates[1, ]
-untitled$`Paper reference other` <- I(list(list(other("https://doi.org/10.1234/untitled", "Journal article"),
+untitled$`Work reference other` <- I(list(list(other("https://doi.org/10.1234/untitled", "Journal article"),
                                                  other("https://doi.org/10.1234/unregistered", "Journal article"))))
 lookup <- function(reference) {
   if (grepl("offline", reference)) return(list(status = "failed", value = NULL))
@@ -115,7 +115,7 @@ expect_true(any(grepl("no registry record for https://doi.org/10.1234/unregister
 # One whose lookup failed stops the export: skipped, the next updates run would
 # remove the version links its item has
 offline <- certificates[1, ]
-offline$`Paper reference other` <- I(list(list(other("https://doi.org/10.1234/offline", "Journal article"))))
+offline$`Work reference other` <- I(list(list(other("https://doi.org/10.1234/offline", "Journal article"))))
 with_mocked_codecheck(list(get_registry_record_cached_result = lookup), {
   expect_error(codecheck:::reference_other_works(offline, dir),
                "2024-016 | the registry lookup failed for https://doi.org/10.1234/offline", fixed = TRUE)
@@ -124,11 +124,11 @@ with_mocked_codecheck(list(get_registry_record_cached_result = lookup), {
 # A further reference the render could not type is typed by the export, and one
 # the registry still cannot answer for stops it
 untyped_other <- certificates[1, ]
-untyped_other$`Paper reference other` <- I(list(list(other(article, NA))))
-untyped_other$`Paper reference other`[[1]][[1]]$type <- NULL
+untyped_other$`Work reference other` <- I(list(list(other(article, NA))))
+untyped_other$`Work reference other`[[1]][[1]]$type <- NULL
 with_mocked_codecheck(list(get_registry_record_cached_result = registry,
                            get_openalex_work_fields_for = openalex_fields), {
-  expect_equal(codecheck:::reference_other_works(untyped_other, dir)$`Paper reference`, article)
+  expect_equal(codecheck:::reference_other_works(untyped_other, dir)$`Work reference`, article)
 })
 with_mocked_codecheck(list(get_registry_record_cached_result = function(reference) list(status = "failed", value = NULL)), {
   expect_error(codecheck:::reference_other_works(untyped_other, dir),
@@ -139,9 +139,9 @@ with_mocked_codecheck(list(get_registry_record_cached_result = function(referenc
 
 untyped <- data.frame(
   `Certificate ID` = c("2024-001", "2025-020", "2020-010", "2020-099"),
-  `Paper reference` = c("https://doi.org/10.1098/rsos.191613", "https://doi.org/10.31234/osf.io/gj76p",
+  `Work reference` = c("https://doi.org/10.1098/rsos.191613", "https://doi.org/10.31234/osf.io/gj76p",
                         "https://doi.org/10.25561/77482", NA),
-  `Paper reference type` = c(NA, "Preprint", NA, NA),
+  `Work reference type` = c(NA, "Preprint", NA, NA),
   check.names = FALSE, stringsAsFactors = FALSE)
 asked <- character(0)
 registry_types <- function(reference) {
@@ -188,7 +188,7 @@ expect_equal(nrow(papers), 5L)
 expect_true(is.data.frame(papers) && !inherits(papers, "tbl_df"))
 expect_true(is.na(papers$`Certificate ID`[4]))
 papers <- codecheck:::wikibase_version_links(papers, certificates)
-link <- function(column, url) papers[[column]][[which(papers$`Paper reference` == url)]]
+link <- function(column, url) papers[[column]][[which(papers$`Work reference` == url)]]
 # The checked preprint is a version of its article, the article has it as one
 expect_equal(link("Version of", preprint), article)
 expect_equal(link("Has version", article), preprint)
@@ -206,15 +206,15 @@ resolve <- function(kind, key) {
   if (kind != "paper") return(NA_character_)
   unname(items[codecheck:::wikidata_transform(key, "doi")])
 }
-row <- papers[papers$`Paper reference` == preprint, , drop = FALSE]
+row <- papers[papers$`Work reference` == preprint, , drop = FALSE]
 commands <- codecheck:::quickstatements_for_entity("paper", row, qid = "Q141269441", resolve = resolve)
 expect_true(any(startsWith(commands, "Q141269441\tP629\tQ900\t")))
 expect_true(any(startsWith(commands, "Q141269441\tP31\tQ580922\t")))
-row <- papers[papers$`Paper reference` == article, , drop = FALSE]
+row <- papers[papers$`Work reference` == article, , drop = FALSE]
 commands <- codecheck:::quickstatements_for_entity("paper", row, resolve = resolve)
 expect_true(any(grepl("^LAST\tP747\tQ141269441\t", commands)))
 expect_true(any(grepl("^LAST\tP31\tQ13442814\t", commands)))
 expect_true(any(grepl("^LAST\tLen\t\"Integrating agent-based disease, mobility and wastewater", commands)))
 # A version that has no item yet is left out until it has one
-row <- papers[papers$`Paper reference` == jov, , drop = FALSE]
+row <- papers[papers$`Work reference` == jov, , drop = FALSE]
 expect_false(any(grepl("\tP747\t", codecheck:::quickstatements_for_entity("paper", row, resolve = resolve))))

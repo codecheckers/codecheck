@@ -18,17 +18,17 @@ CONFIG$ALLOWED_REPO_ORGS <- list(
 # Specifying the register table column widths
 # The names in the list are the filter type
 # For filters other than venues we use the general column widths
-# Column widths: Paper Title doubled, Report reduced significantly
+# Column widths: Work title doubled, Report reduced significantly
 CONFIG$MD_TABLE_COLUMN_WIDTHS <- list(
   reg = list(
-    # Main register and codecheckers: Certificate | Report | Paper Title | Venue | Type | Check date
+    # Main register and codecheckers: Certificate | Report | Work title | Venue | Type | Check date
     general = "|:-------|:--------------------------------------------------|:----------------------------------|:---------------|:---|:--------------------------|",
-    # Venues filter: Certificate | Report | Paper Title | Check date
-    # Paper Title carries the most content (full titles), Report is just a
+    # Venues filter: Certificate | Report | Work title | Check date
+    # Work title carries the most content (full titles), Report is just a
     # short DOI/link - it previously had this backwards (register#84 followup).
     venues = "|:--------|:------------|:-------------------------------------------------------|:---------------|",
     # Works filter: Certificate | Report | Venue | Type | Check date |
-    # Referenced as. The page's own h1 already names the work, so Paper Title
+    # Referenced as. The page's own h1 already names the work, so Work title
     # is dropped (like Venue/Type are for venues above). "Referenced as" says
     # whether the certificate's reference or one of its further references
     # (reference-other) is this page's DOI.
@@ -53,31 +53,31 @@ CONFIG$REGISTER_COLUMNS <- list(
   # Default configuration (main register, unfiltered)
   # Order per issue #101: Certificate, Report, Title, Venue, Type, Check date
   default = list(
-    html = c("Certificate", "Report", "Paper Title", "Venue", "Type", "Check date"),
-    md = c("Certificate", "Report", "Paper Title", "Venue", "Type", "Check date"),
-    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Type", "Venue", "Check date"),
+    html = c("Certificate", "Report", "Work title", "Venue", "Type", "Check date"),
+    md = c("Certificate", "Report", "Work title", "Venue", "Type", "Check date"),
+    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Type", "Venue", "Check date"),
     # The table is subset by this list before render_register_json() sees it,
     # so a column missing here never reaches CONFIG$JSON_COLUMNS (register#50)
-    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Paper ISSN", "Paper venue", "Work publication date", "Type", "Venue", "Check date")
+    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Work ISSN", "Work venue", "Work publication date", "Type", "Venue", "Check date")
   ),
 
   # Venue-specific views (venue and type are redundant in page context)
   venues = list(
-    html = c("Certificate", "Report", "Paper Title", "Check date"),
-    md = c("Certificate", "Report", "Paper Title", "Check date"),
-    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Check date"),
-    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Check date")
+    html = c("Certificate", "Report", "Work title", "Check date"),
+    md = c("Certificate", "Report", "Work title", "Check date"),
+    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Check date"),
+    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Check date")
   ),
 
   # Codechecker-specific views (codechecker is redundant in page context)
   codecheckers = list(
-    html = c("Certificate", "Report", "Paper Title", "Venue", "Type", "Check date"),
-    md = c("Certificate", "Report", "Paper Title", "Venue", "Type", "Check date"),
-    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date"),
-    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date")
+    html = c("Certificate", "Report", "Work title", "Venue", "Type", "Check date"),
+    md = c("Certificate", "Report", "Work title", "Venue", "Type", "Check date"),
+    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date"),
+    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date")
   ),
 
-  # Work-specific views (Paper Title is redundant - it's the page's own h1).
+  # Work-specific views (Work title is redundant - it's the page's own h1).
   # "Repository" and "OpenAlex" are kept in html/json (dropped again before the
   # visible table is built, see render_register_md()/render_register_json())
   # purely so generate_work_metadata_html()/schema.org can look up each row's
@@ -86,8 +86,8 @@ CONFIG$REGISTER_COLUMNS <- list(
   works = list(
     html = c("Certificate", "Report", "Venue", "Type", "Check date", "Referenced as", "Repository", "OpenAlex", "Work publication date"),
     md = c("Certificate", "Report", "Venue", "Type", "Check date", "Referenced as"),
-    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date", "Referenced as"),
-    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date", "Referenced as")
+    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date", "Referenced as"),
+    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date", "Referenced as")
   ),
 
   # Person-specific views. "Role" (author/codechecker) is what
@@ -95,9 +95,9 @@ CONFIG$REGISTER_COLUMNS <- list(
   # column is the same set codecheckers uses so both role-tables can share
   # one column subset. No "md" entry: see CONFIG$FILTERS_WITHOUT_MD.
   persons = list(
-    html = c("Certificate", "Report", "Paper Title", "Venue", "Type", "Check date", "Role"),
-    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date", "Role"),
-    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date", "Role")
+    html = c("Certificate", "Report", "Work title", "Venue", "Type", "Check date", "Role"),
+    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date", "Role"),
+    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date", "Role")
   ),
 
   # Organisation pages show the same two role-tables as a person page, plus
@@ -105,9 +105,9 @@ CONFIG$REGISTER_COLUMNS <- list(
   # organisation is only ever on a certificate by way of one of its people
   # (register#53). No "md" entry: see CONFIG$FILTERS_WITHOUT_MD.
   organisations = list(
-    html = c("Certificate", "Report", "Paper Title", "Venue", "Type", "Check date", "Role", "Person"),
-    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date", "Role", "Person"),
-    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Paper reference", "OpenAlex", "Venue", "Type", "Check date", "Role", "Person")
+    html = c("Certificate", "Report", "Work title", "Venue", "Type", "Check date", "Role", "Person"),
+    csv = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date", "Role", "Person"),
+    json = c("Certificate ID", "Certificate Link", "Repository", "Repository Link", "Report", "Title", "Work reference", "OpenAlex", "Venue", "Type", "Check date", "Role", "Person")
   )
 )
 
@@ -155,7 +155,7 @@ CONFIG$MD_TITLES <- list(
   },
 
   # table_details$title is set by generate_table_details()'s "works" branch,
-  # extracted from the group's own "Paper Title" column - the DOI itself
+  # extracted from the group's own "Work title" column - the DOI itself
   # (table_details$name) is the fallback for the rare case that column is
   # missing.
   "works" = function(table_details) {
@@ -285,7 +285,7 @@ CONFIG$NON_REG_TITLE_FNS <- list(
 CONFIG$ORGANISATION_NOTE <- paste0(
   "<p class=\"page-note\"><strong>Best effort data.</strong> ",
   "Affiliations come from public ORCID profiles, matched against the publication date of ",
-  "the paper or the date of the check. People without a ROR-identified affiliation on ",
+  "the work or the date of the check. People without a ROR-identified affiliation on ",
   "record are not listed here.</p>"
 )
 
@@ -452,13 +452,13 @@ CONFIG$LICENSE_REGISTER <- "https://creativecommons.org/publicdomain/zero/1.0/"
 CONFIG$DATA_SOURCES <- list(
   crossref = list(
     name = "Crossref", url = "https://www.crossref.org/",
-    used_for = "Abstracts, publication dates, reference types and licences of papers.",
+    used_for = "Abstracts, publication dates, reference types and licences of works.",
     license = "Reusable without restriction, except abstracts",
     terms_url = "https://www.crossref.org/documentation/retrieve-metadata/",
     note = "The copyright of an abstract is held by the publisher or the authors."),
   openalex = list(
     name = "OpenAlex", url = "https://openalex.org/",
-    used_for = "Work identifiers, publication dates and venues of papers, abstracts where Crossref has none, and licences of papers.",
+    used_for = "Work identifiers, publication dates and venues of works, abstracts where Crossref has none, and licences of works.",
     license = "CC0 1.0",
     terms_url = "https://help.openalex.org/access/overview/",
     note = "An abstract remains the work of its authors or publisher."),
@@ -512,7 +512,7 @@ CONFIG$DATA_SOURCES <- list(
     note = "See the terms of the service; files are under the licence of their project."),
   github = list(
     name = "GitHub", url = "https://github.com/",
-    used_for = "codecheck.yml files: paper title and authors, codecheckers, and the summary of a check.",
+    used_for = "codecheck.yml files: title and authors of the work, codecheckers, and the summary of a check.",
     license = "The licence of each repository",
     terms_url = "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
     note = ""),
@@ -585,12 +585,12 @@ CONFIG$JSON_COLUMNS <- c(
   "Repository Link",
   "Report",
   "Title",
-  "Paper reference",
+  "Work reference",
   "OpenAlex",
   # what the work's own OpenAlex record says about where and when it appeared
   # (register#50), which is not what the Venue column says
-  "Paper ISSN",
-  "Paper venue",
+  "Work ISSN",
+  "Work venue",
   "Work publication date",
   "Type",
   "Venue",

@@ -9,7 +9,7 @@ wikibase_version_links(papers, certificates)
 \arguments{
 \item{papers}{the paper rows}
 
-\item{certificates}{the certificates, with `Paper kind` and `Paper reference
+\item{certificates}{the certificates, with `Work kind` and `Work reference
 other`}
 }
 \value{

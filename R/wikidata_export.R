@@ -335,8 +335,8 @@ wikidata_export_plan <- function(records, method = c("search", "sparql")) {
   # community that maintains it. Resolving them is still worth a query, because
   # a work this export creates should say where it appeared, and most journals
   # do have an item.
-  issns <- unique(stats::na.omit(c(records$certificates$`Paper ISSN`,
-                                   records$other_works$`Paper ISSN`)))
+  issns <- unique(stats::na.omit(c(records$certificates$`Work ISSN`,
+                                   records$other_works$`Work ISSN`)))
   if (length(issns) > 0) {
     known$venue <- wikidata_resolve("venue", issns, method = method)
     cli::cli_alert_info("venue: {length(issns)} publication{?s} in the register, {length(known$venue)} on Wikidata")
@@ -480,7 +480,7 @@ preview_wikidata_export <- function(dir = "../register", out_dir = ".",
   certificates <- out[which(out$kind == "certificate"), ]
   papers <- out[which(out$kind == "paper"), ]
   unlinked <- sum(vapply(seq_len(nrow(rows$certificate)), function(i) {
-    key <- wikidata_transform(rows$certificate$`Paper reference`[i], "doi")
+    key <- wikidata_transform(rows$certificate$`Work reference`[i], "doi")
     is.na(key) || !key %in% names(known$paper %||% character(0))
   }, logical(1)))
 
@@ -570,7 +570,7 @@ wikidata_preview_wikitext <- function(preview, certificates, batches,
 
   rows <- lapply(seq_len(nrow(certificates)), function(i) {
     source <- certificates[i, ]
-    work <- wikidata_transform(text(source$`Paper reference`), "doi")
+    work <- wikidata_transform(text(source$`Work reference`), "doi")
     cert <- unname(by_cert[wikidata_transform(text(source$Report), "doi")])
     c(
       cell(source$`Certificate ID`),
@@ -585,7 +585,7 @@ wikidata_preview_wikitext <- function(preview, certificates, batches,
 
   on_wikidata <- sum(preview$action == "exists")
   to_create <- sum(preview$action == "create")
-  no_work <- sum(is.na(wikidata_transform(certificates$`Paper reference`, "doi")))
+  no_work <- sum(is.na(wikidata_transform(certificates$`Work reference`, "doi")))
   stage <- if (on_wikidata == 0) {
     "'''Nothing has been sent yet.''' The tables below are what the export would do."
   } else if (to_create > 0) {

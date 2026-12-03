@@ -91,7 +91,7 @@ done <- data.frame(
 )
 certificates <- data.frame(
   `Certificate ID` = c("2020-001", "2020-008"),
-  `Paper reference` = c("https://doi.org/10.1093/gigascience/giaa026", NA),
+  `Work reference` = c("https://doi.org/10.1093/gigascience/giaa026", NA),
   Report = c("https://doi.org/10.5281/zenodo.3674056", "https://doi.org/10.5281/zenodo.1"),
   Title = c("ShinyLearner", "A preprint | with a pipe"), Venue = c("GigaScience", "preprint"),
   check.names = FALSE, stringsAsFactors = FALSE

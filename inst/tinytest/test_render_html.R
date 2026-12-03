@@ -92,8 +92,8 @@ expect_equal(th_data_sort(index_head, "Type"), "string")
 expect_equal(th_data_sort(index_head, "Check date"), "string")
 expect_true(is.na(th_data_sort(index_head, "Report")),
             info = "Report holds a link, not a sortable value")
-expect_true(is.na(th_data_sort(index_head, "Work")),
-            info = "Work holds a link, not a sortable value")
+expect_true(is.na(th_data_sort(index_head, "Work title")),
+            info = "Work title holds a link, not a sortable value")
 
 postfix_scripts <- xml2::xml_attr(xml2::xml_find_all(index_head, "//script"), "src")
 expect_true(any(grepl("stupidtable.min.js", postfix_scripts, fixed = TRUE)))
@@ -151,3 +151,15 @@ expect_equal(readLines("docs/index.html", warn = FALSE), index_before,
 
 # clean up
 expect_equal(unlink("docs", recursive = TRUE), 0)
+
+# "Work title" is unsortable in the register tables but stays sortable in the
+# works overview, which has a header of the same name ----
+th_file <- tempfile(fileext = ".html")
+writeLines("<table><tr><th>Report</th><th>Work title</th></tr></table>", th_file)
+codecheck:::add_sortable_th_attributes(th_file)
+expect_false(grepl('data-sort[^>]*>Work title', paste(readLines(th_file), collapse = "")),
+             info = "Work title is unsortable in the register tables")
+writeLines("<table><tr><th>Report</th><th>Work title</th></tr></table>", th_file)
+codecheck:::add_sortable_th_attributes(th_file, filter = "works")
+expect_true(grepl('data-sort="string">Work title', paste(readLines(th_file), collapse = ""), fixed = TRUE),
+            info = "Work title stays sortable in the works overview")

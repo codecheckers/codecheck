@@ -203,12 +203,12 @@ load_wikidata_ids <- function(register_table, persons_file = NULL) {
   }
 
   # `Work` is the DOI-keyed identity of the checked paper, which is also what a
-  # work page is addressed by, so both sides of the lookup agree. `Paper
+  # work page is addressed by, so both sides of the lookup agree. `Work
   # reference` is the raw field, present only in the JSON path.
   references <- if ("Work" %in% names(register_table)) {
     register_table$Work
-  } else if ("Paper reference" %in% names(register_table)) {
-    register_table$`Paper reference`
+  } else if ("Work reference" %in% names(register_table)) {
+    register_table$`Work reference`
   } else {
     character(0)
   }

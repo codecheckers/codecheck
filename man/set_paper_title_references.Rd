@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_render_register_json.R
 \name{set_paper_title_references}
 \alias{set_paper_title_references}
-\title{Set "Title" and "Paper reference" columns and values to the register_table}
+\title{Set "Title" and "Work reference" columns and values to the register_table}
 \usage{
 set_paper_title_references(register_table)
 }
@@ -10,8 +10,8 @@ set_paper_title_references(register_table)
 \item{register_table}{The register table}
 }
 \value{
-Updated register table including "Title" and "Paper reference" columns
+Updated register table including "Title" and "Work reference" columns
 }
 \description{
-Set "Title" and "Paper reference" columns and values to the register_table
+Set "Title" and "Work reference" columns and values to the register_table
 }

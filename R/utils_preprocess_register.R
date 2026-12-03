@@ -179,10 +179,10 @@ add_paper_links <- function(register_table, register){
       list_hyperlinks <- c(list_hyperlinks, paper_hyperlink)
     }
   }
-  # Creating a new "Paper Title" column and moving it next to the "Repository" column
+  # Creating a new "Work title" column and moving it next to the "Repository" column
   register_table <- register_table %>% 
-    mutate(`Paper Title` = list_hyperlinks) %>%
-    relocate(`Paper Title`, .after = Repository)
+    mutate(`Work title` = list_hyperlinks) %>%
+    relocate(`Work title`, .after = Repository)
   return(register_table)
 }
 
@@ -559,7 +559,7 @@ report_openalex_merge <- function(cert_id, previous, current) {
 #'   possible `reference-other` entry, see [suggest_reference_other()].
 #' @param cert_ids Optional character vector of the certificate identifiers,
 #'   same length and order as `register_table`'s rows
-#' @return The register table with added "Paper ISSN", "Paper venue" and
+#' @return The register table with added "Work ISSN", "Work venue" and
 #'   "Work publication date" columns
 add_openalex_work_fields <- function(register_table, paper_references = NULL,
                                      reference_others = NULL, cert_ids = NULL) {
@@ -587,8 +587,8 @@ add_openalex_work_fields <- function(register_table, paper_references = NULL,
     }
   }
 
-  register_table$`Paper ISSN` <- vapply(fields, function(f) f$issn %||% NA_character_, character(1))
-  register_table$`Paper venue` <- vapply(fields, function(f) f$venue %||% NA_character_, character(1))
+  register_table$`Work ISSN` <- vapply(fields, function(f) f$issn %||% NA_character_, character(1))
+  register_table$`Work venue` <- vapply(fields, function(f) f$venue %||% NA_character_, character(1))
   publication_dates <- vapply(fields, function(f) f$publication_date %||% NA_character_, character(1))
 
   # OpenAlex has no record at all for some works (an arXiv preprint, a
@@ -621,7 +621,7 @@ add_openalex_work_fields <- function(register_table, paper_references = NULL,
   register_table <- add_journal_venue_issn(register_table, CONFIG$VENUE_DATA)
 
   cli::cli_alert_success(
-    "Found {sum(!is.na(register_table$`Paper ISSN`))} publication ISSN{?s} and {sum(!is.na(register_table$`Work publication date`))} publication date{?s}"
+    "Found {sum(!is.na(register_table$`Work ISSN`))} publication ISSN{?s} and {sum(!is.na(register_table$`Work publication date`))} publication date{?s}"
   )
   register_table
 }
@@ -711,14 +711,14 @@ suggest_reference_other <- function(cert_id, record_dois, paper_reference, refer
 #' such as a preprint server, keeps what OpenAlex says.
 #'
 #' @param register_table The register table, with `Type`, `Venue`, `OpenAlex`,
-#'   `Paper ISSN` and `Paper venue` columns
+#'   `Work ISSN` and `Work venue` columns
 #' @param venues The venues table from `venues.csv`, with `name`, `longname`
 #'   and `identifiers`; `NULL` leaves the table unchanged
-#' @return The register table, with `Paper ISSN` and `Paper venue` filled in
+#' @return The register table, with `Work ISSN` and `Work venue` filled in
 #'   from the venue where that applies
 #' @keywords internal
 add_journal_venue_issn <- function(register_table, venues) {
-  needed <- c("Type", "Venue", "OpenAlex", "Paper ISSN", "Paper venue")
+  needed <- c("Type", "Venue", "OpenAlex", "Work ISSN", "Work venue")
   if (is.null(venues) || !all(needed %in% names(register_table)) ||
       !all(c("name", "identifiers") %in% names(venues))) {
     return(register_table)
@@ -726,16 +726,16 @@ add_journal_venue_issn <- function(register_table, venues) {
 
   fill <- which(register_table$Type == "journal" &
                   !is.na(register_table$OpenAlex) &
-                  is.na(register_table$`Paper ISSN`) &
-                  is.na(register_table$`Paper venue`))
+                  is.na(register_table$`Work ISSN`) &
+                  is.na(register_table$`Work venue`))
   n_filled <- 0L
   for (i in fill) {
     venue <- venues[match(register_table$Venue[i], venues$name), , drop = FALSE]
     if (is.na(venue$name)) next
     issn <- wikidata_transform(venue$identifiers, "issn")
     if (is.na(issn)) next
-    register_table$`Paper ISSN`[i] <- issn
-    register_table$`Paper venue`[i] <- if (is.null(venue$longname) || is.na(venue$longname)) venue$name else venue$longname
+    register_table$`Work ISSN`[i] <- issn
+    register_table$`Work venue`[i] <- if (is.null(venue$longname) || is.na(venue$longname)) venue$name else venue$longname
     n_filled <- n_filled + 1L
   }
   if (n_filled > 0) {

@@ -13,11 +13,11 @@ row <- list(
   `Repository Link` = "https://github.com/codecheckers/Piccolo-2020",
   Report = "http://doi.org/10.5281/zenodo.3674056",
   Title = "ShinyLearner",
-  `Paper reference` = "https://doi.org/10.1093/gigascience/giaa026",
+  `Work reference` = "https://doi.org/10.1093/gigascience/giaa026",
   OpenAlex = "https://openalex.org/W3014157798",
   Venue = "GigaScience",
   `Check date` = "2019-02-14",
-  `Paper authors` = list(list(list(name = "Terry J Lee"), list(name = "Erica Suh"))),
+  `Work authors` = list(list(list(name = "Terry J Lee"), list(name = "Erica Suh"))),
   Codechecker = list(list(list(name = "Stephen J. Eglen", orcid = "0000-0001-8607-8025")))
 )
 
@@ -99,7 +99,7 @@ preview <- data.frame(
 )
 certificates <- data.frame(
   `Certificate ID` = c("2020-001", "2020-002"),
-  `Paper reference` = c("https://doi.org/10.1093/gigascience/giaa026",
+  `Work reference` = c("https://doi.org/10.1093/gigascience/giaa026",
                         "https://doi.org/10.1234/missing"),
   Report = c("https://doi.org/10.5281/zenodo.3674056",
              "https://doi.org/10.5281/zenodo.9999999"),
@@ -268,7 +268,7 @@ expect_equal(codecheck:::wikidata_signposting_links(NULL), list())
 R.cache::setCacheRootPath(tempfile())
 
 plain <- data.frame(`Certificate ID` = c("2020-001", "2020-002"),
-                    `Paper reference` = c("https://doi.org/10.1093/gigascience/giaa026", NA),
+                    `Work reference` = c("https://doi.org/10.1093/gigascience/giaa026", NA),
                     Person = I(list(list(list(orcid = "0000-0001-8607-8025", role = "codechecker")),
                                     list())),
                     check.names = FALSE, stringsAsFactors = FALSE)
@@ -416,7 +416,7 @@ pending <- list(
     `Certificate ID` = c("2026-024", "2026-025"),
     `Certificate Link` = c("https://codecheck.org.uk/register/certs/2026-024/",
                            "https://codecheck.org.uk/register/certs/2026-025/"),
-    `Paper reference` = c("https://doi.org/10.1234/registered", "https://doi.org/10.1038/pending"),
+    `Work reference` = c("https://doi.org/10.1234/registered", "https://doi.org/10.1038/pending"),
     Report = c("https://doi.org/10.5281/zenodo.1", "https://doi.org/10.5281/zenodo.2"),
     Title = c("Registered", "Pending"), Venue = "codecheck", Type = "community",
     `Check date` = "2026-10-01", check.names = FALSE, stringsAsFactors = FALSE),

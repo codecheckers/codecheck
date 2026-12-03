@@ -157,7 +157,7 @@ merged_into <- function(openalex_id) {
   list(status = "found", value = modifyList(preprint_record, list(id = "https://openalex.org/W4411175514")))
 }
 existing <- list(list(kind = "paper", item = "Q141269463",
-                      row = data.frame(`Paper reference` = arxiv, `Paper kind` = "preprint",
+                      row = data.frame(`Work reference` = arxiv, `Work kind` = "preprint",
                                        OpenAlex = "https://openalex.org/W4411175514",
                                        check.names = FALSE, stringsAsFactors = FALSE)))
 item_claims <- list(Q141269463 = list(P10283 = list(id_claim("W4415061882"))))

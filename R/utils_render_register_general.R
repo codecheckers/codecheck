@@ -489,8 +489,8 @@ generate_table_details <- function(table_key, table, filter, is_reg_table = TRUE
     # ever receives table_details, not the register table itself - the
     # column is markdown-hyperlinked ("[title](url)"), so the plain text is
     # pulled out here.
-    if ("Paper Title" %in% names(table) && nrow(table) > 0) {
-      title_cell <- table[["Paper Title"]][1]
+    if ("Work title" %in% names(table) && nrow(table) > 0) {
+      title_cell <- table[["Work title"]][1]
       table_details[["title"]] <- if (!is.na(title_cell) && grepl("\\[.*\\]\\(.*\\)", title_cell)) {
         sub("\\[(.*)\\]\\(.*\\)", "\\1", title_cell)
       } else {

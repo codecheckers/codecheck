@@ -24,10 +24,10 @@ add_repository_links_json <- function(register_table) {
   return(register_table)
 }
 
-#' Set "Title" and "Paper reference" columns and values to the register_table
+#' Set "Title" and "Work reference" columns and values to the register_table
 #' 
 #' @param register_table The register table
-#' @return Updated register table including "Title" and "Paper reference" columns
+#' @return Updated register table including "Title" and "Work reference" columns
 set_paper_title_references <- function(register_table){
   titles <- c()
   references <- c()
@@ -45,7 +45,7 @@ set_paper_title_references <- function(register_table){
     references <- c(references, reference)
   }
   register_table$Title <- stringr::str_trim(titles)
-  register_table$`Paper reference` <- stringr::str_trim(references)
+  register_table$`Work reference` <- stringr::str_trim(references)
 
   return(register_table)
 }
@@ -137,8 +137,8 @@ render_register_full <- function(register_table, output_dir) {
       Venue = register_table[i, "Venue"],
       `Check date` = if ("Check date" %in% names(register_table)) register_table[i, "Check date"] else NA_character_,
       OpenAlex = if ("OpenAlex" %in% names(register_table)) register_table[i, "OpenAlex"] else NA_character_,
-      `Paper ISSN` = if ("Paper ISSN" %in% names(register_table)) register_table[i, "Paper ISSN"] else NA_character_,
-      `Paper venue` = if ("Paper venue" %in% names(register_table)) register_table[i, "Paper venue"] else NA_character_,
+      `Work ISSN` = if ("Work ISSN" %in% names(register_table)) register_table[i, "Work ISSN"] else NA_character_,
+      `Work venue` = if ("Work venue" %in% names(register_table)) register_table[i, "Work venue"] else NA_character_,
       `Work publication date` = if ("Work publication date" %in% names(register_table)) register_table[i, "Work publication date"] else NA_character_
     )
 
@@ -154,12 +154,12 @@ render_register_full <- function(register_table, output_dir) {
       csv_report[i] <- entry$Report
       entry$Title <- if (!is.null(config_yml$paper$title)) stringr::str_trim(config_yml$paper$title) else NA_character_
       csv_title[i] <- entry$Title
-      entry$`Paper reference` <- if (!is.null(config_yml$paper$reference)) stringr::str_trim(config_yml$paper$reference) else NA_character_
-      csv_paper_ref[i] <- entry$`Paper reference`
+      entry$`Work reference` <- if (!is.null(config_yml$paper$reference)) stringr::str_trim(config_yml$paper$reference) else NA_character_
+      csv_paper_ref[i] <- entry$`Work reference`
 
-      # Paper authors as structured array for JSON
+      # Work authors as structured array for JSON
       if (!is.null(config_yml$paper$authors)) {
-        entry$`Paper authors` <- lapply(config_yml$paper$authors, function(a) {
+        entry$`Work authors` <- lapply(config_yml$paper$authors, function(a) {
           obj <- list(name = a$name %||% NA_character_)
           if (!is.null(a$ORCID) && a$ORCID != "") obj$orcid <- a$ORCID
           obj
@@ -170,7 +170,7 @@ render_register_full <- function(register_table, output_dir) {
         orcids_valid <- a_orcids[!is.na(a_orcids)]
         csv_paper_author_orcids[i] <- if (length(orcids_valid) > 0) paste(orcids_valid, collapse = "; ") else NA_character_
       } else {
-        entry$`Paper authors` <- list()
+        entry$`Work authors` <- list()
       }
 
       # Codecheckers as structured array for JSON
@@ -196,8 +196,8 @@ render_register_full <- function(register_table, output_dir) {
     } else {
       entry$Report <- NA_character_
       entry$Title <- NA_character_
-      entry$`Paper reference` <- NA_character_
-      entry$`Paper authors` <- list()
+      entry$`Work reference` <- NA_character_
+      entry$`Work authors` <- list()
       entry$Codecheckers <- list()
       entry$Summary <- NA_character_
       entry$Source <- NA_character_
@@ -232,10 +232,10 @@ render_register_full <- function(register_table, output_dir) {
     `Check date` = if ("Check date" %in% names(register_table)) register_table$`Check date` else NA_character_,
     Report = csv_report,
     Title = csv_title,
-    `Paper reference` = csv_paper_ref,
+    `Work reference` = csv_paper_ref,
     OpenAlex = if ("OpenAlex" %in% names(register_table)) register_table$OpenAlex else NA_character_,
-    `Paper authors` = csv_paper_authors,
-    `Paper author ORCIDs` = csv_paper_author_orcids,
+    `Work authors` = csv_paper_authors,
+    `Work author ORCIDs` = csv_paper_author_orcids,
     Codecheckers = csv_codecheckers,
     `Codechecker ORCIDs` = csv_codechecker_orcids,
     Summary = csv_summary,

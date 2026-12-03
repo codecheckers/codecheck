@@ -131,10 +131,10 @@ expect_equal(
   info = "Paper should have correct title"
 )
 
-# Test 6: Paper authors structure
+# Test 6: Work authors structure
 expect_true(
   is.list(json_ld$itemReviewed$author),
-  info = "Paper authors should be a list"
+  info = "Work authors should be a list"
 )
 
 expect_equal(
@@ -253,7 +253,7 @@ expect_true(
   info = "Should not include reviewBody field when summary not provided"
 )
 
-# Test 15: Paper reference without DOI
+# Test 15: Work reference without DOI
 config_non_doi <- create_test_config()
 config_non_doi$paper$reference <- "https://example.com/paper"
 json_ld_non_doi <- generate_cert_schema_org("2025-028", config_non_doi, abstract_data)

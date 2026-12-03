@@ -84,7 +84,7 @@ expect_equal(paper_venue[[1]]$value$entity, "venue")
 # register venue can span several publications over the years, AGILE papers are
 # in AGILE: GIScience Series today and were in Springer LNCS earlier, so a
 # venue-derived value would be wrong for the older ones.
-expect_equal(paper_venue[[1]]$value$field, "Paper ISSN")
+expect_equal(paper_venue[[1]]$value$field, "Work ISSN")
 
 # And the work says when it appeared, from the same record.
 paper_date <- Filter(function(s) s$property == "P577", codecheck::wikidata_statements("paper"))
@@ -134,7 +134,7 @@ expect_true(any(grepl("no known map", codecheck::validate_wikidata_model(unknown
 
 paper_type <- Filter(function(s) s$property == "P31", codecheck::wikidata_statements("paper"))[[1]]
 expect_equal(paper_type$value$kind, "switch")
-expect_equal(paper_type$value$field, "Paper kind")
+expect_equal(paper_type$value$field, "Work kind")
 expect_equal(paper_type$value$cases$preprint, "Q580922")
 expect_equal(paper_type$value$default, "Q13442814")
 
@@ -255,8 +255,8 @@ expect_equal(codecheck::wikidata_model()$certificate$resolve$field, "Report")
 # or the export would silently emit nothing for that statement.
 register_columns <- c(
   "Certificate ID", "Certificate Link", "Certificate PDF", "Report", "Check date",
-  "Title", "Paper reference", "Repository Link", "Venue", "Codechecker",
-  "OpenAlex", "Paper authors", "Paper ISSN", "Work publication date",
+  "Title", "Work reference", "Repository Link", "Venue", "Codechecker",
+  "OpenAlex", "Work authors", "Work ISSN", "Work publication date",
   # venue and person entities are built from venues.csv / codecheck.yml rather
   # than from a register row
   "orcid", "name", "issn", "identifiers", "website_url", "longname"
@@ -298,7 +298,7 @@ with_cites_work <- codecheck::wikidata_model()
 with_cites_work$certificate$statements <- c(
   with_cites_work$certificate$statements,
   list(list(key = "cites_work", property = "P2860", label = "cites work",
-            value = list(kind = "entity", entity = "paper", field = "Paper reference"),
+            value = list(kind = "entity", entity = "paper", field = "Work reference"),
             required = FALSE))
 )
 expect_true(any(grepl("P2860", codecheck::validate_wikidata_model(with_cites_work))))

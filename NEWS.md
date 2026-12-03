@@ -12,6 +12,9 @@
 ## New Features
 
 * Certificate pages have a green "View certificate" button next to Previous and Next that opens the certificate's DOI landing page on its publishing platform.
+* The "Paper details" box on certificate pages is now called "Work details", matching the term used elsewhere in the register.
+* Register tables, CSV and JSON files name the checked item "Work" in their column headers, e.g. `Work title`, instead of `Paper Title`.
+* Navigation tooltips, the licensing page, the abstract licence credit and the organisations note say "work" instead of "paper".
 
 # codecheck 0.34.1
 

@@ -26,7 +26,7 @@ None; a `warning()` per group of near-duplicates found.
 \description{
 codecheckers/register#150's flagship case (#133/#149, certificates
 2024-017/2024-025): two certificates for the same paper, but one's
-`Paper reference` is a DOI and the other's is a preprint PDF URL, so
+`Work reference` is a DOI and the other's is a preprint PDF URL, so
 [normalize_work_key()] gives them different (or missing) keys and they
 never land on the same `/works/` page. This is intentionally *not*
 resolved automatically - see the "Grouping" decision in the #150/#123

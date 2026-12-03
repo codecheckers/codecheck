@@ -331,7 +331,7 @@ expect_equal(sort(unique(table$Work[!is.na(table$Work)])), c("10.5555/ro-a", "10
 # The works overview lists the references only, but counts every certificate
 # that names the DOI, as the DOI's own page does; also one whose reference is
 # no DOI.
-table$`Paper Title` <- "[Linked versions](https://doi.org/x)"
+table$`Work title` <- "[Linked versions](https://doi.org/x)"
 overview <- codecheck:::create_all_works_table(table)$works
 counts <- stats::setNames(overview[[CONFIG$NON_REG_TABLE_COL_NAMES[["works"]][["no_checks"]]]],
                           overview[[CONFIG$NON_REG_TABLE_COL_NAMES[["works"]][["Work"]]]])
