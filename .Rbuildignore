@@ -17,3 +17,7 @@
 ^wikibase-cloud-licensing-question\.md$
 ^wikidata$
 ^\.pytest_cache$
+^codemeta\.json$
+^aidecl\.yaml$
+^tools$
+^\.venv$

@@ -1,0 +1,96 @@
+# Checks the software metadata files: codemeta.json and CITATION.cff against DESCRIPTION
+# (tools/check_metadata.R), aidecl.yaml against its schema (tools/check-aidecl.sh). They are
+# not part of the built package, so R-CMD-check and the tinytest suite do not see them.
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - DESCRIPTION
+      - README.Rmd
+      - README.md
+      - NEWS.md
+      - CITATION.cff
+      - codemeta.json
+      - aidecl.yaml
+      - tools/check_metadata.R
+      - tools/check-aidecl.sh
+      - tools/requirements-aidecl.txt
+      - .github/workflows/metadata.yaml
+  pull_request:
+    branches:
+      - master
+    paths:
+      - DESCRIPTION
+      - README.Rmd
+      - README.md
+      - NEWS.md
+      - CITATION.cff
+      - codemeta.json
+      - aidecl.yaml
+      - tools/check_metadata.R
+      - tools/check-aidecl.sh
+      - tools/requirements-aidecl.txt
+      - .github/workflows/metadata.yaml
+  workflow_dispatch:
+
+name: metadata
+
+jobs:
+  codemeta-cff:
+    runs-on: ubuntu-latest
+    env:
+      # codemetar asks GitHub for the repository's topics (codemeta.json "keywords")
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      - name: Install codemetar and cffr
+        # only what tools/check_metadata.R uses, not the package's own dependencies; the R
+        # library is cached, keyed on the resolved package versions, so a run installs
+        # anything only when one of them has a new release
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::codemetar
+            any::cffr
+            any::desc
+            any::jsonlite
+            any::yaml
+          cache: true
+
+      - name: Check codemeta.json and CITATION.cff
+        run: Rscript tools/check_metadata.R
+
+  aidecl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: '3.12'
+
+      - name: Restore the aidecl environment
+        # the whole virtualenv, so a run with an unchanged aidecl version installs nothing; the
+        # exact Python version is in the key, because a venv links to the interpreter it was made with
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: aidecl-venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('tools/requirements-aidecl.txt') }}
+
+      - name: Install aidecl
+        if: steps.venv-cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --quiet --disable-pip-version-check -r tools/requirements-aidecl.txt
+
+      - name: Check aidecl.yaml
+        run: PATH="$GITHUB_WORKSPACE/.venv/bin:$PATH" sh tools/check-aidecl.sh

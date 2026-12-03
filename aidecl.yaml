@@ -1,0 +1,80 @@
+# AI Declaration Format (https://ai-declaration.org/, schema 1.0.0): how AI was used to make this
+# package. Keep it true when tools, models, components or the share of AI-written content change.
+# Validate with: tools/check-aidecl.sh (CI: .github/workflows/metadata.yaml)
+
+schema_version: "1.0.0"
+
+project:
+  name: codecheck
+  repository: https://github.com/codecheckers/codecheck
+  content_type: software
+
+ai_usage:
+  used: true
+  level: significant
+  summary: >-
+    The package was written by its maintainers without AI from 2020 to 2025. Since November 2025
+    (CLAUDE.md added in commit 2e500677, 2025-11-04), Claude Code (Anthropic) has been used to
+    write and change code, tests, documentation and CI configuration, from prompts by the
+    maintainers, who review every change before it is committed. Commits made with Claude Code
+    carry a Co-Authored-By trailer naming the model since 2026-09-16; earlier AI-assisted commits
+    are not marked and were fully signed off by a human developer.
+  tools:
+    - name: Claude Code
+      vendor: Anthropic
+      model: Claude Opus 5, Claude Opus 5.5, Claude Sonnet 5.5
+      type: agent
+      hosting: cloud_vendor
+      period:
+        start: "2025-11-04"
+  activities:
+    - code_generation
+    - testing
+    - documentation
+    - infrastructure
+    - code_review
+  ai_proportion:
+    qualitative: mostly_human
+    method: self_reported
+  code_proportion:
+    method: self_reported
+    estimation_notes: >-
+      Snapshot of 2026-12-03: 37 of 655 commits carry a Co-Authored-By trailer naming a Claude
+      model (all since 2026-09-16); they add 9,153 of the 104,493 lines added over the history
+      (git log --numstat). Commits from 2025-11 to 2026-09 made with Claude Code are not marked,
+      so the AI share of the code is higher than these numbers and not measured.
+  components:
+    - name: R code
+      description: R/
+      ai_involvement: >-
+        written by the maintainers until 2025-11; since then partly AI-generated or AI-edited with
+        Claude Code and reviewed by the maintainers
+      tools_used: [Claude Code]
+    - name: tests
+      description: inst/tinytest/
+      ai_involvement: mostly written with Claude Code since 2025-11, reviewed by the maintainers
+      tools_used: [Claude Code]
+    - name: templates
+      description: inst/extdata/templates/ (certificate and register page templates, CSS)
+      ai_involvement: partly AI-edited with Claude Code since 2025-11
+      tools_used: [Claude Code]
+    - name: documentation and project instructions
+      description: >-
+        README.Rmd, NEWS.md, vignettes/, roxygen comments (man/ is generated from them),
+        CLAUDE.md, aidecl.yaml
+      ai_involvement: >-
+        partly AI-written with Claude Code since 2025-11; CLAUDE.md and aidecl.yaml are drafted by
+        Claude Code and reviewed by the maintainers
+      tools_used: [Claude Code]
+    - name: package metadata
+      description: DESCRIPTION, CITATION.cff, codemeta.json (generated from DESCRIPTION with codemetar)
+      ai_involvement: >-
+        maintained by the maintainers, with edits by Claude Code; no AI is listed as an author
+      tools_used: [Claude Code]
+
+declaration:
+  date: "2026-12-03"
+  declared_by: Daniel Nüst
+  organization: CODECHECK
+  contact: https://github.com/codecheckers/codecheck/issues
+  notes: Drafted by Claude Code, reviewed and approved by Daniel Nüst.
