@@ -49,7 +49,7 @@ add_openalex_work_fields(
 
 ## Value
 
-The register table with added "Paper ISSN", "Paper venue" and "Work
+The register table with added "Work ISSN", "Work venue" and "Work
 publication date" columns
 
 ## Details

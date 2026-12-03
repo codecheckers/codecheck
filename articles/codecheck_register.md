@@ -11,7 +11,7 @@ remotes::install_github("codecheckers/codecheck")
 
 ## Configure the OpenAlex API key
 
-Rendering looks up an OpenAlex ID and an abstract for every paper in the
+Rendering looks up an OpenAlex ID and an abstract for every work in the
 register. Without an API key these requests share a small anonymous
 daily quota, which a single render of the full register uses up. Once
 the quota is gone OpenAlex answers with HTTP 429 and the affected

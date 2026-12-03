@@ -1,5 +1,63 @@
 # Changelog
 
+## codecheck 0.35.0
+
+### New Features
+
+- New
+  [`register_audit_cert_pdfs()`](http://codecheck.org.uk/codecheck/reference/register_audit_cert_pdfs.md)
+  checks the certificate PDFs of a local register against their report
+  and records where each one came from (register#254).
+- New option `codecheck.max_attempts` sets how often a failing request
+  is tried before it counts as failed, default 4.
+- Certificate pages have a green “View certificate” button next to
+  Previous and Next that opens the certificate’s DOI landing page on its
+  publishing platform.
+- The “Paper details” box on certificate pages is now called “Work
+  details”, matching the term used elsewhere in the register.
+- Register tables, CSV and JSON files name the checked item “Work” in
+  their column headers, e.g. `Work title`, instead of `Paper Title`.
+- Navigation tooltips, the licensing page, the abstract licence credit
+  and the organisations note say “work” instead of “paper”.
+- The CODECHECK details box on certificate pages labels the
+  certificate’s Wikidata item “Wikidata” instead of “Certificate on
+  Wikidata”.
+- The work details box on certificate pages has an “All details” button
+  to the work page.
+- Certificate pages show the OpenAlex link only for works without a DOI,
+  which have no work page; the work page shows it for all others.
+- Work pages show the work’s abstract, with its source and licence,
+  beside the metadata list.
+- Work pages label the work’s publication date “Publication” instead of
+  “Work publication date”.
+- The “Works authored” table on person and organisation pages has a
+  Certificate column linking to each certificate page.
+
+### Bug Fixes
+
+- A certificate PDF is downloaded again when the `report` in its
+  `codecheck.yml` changes, using a record of its source in
+  `cert-source.json` (register#254).
+- A certificate PDF that cannot be downloaded again stays on its
+  certificate page instead of disappearing during an archive outage.
+- A certificate PDF replaced by one with fewer pages no longer leaves
+  the old pages’ images on the certificate page.
+- `register_clear_cache(certificates = )` also has the next render
+  download the certificates’ PDFs again, keeping the old PDF if that
+  fails.
+- A download that is not a PDF, such as an archive’s login or error
+  page, no longer replaces a certificate PDF.
+- A failed download of a certificate ZIP archive no longer leaves
+  `content.zip` or `temp_unzip/` in the certificate’s directory.
+- A `codecheck.yml` that cannot be fetched is tried once per render, no
+  longer by every step, so an OSF outage does not stall renders.
+- A render during an OSF outage writes all pages and reports the failed
+  lookups, no longer stopping with the raw error while writing the
+  register JSON.
+- Abstracts are stored and shown as plain text, so Crossref’s JATS
+  markup no longer appears on certificate pages and no HTML in an
+  abstract is rendered.
+
 ## codecheck 0.34.1
 
 ### Bug Fixes

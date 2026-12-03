@@ -70,7 +70,7 @@ For first-time codecheckers using this R package:
 - **Certificate** - The final report documenting your CODECHECK, which
   includes metadata, the manifest, and your assessment.
 - **codecheck.yml** - The configuration file containing all CODECHECK
-  metadata (paper details, authors, manifest, etc.)
+  metadata (work details, authors, manifest, etc.)
 - **Manifest** - A list of computational output files (figures, data
   files, tables) that you have successfully reproduced during the
   CODECHECK. Each manifest entry includes the file path and a brief

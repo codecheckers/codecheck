@@ -38,10 +38,17 @@ staging:
 
 ## Committing
 
-**Never commit. Stage changes with `git add` and propose a commit
-message; the user commits.** This holds even in auto-accept mode and
-even when the change is trivial or the message was agreed beforehand.
-The same applies to pushing and to anything that publishes.
+**Do not commit on your own initiative. Stage changes with `git add` and
+propose a commit message; the user commits.** This holds even in
+auto-accept mode and even when the change is trivial or the message was
+agreed beforehand.
+
+**Exception: commit when the user explicitly tells you to** in the
+current message (e.g. “commit this”, “commit the button with the
+proposed message”). Commit exactly what was asked, with the agreed
+message, and only that one commit; the instruction does not carry over
+to later changes. Pushing and anything else that publishes still needs
+its own explicit instruction.
 
 ## Testing
 

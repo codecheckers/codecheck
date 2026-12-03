@@ -11,7 +11,12 @@ missing metadata in the rendered register.
 ## Usage
 
 ``` r
-codecheck_GET_retry(url, ..., max_attempts = 4, max_wait = 60)
+codecheck_GET_retry(
+  url,
+  ...,
+  max_attempts = codecheck_max_attempts(),
+  max_wait = 60
+)
 ```
 
 ## Arguments
@@ -27,7 +32,8 @@ codecheck_GET_retry(url, ..., max_attempts = 4, max_wait = 60)
 
 - max_attempts:
 
-  Maximum number of attempts, including the first one
+  Maximum number of attempts, including the first one, see
+  [`codecheck_max_attempts`](http://codecheck.org.uk/codecheck/reference/codecheck_max_attempts.md)
 
 - max_wait:
 

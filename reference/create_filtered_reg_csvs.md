@@ -5,7 +5,7 @@ filters specified in \`filter_by\`. For "codecheckers", a temporary CSV
 is loaded and processed as the original register.csv does not have the
 codechecker column. The register is then grouped by the filter column,
 and for each group, a CSV file is generated. CSV files include all
-fields that JSON files have (Repository Link, Title, Paper reference).
+fields that JSON files have (Repository Link, Title, Work reference).
 
 ## Usage
 

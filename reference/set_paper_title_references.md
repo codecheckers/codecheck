@@ -1,6 +1,6 @@
-# Set "Title" and "Paper reference" columns and values to the register_table
+# Set "Title" and "Work reference" columns and values to the register_table
 
-Set "Title" and "Paper reference" columns and values to the
+Set "Title" and "Work reference" columns and values to the
 register_table
 
 ## Usage
@@ -17,4 +17,4 @@ set_paper_title_references(register_table)
 
 ## Value
 
-Updated register table including "Title" and "Paper reference" columns
+Updated register table including "Title" and "Work reference" columns

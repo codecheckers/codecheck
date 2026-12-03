@@ -20,7 +20,7 @@ wikibase_version_links(papers, certificates)
 
 - certificates:
 
-  the certificates, with \`Paper kind\` and \`Paper reference other\`
+  the certificates, with \`Work kind\` and \`Work reference other\`
 
 ## Value
 

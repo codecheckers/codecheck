@@ -19,8 +19,8 @@ add_journal_venue_issn(register_table, venues)
 
 - register_table:
 
-  The register table, with \`Type\`, \`Venue\`, \`OpenAlex\`, \`Paper
-  ISSN\` and \`Paper venue\` columns
+  The register table, with \`Type\`, \`Venue\`, \`OpenAlex\`, \`Work
+  ISSN\` and \`Work venue\` columns
 
 - venues:
 
@@ -29,8 +29,8 @@ add_journal_venue_issn(register_table, venues)
 
 ## Value
 
-The register table, with \`Paper ISSN\` and \`Paper venue\` filled in
-from the venue where that applies
+The register table, with \`Work ISSN\` and \`Work venue\` filled in from
+the venue where that applies
 
 ## Details
 

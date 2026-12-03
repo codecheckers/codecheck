@@ -1,7 +1,7 @@
-# Set "Title" and "Paper reference" columns for CSV files
+# Set "Title" and "Work reference" columns for CSV files
 
 Extracts plain text title and paper reference URL from the preprocessed
-register table. If the table has a "Paper Title" column (hyperlinked),
+register table. If the table has a "Work title" column (hyperlinked),
 extracts from that. Otherwise, fetches from codecheck.yml files.
 
 ## Usage
@@ -18,4 +18,4 @@ set_paper_title_references_csv(register_table)
 
 ## Value
 
-Updated register table including "Title" and "Paper reference" columns
+Updated register table including "Title" and "Work reference" columns

@@ -6,7 +6,11 @@ Refresh what is cached about some certificates, see
 ## Usage
 
 ``` r
-clear_certificate_cache(certificates, register = "register.csv")
+clear_certificate_cache(
+  certificates,
+  register = "register.csv",
+  certs_dir = "docs/certs"
+)
 ```
 
 ## Arguments
@@ -20,6 +24,11 @@ clear_certificate_cache(certificates, register = "register.csv")
 
   The register as a data frame, or a path to \`register.csv\`, used to
   find each certificate's repository.
+
+- certs_dir:
+
+  The directory of the rendered certificates, used with
+  \`certificates\`.
 
 ## Value
 

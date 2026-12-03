@@ -21,4 +21,4 @@ registry_reference_types(certificates)
 
 ## Value
 
-the \`Paper reference type\` column, filled where the registry knows it
+the \`Work reference type\` column, filled where the registry knows it

@@ -658,6 +658,9 @@
 - [`quickstatements_write()`](http://codecheck.org.uk/codecheck/reference/quickstatements_write.md)
   : Write a QuickStatements batch out for somebody to paste
 
+- [`register_audit_cert_pdfs()`](http://codecheck.org.uk/codecheck/reference/register_audit_cert_pdfs.md)
+  : Check the certificate PDFs in the register against their source
+
 - [`register_check()`](http://codecheck.org.uk/codecheck/reference/register_check.md)
   : Function for checking all entries in the register
 
@@ -739,11 +742,11 @@
   : The severity of a CODECHECK validation rule
 
 - [`set_paper_title_references()`](http://codecheck.org.uk/codecheck/reference/set_paper_title_references.md)
-  : Set "Title" and "Paper reference" columns and values to the
+  : Set "Title" and "Work reference" columns and values to the
   register_table
 
 - [`set_paper_title_references_csv()`](http://codecheck.org.uk/codecheck/reference/set_paper_title_references_csv.md)
-  : Set "Title" and "Paper reference" columns for CSV files
+  : Set "Title" and "Work reference" columns for CSV files
 
 - [`setup_external_libraries()`](http://codecheck.org.uk/codecheck/reference/setup_external_libraries.md)
   : Download and Setup External Libraries Locally

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">codecheck</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.34.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.35.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>CLAUDE.md</h1>
-      <small class="dont-index">Source: <a href="https://github.com/codecheckers/codecheck/blob/0.34.1/CLAUDE.md" class="external-link"><code>CLAUDE.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/codecheckers/codecheck/blob/master/CLAUDE.md" class="external-link"><code>CLAUDE.md</code></a></small>
     </div>
 
 <div id="claudemd" class="section level1">
@@ -72,7 +72,8 @@
 </ol></div>
 <div class="section level2">
 <h2 id="committing">Committing<a class="anchor" aria-label="anchor" href="#committing"></a></h2>
-<p><strong>Never commit. Stage changes with <code>git add</code> and propose a commit message; the user commits.</strong> This holds even in auto-accept mode and even when the change is trivial or the message was agreed beforehand. The same applies to pushing and to anything that publishes.</p>
+<p><strong>Do not commit on your own initiative. Stage changes with <code>git add</code> and propose a commit message; the user commits.</strong> This holds even in auto-accept mode and even when the change is trivial or the message was agreed beforehand.</p>
+<p><strong>Exception: commit when the user explicitly tells you to</strong> in the current message (e.g. “commit this”, “commit the button with the proposed message”). Commit exactly what was asked, with the agreed message, and only that one commit; the instruction does not carry over to later changes. Pushing and anything else that publishes still needs its own explicit instruction.</p>
 </div>
 <div class="section level2">
 <h2 id="testing">Testing<a class="anchor" aria-label="anchor" href="#testing"></a></h2>

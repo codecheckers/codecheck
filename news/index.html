@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">codecheck</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.34.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.35.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,9 +35,40 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/codecheckers/codecheck/blob/0.34.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/codecheckers/codecheck/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.35.0" id="codecheck-0350">codecheck 0.35.0<a class="anchor" aria-label="anchor" href="#codecheck-0350"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-35-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-0-35-0"></a></h3>
+<ul><li>New <code><a href="../reference/register_audit_cert_pdfs.html">register_audit_cert_pdfs()</a></code> checks the certificate PDFs of a local register against their report and records where each one came from (register#254).</li>
+<li>New option <code>codecheck.max_attempts</code> sets how often a failing request is tried before it counts as failed, default 4.</li>
+<li>Certificate pages have a green “View certificate” button next to Previous and Next that opens the certificate’s DOI landing page on its publishing platform.</li>
+<li>The “Paper details” box on certificate pages is now called “Work details”, matching the term used elsewhere in the register.</li>
+<li>Register tables, CSV and JSON files name the checked item “Work” in their column headers, e.g. <code>Work title</code>, instead of <code>Paper Title</code>.</li>
+<li>Navigation tooltips, the licensing page, the abstract licence credit and the organisations note say “work” instead of “paper”.</li>
+<li>The CODECHECK details box on certificate pages labels the certificate’s Wikidata item “Wikidata” instead of “Certificate on Wikidata”.</li>
+<li>The work details box on certificate pages has an “All details” button to the work page.</li>
+<li>Certificate pages show the OpenAlex link only for works without a DOI, which have no work page; the work page shows it for all others.</li>
+<li>Work pages show the work’s abstract, with its source and licence, beside the metadata list.</li>
+<li>Work pages label the work’s publication date “Publication” instead of “Work publication date”.</li>
+<li>The “Works authored” table on person and organisation pages has a Certificate column linking to each certificate page.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-35-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-35-0"></a></h3>
+<ul><li>A certificate PDF is downloaded again when the <code>report</code> in its <code>codecheck.yml</code> changes, using a record of its source in <code>cert-source.json</code> (register#254).</li>
+<li>A certificate PDF that cannot be downloaded again stays on its certificate page instead of disappearing during an archive outage.</li>
+<li>A certificate PDF replaced by one with fewer pages no longer leaves the old pages’ images on the certificate page.</li>
+<li>
+<code>register_clear_cache(certificates = )</code> also has the next render download the certificates’ PDFs again, keeping the old PDF if that fails.</li>
+<li>A download that is not a PDF, such as an archive’s login or error page, no longer replaces a certificate PDF.</li>
+<li>A failed download of a certificate ZIP archive no longer leaves <code>content.zip</code> or <code>temp_unzip/</code> in the certificate’s directory.</li>
+<li>A <code>codecheck.yml</code> that cannot be fetched is tried once per render, no longer by every step, so an OSF outage does not stall renders.</li>
+<li>A render during an OSF outage writes all pages and reports the failed lookups, no longer stopping with the raw error while writing the register JSON.</li>
+<li>Abstracts are stored and shown as plain text, so Crossref’s JATS markup no longer appears on certificate pages and no HTML in an abstract is rendered.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.34.1" id="codecheck-0341">codecheck 0.34.1<a class="anchor" aria-label="anchor" href="#codecheck-0341"></a></h2>
 <div class="section level3">

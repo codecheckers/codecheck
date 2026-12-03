@@ -11,7 +11,7 @@ the archive. Returns status based on success."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">codecheck</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.34.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.35.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@ the archive. Returns status based on success."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Downloads a certificate PDF from a report link and saves it locally. If the download link is a ZIP file, it extracts the PDF from the archive. Returns status based on success.</h1>
-      <small class="dont-index">Source: <a href="https://github.com/codecheckers/codecheck/blob/0.34.1/R/utils_download_certs.R" class="external-link"><code>R/utils_download_certs.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/codecheckers/codecheck/blob/master/R/utils_download_certs.R" class="external-link"><code>R/utils_download_certs.R</code></a></small>
       <div class="d-none name"><code>download_cert_pdf.Rd</code></div>
     </div>
 
@@ -51,7 +51,11 @@ the archive. Returns status based on success.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">download_cert_pdf</span><span class="op">(</span><span class="va">report_link</span>, <span class="va">cert_id</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">download_cert_pdf</span><span class="op">(</span></span>
+<span>  <span class="va">report_link</span>,</span>
+<span>  <span class="va">cert_id</span>,</span>
+<span>  cert_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">CONFIG</span><span class="op">$</span><span class="va">CERTS_DIR</span><span class="op">[[</span><span class="st">"cert"</span><span class="op">]</span><span class="op">]</span>, <span class="va">cert_id</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -65,10 +69,20 @@ the archive. Returns status based on success.</p>
 <dt id="arg-cert-id">cert_id<a class="anchor" aria-label="anchor" href="#arg-cert-id"></a></dt>
 <dd><p>ID of the certificate, used for directory naming and logging.</p></dd>
 
+
+<dt id="arg-cert-dir">cert_dir<a class="anchor" aria-label="anchor" href="#arg-cert-dir"></a></dt>
+<dd><p>Directory to save `cert.pdf` in, by default the certificate's
+directory in the register.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>1 if the certificate is successfully downloaded and saved; otherwise, 0.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>A successful download also records where the PDF came from, see
+  [cert_pdf_download_reason()].</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

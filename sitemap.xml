@@ -40,6 +40,8 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/WIKIDATA_REGISTER_COLUMN.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/WIKIDATA_REGISTER_URL.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/ZENODO_NON_PERSON_CODECHECKERS.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/abstract_credit_html.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/abstract_plain_text.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_abstract.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_all_codecheckers_hyperlink.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_all_organisations_hyperlink.html</loc></url>
@@ -97,6 +99,9 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/calculate_breadcrumb_base_path.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/capture_poppler_log.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/cert_link_cache.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/cert_page_images.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/cert_pdf_download_reason.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/cert_source_path.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_certificate_id.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_constant_value.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_duplicate_reports.html</loc></url>
@@ -124,6 +129,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/codecheck_GET.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/codecheck_GET_openalex.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/codecheck_GET_retry.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/codecheck_max_attempts.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/codecheck_metadata.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/codecheck_rule.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/codecheck_rules.html</loc></url>
@@ -188,6 +194,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/download_library_fonts.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/edit_html_lib_paths.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/empty_orcid_affiliations.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/ensure_cert_pdf.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/escape_html_attribute.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/evaluate_model_value.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/explode_organisation_records.html</loc></url>
@@ -271,6 +278,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/get_codecheck_yml.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/get_codecheck_yml_github.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/get_codecheck_yml_gitlab.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/get_codecheck_yml_once.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/get_codecheck_yml_or_null.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/get_codecheck_yml_osf.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/get_codecheck_yml_uncached.html</loc></url>
@@ -334,6 +342,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/is_nonempty_string.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/is_outage_error.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/is_outage_status.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/is_pdf_file.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/is_placeholder_certificate.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/is_researchequals_report.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/is_zenodo_concept_doi.html</loc></url>
@@ -402,6 +411,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/quickstatements_token_key.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/quickstatements_value.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/quickstatements_write.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/read_cert_source.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/read_previous_cert_field.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/read_register_records.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/read_register_wikidata.html</loc></url>
@@ -416,6 +426,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/reference_type_html.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/reference_version_kind.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/register_assets_dir.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/register_audit_cert_pdfs.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/register_check.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/register_clear_cache.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/register_orcids.html</loc></url>
@@ -424,12 +435,12 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/register_render_cert.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/register_ror_coverage.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/register_update_stats.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/register_with_certificates.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/registry_authors.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/registry_date_result.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/registry_reference_types.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/registry_title.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/remove_render_temp_files.html</loc></url>
-<url><loc>http://codecheck.org.uk/codecheck/reference/rename_paper_title_column_for_display.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/render_cert_html.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/render_cert_htmls.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/render_content_page.html</loc></url>
@@ -460,6 +471,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/report_openalex_merge.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/report_researchequals_policy_findings.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/report_zenodo_policy_findings.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/request_cert_pdf_refresh.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/researchequals_collection_url.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/researchequals_main_file.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/researchequals_policy_check.html</loc></url>
@@ -597,6 +609,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/wikidata_update_plan.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/wikidata_value_present.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/with_elapsed_log.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/write_cert_source.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/write_meta_json.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/write_schema_org_jsonld.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/write_wikibase_pages.html</loc></url>

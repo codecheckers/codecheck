@@ -21,7 +21,7 @@ get_work_metadata_fields(doi, register_table)
 - register_table:
 
   The work's filtered register rows (one per certificate that checked
-  this DOI), still carrying \`Repository\`, \`Paper Title\`,
+  this DOI), still carrying \`Repository\`, \`Work title\`,
   \`OpenAlex\`, \`Venue\`, \`Check date\`.
 
 ## Value
