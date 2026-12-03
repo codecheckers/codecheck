@@ -1,5 +1,6 @@
-cff-version: 1.1.0
+cff-version: 1.2.0
 message: If you use this software, please cite it as below.
+type: software
 authors:
   - family-names: Eglen
     given-names: Stephen
@@ -7,9 +8,12 @@ authors:
   - family-names: Nüst
     given-names: Daniel
     orcid: https://orcid.org/0000-0002-0024-5046
-  - family-names: Monin
+  - family-names: Momin
     given-names: Angelina
     orcid: https://orcid.org/0000-0002-6875-1551
+  - family-names: Langton
+    given-names: Sam
+    orcid: https://orcid.org/0000-0002-1322-1553
 title: "codecheck R package: Helper Functions for CODECHECK Project"
 version: 0.35.0
 #doi: 10.5281/zenodo.TODO
