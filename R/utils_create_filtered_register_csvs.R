@@ -56,7 +56,7 @@ set_paper_title_references_csv <- function(register_table){
       }
     } else {
       # Fetch from codecheck.yml
-      config_yml <- get_codecheck_yml(register_table[i, ]$Repository)
+      config_yml <- get_codecheck_yml_or_null(register_table[i, ]$Repository)
 
       title <- NA
       reference <- NA

@@ -4,14 +4,20 @@
 \alias{codecheck_GET_retry}
 \title{Custom HTTP GET that retries transient failures}
 \usage{
-codecheck_GET_retry(url, ..., max_attempts = 4, max_wait = 60)
+codecheck_GET_retry(
+  url,
+  ...,
+  max_attempts = codecheck_max_attempts(),
+  max_wait = 60
+)
 }
 \arguments{
 \item{url}{The URL to request}
 
 \item{...}{Additional arguments passed to \code{codecheck_GET()}}
 
-\item{max_attempts}{Maximum number of attempts, including the first one}
+\item{max_attempts}{Maximum number of attempts, including the first one,
+see \code{\link{codecheck_max_attempts}}}
 
 \item{max_wait}{Longest wait between attempts, in seconds}
 }

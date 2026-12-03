@@ -60,6 +60,25 @@ is_outage_status <- function(status) {
   isTRUE(status == 429 || status >= 500)
 }
 
+#' How often a request is tried before it counts as failed
+#'
+#' The default of 4 attempts, with a wait that doubles between them, is kept
+#' for the requests of \code{\link{codecheck_GET_retry}} and of the OSF requests
+#' that fetch a codecheck.yml. Set \code{options(codecheck.max_attempts = 2)} to
+#' give a service that is down less time, or a larger number to wait longer for
+#' one. A render checks the option when it starts.
+#'
+#' @return the number of attempts, at least 1
+#' @keywords internal
+codecheck_max_attempts <- function() {
+  value <- getOption("codecheck.max_attempts", 4L)
+  attempts <- suppressWarnings(as.numeric(value))
+  if (length(attempts) != 1 || is.na(attempts) || attempts < 1 || attempts != floor(attempts)) {
+    stop("options(codecheck.max_attempts) must be a whole number of at least 1", call. = FALSE)
+  }
+  as.integer(attempts)
+}
+
 #' Custom HTTP GET that retries transient failures
 #'
 #' Wraps \code{codecheck_GET()} and retries when the server rate limits the
@@ -76,10 +95,11 @@ is_outage_status <- function(status) {
 #'
 #' @param url The URL to request
 #' @param ... Additional arguments passed to \code{codecheck_GET()}
-#' @param max_attempts Maximum number of attempts, including the first one
+#' @param max_attempts Maximum number of attempts, including the first one,
+#'   see \code{\link{codecheck_max_attempts}}
 #' @param max_wait Longest wait between attempts, in seconds
 #' @return An \code{httr} response object, or NULL if every attempt errored
-codecheck_GET_retry <- function(url, ..., max_attempts = 4, max_wait = 60) {
+codecheck_GET_retry <- function(url, ..., max_attempts = codecheck_max_attempts(), max_wait = 60) {
   response <- NULL
   wait <- 1
 

@@ -101,7 +101,7 @@ get_codecheck_yml_osf <- function(x) {
   # arrives as "lexical error: invalid char in json text" from an HTML error
   # page rather than as a status code. Retry the way codecheck_GET_retry() does
   # for the calls we make ourselves.
-  retry_osf <- function(expr, max_attempts = 4, max_wait = 30) {
+  retry_osf <- function(expr, max_attempts = codecheck_max_attempts(), max_wait = 30) {
     wait <- 1
     for (attempt in seq_len(max_attempts)) {
       result <- tryCatch(expr(), error = function(e) e)
@@ -366,6 +366,55 @@ parse_repository_spec <- function(x) {
 
 get_codecheck_yml_cached <- R.cache::addMemoization(get_codecheck_yml_uncached)
 
+# The repositories whose codecheck.yml could not be fetched during the render
+# now running, each with its error. A render reads a certificate's
+# codecheck.yml in a dozen steps, and a fetch that fails is not memoised, so
+# during an OSF outage every step asked again, each time with all its retries:
+# 61 certificates at ~8 s made a render of 85 minutes. Emptied by
+# start_lookup_failures() and stop_lookup_failures().
+codecheck_yml_failures <- new.env(parent = emptyenv())
+
+# a new render, or the end of one, starts with no repository remembered
+forget_codecheck_yml_failures <- function() {
+  rm(list = ls(codecheck_yml_failures, all.names = TRUE), envir = codecheck_yml_failures)
+}
+
+#' Fetch a codecheck.yml, trying a repository that failed only once per render
+#'
+#' Within a render, a repository whose fetch failed (after the attempts of
+#' \code{\link{codecheck_max_attempts}}) is not asked again: the error is raised
+#' again, as it was. Outside a render nothing is remembered, so a console
+#' session can try again once a service has recovered. The next render starts
+#' afresh. The workers of a render on a cluster (Windows) start with nothing
+#' remembered, and ask once each; forked workers inherit what the render
+#' learned before them, which is every repository, see
+#' \code{\link{preprocess_register}}.
+#'
+#' @param x the repository specification
+#' @return the parsed codecheck.yml; an error if the fetch failed
+#' @keywords internal
+get_codecheck_yml_once <- function(x) {
+  # a malformed specification is raised as it is, by the fetch, and not kept
+  rendering <- nzchar(Sys.getenv("CODECHECK_LOOKUP_FAILURES")) &&
+    is.character(x) && length(x) == 1 && !is.na(x)
+  key <- paste0("repository:", x)
+
+  failure <- if (rendering) codecheck_yml_failures[[key]] else NULL
+  if (!is.null(failure)) {
+    # no request is made now, so the HTTP layer notes no outage: note the one
+    # that is still in the way, as the fetch did
+    if (inherits(failure, "codecheck_noted_outage")) {
+      note_outage(paste("codecheck.yml from", x, "-", conditionMessage(failure)))
+    }
+    stop(failure)
+  }
+
+  tryCatch(get_codecheck_yml_cached(x), error = function(e) {
+    if (rendering) codecheck_yml_failures[[key]] <- e
+    stop(e)
+  })
+}
+
 #' Get the CODECHECK configuration file from a repository
 #' 
 #' @param x Repository in the codecheckers organisation on GitHub
@@ -376,10 +425,11 @@ get_codecheck_yml_cached <- R.cache::addMemoization(get_codecheck_yml_uncached)
 #' @export
 get_codecheck_yml <- function(x) {
   # rule: CC-BUN-004 repository-reachable
-  # A fetch that fails is not memoised; one that fails because a service was
+  # A fetch that fails is not memoised, and not retried for the rest of a
+  # render, see get_codecheck_yml_once(); one that fails because a service was
   # down fails the render at its end, see collect_outages(). osfr and gh report
   # an outage only in their error message.
-  configuration <- collect_outages(tryCatch(get_codecheck_yml_cached(x), error = function(e) {
+  configuration <- collect_outages(tryCatch(get_codecheck_yml_once(x), error = function(e) {
     # an outage the HTTP layer noted already is not listed a second time
     if (!inherits(e, "codecheck_noted_outage") && is_outage_error(e)) {
       note_outage(paste("codecheck.yml from", x, "-", conditionMessage(e)))

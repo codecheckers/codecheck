@@ -32,7 +32,7 @@ set_paper_title_references <- function(register_table){
   titles <- c()
   references <- c()
   for (i in seq_len(nrow(register_table))) {
-    config_yml <- get_codecheck_yml(register_table[i, ]$Repository)
+    config_yml <- get_codecheck_yml_or_null(register_table[i, ]$Repository, register_table[i, ][["Certificate ID"]])
 
     title <- NA
     reference <- NA
@@ -143,7 +143,7 @@ render_register_full <- function(register_table, output_dir) {
     )
 
     # Fetch full codecheck.yml metadata (cached from preprocessing)
-    config_yml <- get_codecheck_yml(repo_spec)
+    config_yml <- get_codecheck_yml_or_null(repo_spec, register_table[i, "Certificate ID"])
 
     if (!is.null(config_yml)) {
       # The full export keeps the check time at the precision the

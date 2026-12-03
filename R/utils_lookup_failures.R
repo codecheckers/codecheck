@@ -31,6 +31,7 @@ start_lookup_failures <- function() {
   file.create(path)
   # a render interrupted inside a lookup leaves its scope behind
   outage_scopes$stack <- list()
+  forget_codecheck_yml_failures()
   Sys.setenv(CODECHECK_LOOKUP_FAILURES = path)
   path
 }
@@ -168,6 +169,7 @@ is_outage_error <- function(e) {
 #' @keywords internal
 stop_lookup_failures <- function(path) {
   Sys.unsetenv("CODECHECK_LOOKUP_FAILURES")
+  forget_codecheck_yml_failures()
   failures <- if (file.exists(path)) unique(readLines(path, warn = FALSE)) else character(0)
   unlink(path)
   failures

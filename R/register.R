@@ -104,6 +104,9 @@ register_render <- function(register = read.csv("register.csv", as.is = TRUE, co
   # end, rather than R's default "There were N warnings" prompt.
   captured_warnings <- character(0)
 
+  # a mistyped option fails here, not as a pile of failed lookups
+  codecheck_max_attempts()
+
   # Record every lookup of a remote resource that fails, see
   # record_lookup_failure(); the render fails at its end when there are any.
   failures_path <- start_lookup_failures()

@@ -274,7 +274,9 @@ unlink(test_dir, recursive = TRUE)
 # OSF failed during the enrichment at the start and answered again later: the
 # certificate was rendered but missing from the codechecker and statistics
 # pages, and CI committed that. Now every page is still written, but the render
-# fails, so that CI commits nothing.
+# fails, so that CI commits nothing. The repository that failed is asked for
+# once in the render, so that a later step does not wait for its retries again
+# (the mock answers from the second request on, which no step reaches).
 osf_calls <- 0
 osf_once_down <- function(repo) {
   if (startsWith(repo, "osf::")) {
@@ -300,7 +302,7 @@ expect_true(is.character(outcome) &&
             info = paste(outcome))
 expect_true(any(grepl("codecheck.yml from osf::bdu28", said, fixed = TRUE)))
 options(codecheck.fail_on_outages = FALSE)
-expect_true(osf_calls > 1, info = "a later step fetched it again")
+expect_equal(osf_calls, 1, info = "a later step does not ask again for what failed")
 expect_true(file.exists(file.path(test_dir, "docs", "register.json")),
             info = "the pages are written before the render fails")
 unlink(test_dir, recursive = TRUE)

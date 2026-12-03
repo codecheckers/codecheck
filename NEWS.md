@@ -1,5 +1,14 @@
 # codecheck (development version)
 
+## New Features
+
+* New option `codecheck.max_attempts` sets how often a failing request is tried before it counts as failed, default 4.
+
+## Bug Fixes
+
+* A `codecheck.yml` that cannot be fetched is tried once per render, no longer by every step, so an OSF outage does not stall renders.
+* A render during an OSF outage writes all pages and reports the failed lookups, no longer stopping with the raw error while writing the register JSON.
+
 # codecheck 0.34.1
 
 ## Bug Fixes
