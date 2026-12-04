@@ -53,7 +53,9 @@ jobs:
       - name: Install codemetar and cffr
         # only what tools/check_metadata.R uses, not the package's own dependencies; the R
         # library is cached, keyed on the resolved package versions, so a run installs
-        # anything only when one of them has a new release
+        # anything only when one of them has a new release. Its own cache-version keeps this
+        # small library apart from R-CMD-check's: with the default, both share a key prefix
+        # and each restored, then re-saved, the other's library
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: |
@@ -63,6 +65,7 @@ jobs:
             any::jsonlite
             any::yaml
           cache: true
+          cache-version: metadata-1
 
       - name: Check codemeta.json and CITATION.cff
         run: Rscript tools/check_metadata.R
