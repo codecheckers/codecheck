@@ -94,6 +94,8 @@
       "allowWrite": [
         "/home/daniel/git/codecheck/register"
       ]
-    }
+    },
+    "enabled": false,
+    "autoAllowBashIfSandboxed": false
   }
 }
