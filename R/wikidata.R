@@ -94,8 +94,14 @@ WIKIBASE_PAGES <- list(
   about = list(
     title = "Project:About",
     generated_by = "bootstrap_wikibase()",
-    # The wikibase.cloud hosting policy asks for this page and the next
-    description = "what this instance is for, who maintains it, and the rules for the data it holds about people."
+    # The wikibase.cloud hosting policy asks for about, living_people (visible
+    # from the Main Page) and copyrights
+    description = "what this instance is for, and who maintains it."
+  ),
+  living_people = list(
+    title = "Project:Living people",
+    generated_by = "bootstrap_wikibase()",
+    description = "the rules for data about living people: what is recorded, where it comes from, and how to have it corrected or removed."
   ),
   copyrights = list(
     title = "Project:Copyrights",

@@ -399,7 +399,8 @@ expect_equal(rerun$action[!is.na(rerun$wikidata_id) & rerun$wikidata_id == "P31"
 # wikibase.cloud hosts the instance on the condition that it says what it is for
 # and states a license, and that it has rules for the data it holds about living
 # people. Those pages are generated rather than curated so that an instance
-# rebuilt from empty comes back compliant.
+# rebuilt from empty comes back compliant. The rules about living people are
+# tested in test_wikibase_pages.R.
 
 about <- paste(codecheck:::wikibase_about_wikitext(), collapse = "\n")
 expect_true(grepl("staging instance", about, fixed = TRUE))

@@ -16,9 +16,9 @@ publish_wikibase_pages(
 \item{dir}{the register repository}
 
 \item{pages}{the pages to write, names of the package's page registry
-(`"main"`, `"about"`, `"copyrights"`, `"copyright_redirect"`,
-`"data_model"`, `"example_queries"`, `"certificates"`,
-`"wikidata_export"`); `NULL`, the default, for all of them}
+(`"main"`, `"about"`, `"living_people"`, `"copyrights"`,
+`"copyright_redirect"`, `"data_model"`, `"example_queries"`,
+`"certificates"`, `"wikidata_export"`); `NULL`, the default, for all of them}
 
 \item{dry_run}{if `TRUE` (the default) report which pages would change
 without writing; a real run needs `WIKIBASE_USER` and `WIKIBASE_TOKEN`}

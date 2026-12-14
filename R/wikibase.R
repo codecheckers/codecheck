@@ -665,8 +665,8 @@ wikibase_report_wikitext <- function(plan, generated_at = Sys.time()) {
 #' on the register's data.
 #'
 #' @keywords internal
-BOOTSTRAP_WIKIBASE_PAGES <- c("data_model", "example_queries", "about", "copyrights",
-                              "copyright_redirect", "main")
+BOOTSTRAP_WIKIBASE_PAGES <- c("data_model", "example_queries", "about", "living_people",
+                              "copyrights", "copyright_redirect", "main")
 
 #' Fill in the local ids of the entities a plan finds present
 #'

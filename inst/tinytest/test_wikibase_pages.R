@@ -13,7 +13,7 @@ no_pages <- function(handle, titles) stats::setNames(rep(NA_character_, length(t
 # A page in the registry that nothing generates is a page nobody writes. The
 # ones that need data get it from a context; the rest must build from nothing.
 pages <- codecheck:::WIKIBASE_PAGES
-for (key in c("main", "about", "copyrights", "copyright_redirect")) {
+for (key in c("main", "about", "living_people", "copyrights", "copyright_redirect")) {
   expect_true(length(codecheck:::wikibase_page_wikitext(key)) > 0, info = key)
 }
 expect_error(codecheck:::wikibase_page_wikitext("no_such_page"), "No generator")
@@ -34,6 +34,39 @@ expect_false(any(grepl("[[Main Page]]", main, fixed = TRUE)))
 expect_false(any(grepl("[[Project:Copyright]]", main, fixed = TRUE)))
 # A leading space is preformatted text in MediaWiki.
 expect_false(any(grepl("^[ \t]", main)))
+
+# The rules for data about living people ----
+
+# The wikibase.cloud hosting policy asks for this page, with these sections,
+# reachable from the Main Page, and for a contact address that is read.
+living <- codecheck:::wikibase_living_people_wikitext()
+living_text <- paste(living, collapse = "\n")
+expect_true("living_people" %in% codecheck:::BOOTSTRAP_WIKIBASE_PAGES)
+expect_equal(grep("^== ", living, value = TRUE),
+             c("== What we record ==", "== What we never record ==", "== Sources ==",
+               "== Corrections and removal =="))
+expect_true(grepl("[mailto:team@cdchck.org team@cdchck.org]", living_text, fixed = TRUE))
+# Without a description the Main Page would not list it.
+expect_false(is.null(pages$living_people$description))
+expect_false(any(grepl("^[ \t]", living)))
+# MediaWiki renders an external link only if it does not span a line break
+expect_false(any(grepl("\\[(https?|mailto):[^]]*$", living)))
+
+# The page promises that a person's item holds a name and an ORCID iD, and that
+# authors have none. A model that records more has to change the page as well.
+expect_equal(vapply(codecheck::wikidata_statements("person"), function(s) s$key, character(1)),
+             c("instance_of", "orcid"))
+expect_false("P50" %in% vapply(codecheck::wikidata_statements("paper"),
+                               function(s) s$property, character(1)))
+
+# Only certificate and work rows carry the certificate page a reference names,
+# and a name from a DOI record is read from there again on every load.
+expect_true(grepl("Statements on certificates and works have a reference", living_text, fixed = TRUE))
+expect_true(grepl("have to be changed in that record", living_text, fixed = TRUE))
+
+# The About page points to the rules rather than stating its own version.
+about <- paste(codecheck:::wikibase_about_wikitext(), collapse = "\n")
+expect_true(grepl(paste0("[[", pages$living_people$title, "]]"), about, fixed = TRUE))
 
 # A rewrite that only moves the timestamp is not a change ----
 
