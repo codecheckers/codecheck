@@ -2,6 +2,17 @@
 
 ## codecheck (development version)
 
+### New Features
+
+- The CODECHECK Wikibase has a page `Project:Living people` with the
+  rules for data about living people, linked from its Main Page
+  (register#50).
+
+### Bug Fixes
+
+- The Wikibase’s About page no longer says that authors of checked works
+  have their own items and ORCID iDs there (register#50).
+
 ## codecheck 0.35.0
 
 ### New Features

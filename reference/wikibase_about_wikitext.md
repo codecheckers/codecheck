@@ -3,9 +3,8 @@
 The wikibase.cloud hosting policy expects the main page or
 \`Project:About\` to say what the instance is for, and disqualifies
 instances holding data about living people without local rules for it.
-This instance holds person items for authors and codecheckers, so the
-page says both: what the instance is, and what it does and does not
-record about people.
+This page says what the instance is and points to the rules, see
+\[wikibase_living_people_wikitext()\].
 
 ## Usage
 

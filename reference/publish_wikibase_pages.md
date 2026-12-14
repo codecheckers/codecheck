@@ -28,9 +28,10 @@ publish_wikibase_pages(
 - pages:
 
   the pages to write, names of the package's page registry (\`"main"\`,
-  \`"about"\`, \`"copyrights"\`, \`"copyright_redirect"\`,
-  \`"data_model"\`, \`"example_queries"\`, \`"certificates"\`,
-  \`"wikidata_export"\`); \`NULL\`, the default, for all of them
+  \`"about"\`, \`"living_people"\`, \`"copyrights"\`,
+  \`"copyright_redirect"\`, \`"data_model"\`, \`"example_queries"\`,
+  \`"certificates"\`, \`"wikidata_export"\`); \`NULL\`, the default, for
+  all of them
 
 - dry_run:
 
