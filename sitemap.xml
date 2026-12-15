@@ -195,6 +195,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/edit_html_lib_paths.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/empty_orcid_affiliations.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/ensure_cert_pdf.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/entity_template_data.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/escape_html_attribute.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/evaluate_model_value.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/explode_organisation_records.html</loc></url>
@@ -255,6 +256,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/generate_table_details_non_reg.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/generate_venue_metadata_html.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/generate_venue_metadata_yaml.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/generate_venue_redirects.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/generate_venue_schema_org.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/generate_venue_signposting.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/generate_work_metadata_html.html</loc></url>

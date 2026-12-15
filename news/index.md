@@ -1,5 +1,22 @@
 # Changelog
 
+## codecheck (development version)
+
+### New Features
+
+- The page of the former venue `preprint` redirects to the CODECHECK
+  community, which its checks are now part of.
+
+### Bug Fixes
+
+- The Wikidata export types a checked work without a typed DOI record as
+  a scholarly article, no longer by the register’s `preprint` venue.
+- The Wikidata description of a certificate names the venue as the
+  work’s publication only for journals and conferences, not for
+  communities and institutions.
+- The statistics page titles the chart of checks per venue type and year
+  “Checks by venue type”, not “Venues by type”.
+
 ## codecheck 0.36.0
 
 ### New Features
