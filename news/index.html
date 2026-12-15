@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">codecheck</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.36.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.37.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,14 +40,20 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="codecheck-development-version">codecheck (development version)<a class="anchor" aria-label="anchor" href="#codecheck-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.37.0" id="codecheck-0370">codecheck 0.37.0<a class="anchor" aria-label="anchor" href="#codecheck-0370"></a></h2>
 <div class="section level3">
-<h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
-<ul><li>The page of the former venue <code>preprint</code> redirects to the CODECHECK community, which its checks are now part of.</li>
+<h3 id="new-features-0-37-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-0-37-0"></a></h3>
+<ul><li>All pages render with Bootstrap 5 only (<code>bslib::bs_theme(version = 5)</code>, new dependency <code>bslib</code>), no longer Bootstrap 3 plus a second Bootstrap 5 stylesheet on certificate pages (codecheckers/register#260).</li>
+<li>The vendored Bootstrap 5.3.3 download is gone from <code><a href="../reference/setup_external_libraries.html">setup_external_libraries()</a></code>: bslib provides Bootstrap, so <code>docs/libs/bootstrap</code> was no longer referenced.</li>
+<li>The page of the former venue <code>preprint</code> redirects to the CODECHECK community, which its checks are now part of.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<h3 id="bug-fixes-0-37-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-37-0"></a></h3>
 <ul><li>The Wikidata export types a checked work without a typed DOI record as a scholarly article, no longer by the register’s <code>preprint</code> venue.</li>
 <li>The Wikidata description of a certificate names the venue as the work’s publication only for journals and conferences, not for communities and institutions.</li>
+<li>Certificate pages are as wide as the list pages, header included: the page container keeps its 15px padding, which the Bootstrap 5 stylesheet of certificate pages had halved.</li>
 <li>The statistics page titles the chart of checks per venue type and year “Checks by venue type”, not “Venues by type”.</li>
 </ul></div>
 </div>

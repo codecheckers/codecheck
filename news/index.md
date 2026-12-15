@@ -2,8 +2,18 @@
 
 ## codecheck (development version)
 
+## codecheck 0.37.0
+
 ### New Features
 
+- All pages render with Bootstrap 5 only
+  (`bslib::bs_theme(version = 5)`, new dependency `bslib`), no longer
+  Bootstrap 3 plus a second Bootstrap 5 stylesheet on certificate pages
+  (codecheckers/register#260).
+- The vendored Bootstrap 5.3.3 download is gone from
+  [`setup_external_libraries()`](http://codecheck.org.uk/codecheck/reference/setup_external_libraries.md):
+  bslib provides Bootstrap, so `docs/libs/bootstrap` was no longer
+  referenced.
 - The page of the former venue `preprint` redirects to the CODECHECK
   community, which its checks are now part of.
 
@@ -14,6 +24,9 @@
 - The Wikidata description of a certificate names the venue as the
   work’s publication only for journals and conferences, not for
   communities and institutions.
+- Certificate pages are as wide as the list pages, header included: the
+  page container keeps its 15px padding, which the Bootstrap 5
+  stylesheet of certificate pages had halved.
 - The statistics page titles the chart of checks per venue type and year
   “Checks by venue type”, not “Venues by type”.
 
