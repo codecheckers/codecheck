@@ -845,18 +845,26 @@ create_cert_md <- function(cert_id, repo_link, download_cert_status, cert_type, 
 
   # Inserting the cert 
   if (download_cert_status == 1){
-    no_cert_pages <- length(cert_page_images(cert_dir))
-    # Creating a list of images to slide through based on number of cert pages
-    list_images <- paste0('"cert_', seq_len(no_cert_pages), '.png"', collapse = ", ")
-    # Replacing the list of images for the slider
-    md_content <- gsub("\\$var_images\\$", 
-                      paste0("var images = [", list_images, "];"), 
-                      md_content)
+    md_content <- fill_cert_pages_md(md_content, length(cert_page_images(cert_dir)))
   }
 
   # Saving the md file
   md_file_path <- file.path(cert_dir, "temp.md")
   writeLines(md_content, md_file_path)
+}
+
+#' Fills the certificate page placeholders of a markdown template.
+#'
+#' @param md_content A character vector with the Markdown template content.
+#' @param no_cert_pages The number of pages of the certificate.
+#' @return The markdown content with the list of images for the slider in
+#'   `$var_images$`, and `$paging_controls_hidden$` set to `hidden` for a
+#'   certificate of a single page, which has nothing to page through.
+#' @noRd
+fill_cert_pages_md <- function(md_content, no_cert_pages) {
+  list_images <- paste0('"cert_', seq_len(no_cert_pages), '.png"', collapse = ", ")
+  md_content <- gsub("\\$var_images\\$", paste0("var images = [", list_images, "];"), md_content)
+  gsub("\\$paging_controls_hidden\\$", if (no_cert_pages > 1) "" else "hidden", md_content)
 }
 
 #' Populates an existing markdown content template with details about the codechecked paper.

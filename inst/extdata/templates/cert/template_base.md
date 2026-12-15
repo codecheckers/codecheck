@@ -21,8 +21,8 @@ title: $title$
   <img class="card-img-top mb-3" src="cert_1.png" id="image-slider">
 
   <!-- Buttons to change cert page and the page counter; hidden by the
-       script for a certificate of a single page -->
-  <div id="paging-controls">
+       render for a certificate of a single page -->
+  <div id="paging-controls" $paging_controls_hidden$>
   <div class="d-flex justify-content-center">
   <button type="button" onclick="changeImage(-1)" class="btn btn-outline-secondary mx-2" id="prev-btn" title="View previous page">
   <h4>Previous</h4>

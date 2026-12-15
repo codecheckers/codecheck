@@ -50,17 +50,6 @@ function updateButtonTitles() {
 }
 
 /**
- * Show the paging buttons and the page counter, or hide them for a
- * certificate of a single page: there is nothing to page through
- */
-function updatePagingControls() {
-  var controls = document.getElementById('paging-controls');
-  if (controls) {
-    controls.style.display = images.length > 1 ? '' : 'none';
-  }
-}
-
-/**
  * Show "Page x of y" below the paging buttons
  */
 function updatePageCounter() {
@@ -88,7 +77,6 @@ function changeImage(direction) {
   // advance calls this function too, so it moves the counter as well
   updateButtonTitles();
   updatePageCounter();
-  updatePagingControls();
 }
 
 /**
