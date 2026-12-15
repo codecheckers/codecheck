@@ -15,8 +15,8 @@ the `Work reference type` column, filled where the registry knows it
 \description{
 A render whose registry lookup failed leaves the type out of the
 certificate's JSON, as it does for a DOI without a record, and
-[paper_kind()] would then type the work by the register's venue: a wrong
-`P31` to write, or a right one to remove. So the export asks again, through
+[paper_kind()] would then type a preprint as an article: a wrong `P31` to
+write, or a right one to remove. So the export asks again, through
 the same cache, and stops if the registry still cannot be asked.
 }
 \keyword{internal}

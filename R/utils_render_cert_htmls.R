@@ -20,6 +20,32 @@ generate_certs_redirect <- function() {
   cli::cli_alert_success("Created redirect page at {.path {redirect_file}}")
 }
 
+#' Generate redirect pages for venues merged into another venue
+#'
+#' A render writes the pages of the venues in the register, but leaves those of
+#' a venue that is gone. For each venue in `CONFIG$VENUE_REDIRECTS` this
+#' replaces the old page, and the data files next to it, with a redirect. A
+#' venue the register still has checks for keeps its pages.
+#'
+#' @param register_table The preprocessed table of the whole register
+#' @param output_dir Path to the docs output directory
+#' @return Invisibly returns the number of redirect pages created
+#' @keywords internal
+generate_venue_redirects <- function(register_table, output_dir = "docs") {
+  template <- paste(readLines(system.file("extdata", "templates/general/venue_redirect_template.html",
+                                          package = "codecheck"), warn = FALSE), collapse = "\n")
+  retired <- Filter(function(redirect) !redirect$venue %in% register_table$Venue, CONFIG$VENUE_REDIRECTS)
+
+  for (redirect in retired) {
+    page_dir <- file.path(output_dir, "venues", redirect$page)
+    unlink(page_dir, recursive = TRUE)
+    dir.create(page_dir, recursive = TRUE)
+    writeLines(whisker::whisker.render(template, redirect), file.path(page_dir, "index.html"))
+    cli::cli_alert_success("Created redirect page for venue {redirect$venue} at {.path {page_dir}}")
+  }
+  invisible(length(retired))
+}
+
 #' Generates HTML files for each certificate listed in the given register table.
 #' It checks for the existence of the certificate PDF, downloads it if necessary, and
 #' converts it to JPEG format for embedding.

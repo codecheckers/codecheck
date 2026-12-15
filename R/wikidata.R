@@ -319,7 +319,9 @@ WIKIDATA_MODEL <- list(
     # Mustache cannot address a key with a space in it, so the register column
     # "Certificate ID" is offered to the template as "Certificate_ID".
     label = "CODECHECK Certificate {{Certificate_ID}}",
-    description = "reproducibility check of a paper published in {{Venue}}",
+    description = paste0("reproducibility check of a ",
+                         "{{#Publication}}paper published in {{Publication}}{{/Publication}}",
+                         "{{^Publication}}scholarly work{{/Publication}}"),
     # The report DOI is the dedup key: every certificate has one, it is stable,
     # and it does not depend on a CODECHECK-specific property existing yet.
     resolve = list(property = "P356", field = "Report", transform = "doi", endpoint = "scholarly"),
@@ -457,9 +459,8 @@ WIKIDATA_MODEL <- list(
         required = TRUE,
         note = paste(
           "the type of the referenced DOI's own Crossref or DataCite record,",
-          "which the certificate page shows; the register's `preprint` venue",
-          "only says the check was made at the preprint stage, and is the",
-          "fallback for a reference without a typed record, see paper_kind()"
+          "which the certificate page shows; a reference without a typed",
+          "record is a scholarly article, see paper_kind()"
         )
       ),
       wikidata_statement(

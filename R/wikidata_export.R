@@ -188,6 +188,24 @@ quickstatements_value <- function(datatype, value, escape = FALSE) {
   )
 }
 
+#' The values the label and description templates of the model can use
+#'
+#' Mustache addresses a key by name and cannot express a space, so every column
+#' is also offered under an underscored alias: "Certificate ID" is
+#' `{{Certificate_ID}}` in the model's templates. `{{Publication}}` is the venue
+#' of a check for a journal or a conference; a community or an institution does
+#' not publish the checked work, so it is absent for those.
+#'
+#' @param row the register row
+#' @return a named list
+#' @keywords internal
+entity_template_data <- function(row) {
+  data <- as.list(row)
+  data <- c(data, stats::setNames(data, gsub(" ", "_", names(data), fixed = TRUE)))
+  if (isTRUE(data$Type %in% c("journal", "conference"))) data$Publication <- data$Venue
+  data
+}
+
 #' The QuickStatements commands for one entity
 #'
 #' @param kind an entity kind
@@ -203,9 +221,7 @@ quickstatements_for_entity <- function(kind, row, qid = NULL, resolve = NULL) {
 
   render <- function(template) {
     if (is.null(template)) return(NULL)
-    data <- as.list(row)
-    data <- c(data, stats::setNames(data, gsub(" ", "_", names(data), fixed = TRUE)))
-    text <- trimws(whisker::whisker.render(template, data))
+    text <- trimws(whisker::whisker.render(template, entity_template_data(row)))
     if (!nzchar(text)) NULL else text
   }
 

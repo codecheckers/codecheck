@@ -76,6 +76,7 @@ row <- list(
   Report = "http://doi.org/10.5281/zenodo.3674056",
   Title = "ShinyLearner",
   `Work reference` = "https://doi.org/10.1093/gigascience/giaa026",
+  Type = "journal",
   Venue = "GigaScience",
   `Check date` = "2019-02-14",
   Codechecker = list(list(
@@ -177,6 +178,20 @@ payload <- codecheck:::wikibase_entity_payload("certificate", row, local, resolv
 expect_equal(payload$labels$en$value, "CODECHECK Certificate 2020-001")
 expect_equal(payload$descriptions$en$value,
              "reproducibility check of a paper published in GigaScience")
+# Only journals and conferences publish: a community or an institution is where
+# the check was made, and is not named as the publication of the work.
+described <- function(type, venue) {
+  checked <- row
+  checked$Type <- type
+  checked$Venue <- venue
+  commands <- codecheck:::quickstatements_for_entity("certificate", checked, resolve = resolve)
+  description <- codecheck:::wikibase_entity_payload("certificate", checked, local, resolve)$descriptions$en$value
+  expect_true(any(grepl(description, commands, fixed = TRUE)), info = venue)
+  description
+}
+expect_equal(described("conference", "AGILEGIS"), "reproducibility check of a paper published in AGILEGIS")
+expect_equal(described("community", "codecheck"), "reproducibility check of a scholarly work")
+expect_equal(described("institution", "AUMC"), "reproducibility check of a scholarly work")
 
 # Wikibase rejects a label over 250 characters, and paper titles reach that.
 long <- list(Title = paste(rep("word", 100), collapse = " "),

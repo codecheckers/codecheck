@@ -4,7 +4,8 @@ footers <- c("general/footer.html", "cert/index_postfix_template.html",
              "reg_tables/index_postfix_template.html",
              "non_reg_tables/index_postfix_template.html")
 other_footers <- c("general/certs_redirect_template.html",
-                   "general/codechecker_redirect_template.html", "general/404_template.html")
+                   "general/codechecker_redirect_template.html",
+                   "general/venue_redirect_template.html", "general/404_template.html")
 read_template <- function(template) {
   paste(readLines(system.file("extdata", "templates", template, package = "codecheck")),
         collapse = "\n")

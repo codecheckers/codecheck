@@ -203,6 +203,10 @@ register_render <- function(register = read.csv("register.csv", as.is = TRUE, co
       # Generate redirect page for /certs/ (without certificate ID)
       generate_certs_redirect()
 
+      # Redirect the pages of merged venues. Full runs only: a partial render
+      # cannot tell whether the register still has checks for a venue.
+      if (full_run && "venues" %in% filter_by) generate_venue_redirects(register_table)
+
       # Write build metadata JSON file
       write_meta_json(build_metadata, "docs")
 

@@ -153,7 +153,7 @@ with_mocked_codecheck(list(get_registry_record_cached_result = registry_types), 
   types <- codecheck:::registry_reference_types(untyped)
 })
 # The render's type is kept, a missing one is asked for, and no record stays NA
-# so that paper_kind() falls back to the venue
+# so that paper_kind() falls back to an article
 expect_equal(types, c("Journal article", "Preprint", NA, NA))
 expect_false(any(grepl("gj76p", asked)))
 offline_types <- function(reference) {
@@ -178,8 +178,7 @@ with_mocked_codecheck(list(get_registry_record_cached_result = registry,
   expect_equal(codecheck:::reference_other_works(certificates[1, ], dir)$`Work publication date`,
                "2025-02-11")
 })
-# The type decides without a venue column, too
-expect_equal(codecheck:::paper_kind(c(NA, "Preprint"), NULL), c("article", "preprint"))
+expect_equal(codecheck:::paper_kind(c(NA, "Preprint")), c("article", "preprint"))
 
 # --- the links between them -------------------------------------------------------
 

@@ -222,6 +222,13 @@ CONFIG$VENUE_SUBCAT_PLURAL <- list(
   institution = "institutions"
 )
 
+# Venues merged into another one, see generate_venue_redirects(): the old page
+# below docs/venues/ redirects to the target's.
+CONFIG$VENUE_REDIRECTS <- list(
+  list(venue = "preprint", page = "communities/preprint",
+       target = "communities/codecheck", name = "CODECHECK")
+)
+
 # Stable venue-type -> colour map. The statistics page used to derive these by
 # position from the order the types happen to first appear in the data, which
 # silently reassigns colours as the register grows; the codecheckers table

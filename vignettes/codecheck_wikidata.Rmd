@@ -506,7 +506,7 @@ register is the authority and nothing is lost.
   on Wikidata those publications are resolved, never created.
 - **A checked work is typed by its DOI's own record.** `P31` is preprint or
   scholarly article as the reference's Crossref or DataCite record types it;
-  the register's `preprint` venue only decides for a reference without one.
+  a reference without a typed record is a scholarly article.
 - **Only the checked version is reviewed.** When a certificate names the
   preprint of the checked article, or the article of the checked preprint, in
   `reference-other`, that other version gets an item too, on both targets, and

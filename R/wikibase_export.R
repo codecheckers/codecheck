@@ -292,12 +292,7 @@ wikibase_entity_payload <- function(kind, row, local, resolve = NULL) {
   model <- WIKIDATA_MODEL[[kind]]
   render <- function(template) {
     if (is.null(template)) return(NULL)
-    data <- as.list(row)
-    # Mustache addresses a key by name and cannot express a space, so every
-    # column is also offered under an underscored alias: "Certificate ID" is
-    # {{Certificate_ID}} in the model's templates.
-    data <- c(data, stats::setNames(data, gsub(" ", "_", names(data), fixed = TRUE)))
-    text <- whisker::whisker.render(template, data)
+    text <- whisker::whisker.render(template, entity_template_data(row))
     if (!nzchar(trimws(text))) NULL else trimws(text)
   }
 
@@ -391,7 +386,7 @@ read_register_records <- function(dir) {
     if (!column %in% names(certificates)) certificates[[column]] <- NA_character_
   }
   certificates$`Work reference type` <- registry_reference_types(certificates)
-  certificates$`Work kind` <- paper_kind(certificates$`Work reference type`, certificates$Venue)
+  certificates$`Work kind` <- paper_kind(certificates$`Work reference type`)
   certificates$`Rejected OpenAlex` <- NA_character_
   for (i in which(!is.na(certificates$OpenAlex))) {
     result <- tryCatch(get_openalex_work_fields_cached_result(certificates$OpenAlex[i]),
@@ -454,8 +449,8 @@ read_register_records <- function(dir) {
 #'
 #' A render whose registry lookup failed leaves the type out of the
 #' certificate's JSON, as it does for a DOI without a record, and
-#' [paper_kind()] would then type the work by the register's venue: a wrong
-#' `P31` to write, or a right one to remove. So the export asks again, through
+#' [paper_kind()] would then type a preprint as an article: a wrong `P31` to
+#' write, or a right one to remove. So the export asks again, through
 #' the same cache, and stops if the registry still cannot be asked.
 #'
 #' @param certificates the certificates of [read_register_records()]
@@ -473,7 +468,7 @@ registry_reference_types <- function(certificates) {
   }
   if (length(failed) > 0) {
     stop("The registry lookup failed for the paper of ", paste(failed, collapse = ", "),
-         ": without its type the export would type it by its venue. Run this again later.",
+         ": without its type the export would type it as an article. Run this again later.",
          call. = FALSE)
   }
   types
@@ -601,24 +596,16 @@ reference_other_work_row <- function(ref, kind, certificate_link, dir) {
 #' Whether a checked work is a preprint or an article
 #'
 #' The type of the referenced DOI's own record, as the certificate page shows
-#' it, decides. The register's `preprint` venue says only that the check was
-#' made at the preprint stage: three certificates with it reference the
-#' journal article published since (2023-012, 2024-001, 2026-023), and sixteen
-#' preprints were checked for other venues. It is the fallback for a reference
-#' without a typed DOI record.
+#' it, decides. A reference without a typed DOI record is an article, and so is
+#' one of another kind, such as a report or a book chapter.
 #'
 #' @param reference_type the reference's type, e.g. "Preprint" or "Journal
 #'   article", or `NA`
-#' @param venue the register's `Venue`
 #' @return `"preprint"` or `"article"`, per element
 #' @keywords internal
-paper_kind <- function(reference_type, venue) {
-  venue <- venue %||% rep(NA_character_, length(reference_type))
+paper_kind <- function(reference_type) {
   kind <- reference_version_kind(reference_type)
-  # a typed reference of another kind, a report or a book chapter, is no preprint
-  kind[is.na(kind) & !is.na(reference_type)] <- "article"
-  untyped <- is.na(kind)
-  kind[untyped] <- ifelse(!is.na(venue[untyped]) & venue[untyped] == "preprint", "preprint", "article")
+  kind[is.na(kind)] <- "article"
   kind
 }
 

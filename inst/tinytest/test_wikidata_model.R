@@ -143,11 +143,9 @@ expect_equal(paper_type$value$default, "Q13442814")
 expect_true(all(c(paper_type$value$cases$preprint, paper_type$value$default) %in%
                   c("Q580922", "Q13442814")))
 
-# The reference's own type decides, the register's preprint venue only without one
-expect_equal(codecheck:::paper_kind(
-  c("Preprint", "Journal article", "Journal article", "Preprint", NA, NA, NA),
-  c("codecheck NL", "preprint", "GigaScience", "preprint", "preprint", "GigaScience", NA)),
-  c("preprint", "article", "article", "preprint", "preprint", "article", "article"))
+# The reference's own type decides, and a work without one is an article
+expect_equal(codecheck:::paper_kind(c("Preprint", "Journal article", "Report", NA)),
+             c("preprint", "article", "article", "article"))
 
 # Endpoints follow the query service graph split ----
 
