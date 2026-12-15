@@ -151,6 +151,13 @@ expect_true(grepl("\\.cert-container > \\.row > \\[class\\*=\"col-\"\\]:first-ch
 expect_true(grepl("\\.cert-container > \\.row > \\[class\\*=\"col-\"\\]:last-child \\{ padding-right: 0; \\}", css),
             info = "the last column drops its right gutter")
 
+# Certificate pages load Bootstrap 5 after Bootstrap 3, and its .container-fluid
+# halves the page container's padding (1.5rem is 15px next to Bootstrap 3's
+# 10px root font size). Without this rule the header and content are 15px
+# wider than on the list pages
+expect_true(grepl("\\.container-fluid\\.main-container \\{ padding-left: 15px; padding-right: 15px; \\}", css),
+            info = "the page container keeps Bootstrap 3's 15px padding on certificate pages")
+
 # The work details box: "All details" to the work page of a DOI-identified
 # work; a work without a DOI has no work page and keeps its OpenAlex link
 render_work_link <- function(...) {

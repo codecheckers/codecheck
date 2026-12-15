@@ -8,6 +8,7 @@
 
 * The Wikidata export types a checked work without a typed DOI record as a scholarly article, no longer by the register's `preprint` venue.
 * The Wikidata description of a certificate names the venue as the work's publication only for journals and conferences, not for communities and institutions.
+* Certificate pages are as wide as the list pages, header included: the page container keeps its 15px padding, which the Bootstrap 5 stylesheet of certificate pages had halved.
 * The statistics page titles the chart of checks per venue type and year "Checks by venue type", not "Venues by type".
 
 # codecheck 0.36.0

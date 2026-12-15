@@ -273,6 +273,12 @@ nav[aria-label="breadcrumb"] {
 .cert-container > .row > [class*="col-"]:first-child { padding-left: 0; }
 .cert-container > .row > [class*="col-"]:last-child { padding-right: 0; }
 
+/* Certificate pages load Bootstrap 5 after Bootstrap 3 (see the templates), and
+   its .container-fluid halves the page container's padding (1.5rem is 15px next
+   to Bootstrap 3's 10px root font size). Keep Bootstrap 3's 15px, so the header
+   and the content are as wide as on the list pages. */
+.container-fluid.main-container { padding-left: 15px; padding-right: 15px; }
+
 /* The preview box's header holds buttons, the other two a title: one height
    for all three keeps the boxes level */
 .cert-container .card-header { min-height: 54px; }
