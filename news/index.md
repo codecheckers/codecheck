@@ -1,15 +1,23 @@
 # Changelog
 
-## codecheck (development version)
+## codecheck 0.36.0
 
 ### New Features
 
 - The CODECHECK Wikibase has a page `Project:Living people` with the
   rules for data about living people, linked from its Main Page
   (register#50).
+- Certificate pages show a “Page x of y” counter below the Previous and
+  Next buttons; a certificate of a single page shows neither.
+- On certificate pages Previous and Next sit below the preview image,
+  and View certificate is in a header like the other two boxes.
 
 ### Bug Fixes
 
+- The boxes and the “View certificate data as JSON” link on certificate
+  pages line up with the navigation’s divider line.
+- A certificate whose PDF was downloaded but produced no page images
+  gets the page without a certificate preview, not an empty slider.
 - The Wikibase’s About page no longer says that authors of checked works
   have their own items and ORCID iDs there (register#50).
 
