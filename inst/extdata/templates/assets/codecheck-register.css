@@ -263,8 +263,23 @@ nav[aria-label="breadcrumb"] {
 .cert-container {
     max-width: 100%;
     margin: 0 auto;
-    padding: 0 1rem;
-    padding-left: 0;
+    padding: 0;
+}
+
+/* The outer columns drop their gutter, so the cards start and end where the
+   navigation's divider line does; the gap between the two columns stays. The
+   row has no negative margin (.row below), so the gutter would otherwise
+   inset the cards, the JSON link below them and the right edge. */
+.cert-container > .row > [class*="col-"]:first-child { padding-left: 0; }
+.cert-container > .row > [class*="col-"]:last-child { padding-right: 0; }
+
+/* The preview box's header holds buttons, the other two a title: one height
+   for all three keeps the boxes level */
+.cert-container .card-header { min-height: 54px; }
+
+/* stacked on a phone every column is an outer one */
+@media (max-width: 767px) {
+    .cert-container > .row > [class*="col-"] { padding-left: 0; padding-right: 0; }
 }
 
 /* Base typography for certificate pages */

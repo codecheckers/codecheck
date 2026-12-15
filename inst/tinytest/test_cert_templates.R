@@ -49,6 +49,98 @@ for (template in cert_templates) {
               info = paste(template, "labels the Wikidata item \"Wikidata\""))
 }
 
+# The three boxes share one structure: a card-header, then a card-body. The
+# View certificate button sits in the preview box's header, where the other
+# two boxes have their titles; Previous and Next page through the image, so
+# they come below it, inside the body
+base_lines <- readLines(system.file("extdata", "templates", "cert", "template_base.md",
+                                    package = "codecheck"), warn = FALSE)
+header_at <- grep('class="card-header', base_lines)
+body_at <- grep('class="card-body', base_lines)
+expect_equal(length(header_at), 3, info = "base template: all three boxes have a card-header")
+expect_equal(length(body_at), 3, info = "base template: all three boxes have a card-body")
+view_at <- grep('id="view-cert-btn"', base_lines)
+paging_at <- grep('id="(prev|next)-btn"', base_lines)
+image_at <- grep('id="image-slider"', base_lines)
+expect_true(view_at > header_at[1] && view_at < body_at[1],
+            info = "the View certificate button is in the preview box's header")
+expect_false(any(grepl("justify-content-center", base_lines[header_at[1]:body_at[1]])),
+             info = "the header's button is left-aligned like the other headers' titles")
+expect_true(image_at > body_at[1], info = "the certificate image is in the preview box's body")
+expect_true(length(paging_at) == 2 && all(paging_at > image_at & paging_at < header_at[2]),
+            info = "Previous and Next are in the preview box's body, below the image")
+
+# A "Page x of y" counter below the paging buttons says what they page through
+counter_at <- grep('id="page-counter"', base_lines, fixed = TRUE)
+expect_equal(length(counter_at), 1, info = "base template has one page counter")
+expect_true(counter_at > max(paging_at) && counter_at < header_at[2],
+            info = "the page counter is below the Previous and Next buttons, in the preview box")
+
+# Previous, Next and the counter share one wrapper, so a certificate of a
+# single page can hide all three: there is nothing to page through
+wrapper_at <- grep('id="paging-controls"', base_lines, fixed = TRUE)
+expect_equal(length(wrapper_at), 1, info = "base template has one paging-controls wrapper")
+expect_true(wrapper_at > image_at && wrapper_at < min(paging_at) && wrapper_at < counter_at,
+            info = "the wrapper opens below the image, before the buttons and the counter")
+wrapper_div <- base_lines[wrapper_at:counter_at]
+expect_equal(sum(grepl("<div[ >]", wrapper_div)) - sum(grepl("</div>", wrapper_div)), 1,
+             info = "the wrapper is still open at the counter, which it therefore contains")
+
+# The counter follows every page change: the buttons and the automatic
+# advance both go through changeImage(), which the script runs against a
+# stub page here (skipped without node). The controls show for several pages
+# and are hidden for one
+node <- Sys.which("node")
+if (nzchar(node)) {
+  js_path <- system.file("extdata", "js", "cert-utils.js", package = "codecheck")
+  run_pager <- function(images) {
+    driver <- tempfile(fileext = ".js")
+    writeLines(c(
+      "const fs = require('fs'), vm = require('vm');",
+      "const el = {}; ['image-slider', 'page-counter', 'prev-btn', 'next-btn', 'paging-controls'].forEach(function(id) { el[id] = {textContent: '', title: '', src: '', style: {}}; });",
+      "let tick = null;",
+      "const ctx = {document: {getElementById: function(id) { return el[id] || null; }, querySelectorAll: function() { return []; }},",
+      "  console: {log: function() {}}, setInterval: function(f) { tick = f; return 1; }, clearInterval: function() {}};",
+      "vm.createContext(ctx);",
+      sprintf("vm.runInContext(fs.readFileSync(%s, 'utf8'), ctx);", jsonlite::toJSON(js_path, auto_unbox = TRUE)),
+      sprintf("vm.runInContext(\"var images = %s; var currentIndex = 0;\", ctx);",
+              gsub('"', "'", jsonlite::toJSON(images))),
+      "const out = {counter: []};",
+      "const see = function() { out.counter.push(el['page-counter'].textContent); };",
+      "ctx.changeImage(0); see(); out.controls = el['paging-controls'].style.display || '';",   # page load
+      "ctx.changeImage(1); see();",                                                            # Next
+      "ctx.changeImage(-1); ctx.changeImage(-1); see();",                                      # Previous
+      "ctx.startAutoPagination(); tick(); see();",                                             # automatic advance
+      "tick(); see();",
+      "console.log(JSON.stringify(out));"), driver)
+    jsonlite::fromJSON(system2(node, driver, stdout = TRUE))
+  }
+
+  several <- run_pager(c("a.png", "b.png", "c.png"))
+  expect_equal(several$counter,
+               c("Page 1 of 3", "Page 2 of 3", "Page 3 of 3", "Page 1 of 3", "Page 2 of 3"),
+               info = "the counter follows the buttons and the automatic advance")
+  expect_false(identical(several$controls, "none"),
+               info = "the paging controls show for a certificate of several pages")
+
+  single <- run_pager("a.png")
+  expect_equal(single$controls, "none",
+               info = "the paging controls are hidden for a certificate of one page")
+}
+
+# The page content sits on the lines above and below it: no horizontal padding
+# around the cards, and the outer columns drop their gutter, so the cards start
+# and end where the navigation's divider does
+css <- paste(readLines(system.file("extdata", "templates", "assets", "codecheck-register.css",
+                                   package = "codecheck"), warn = FALSE), collapse = "\n")
+container_rule <- regmatches(css, regexpr("\\.cert-container \\{[^}]*\\}", css))
+expect_false(grepl("padding:\\s*0 1rem", container_rule),
+             info = ".cert-container has no horizontal padding")
+expect_true(grepl("\\.cert-container > \\.row > \\[class\\*=\"col-\"\\]:first-child \\{ padding-left: 0; \\}", css),
+            info = "the first column drops its left gutter")
+expect_true(grepl("\\.cert-container > \\.row > \\[class\\*=\"col-\"\\]:last-child \\{ padding-right: 0; \\}", css),
+            info = "the last column drops its right gutter")
+
 # The work details box: "All details" to the work page of a DOI-identified
 # work; a work without a DOI has no work page and keeps its OpenAlex link
 render_work_link <- function(...) {

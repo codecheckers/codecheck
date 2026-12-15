@@ -9,8 +9,20 @@ title: $title$
   <div class="row">
   <div class="col-md-6">
   <div class="card mb-3">
+  <!-- Link to the certificate, in a header like the other two boxes -->
+  <div class="card-header pt-4">
+  <a href="$codecheck_full_certificate$" class="btn btn-codecheck" id="view-cert-btn" title="View full published certificate document" target="_blank" rel="noopener">
+  <h4>View certificate</h4>
+  </a>
+  </div>
+
   <div class="card-body">
-  <!-- Buttons to change cert page -->
+  <!-- Cert image -->
+  <img class="card-img-top mb-3" src="cert_1.png" id="image-slider">
+
+  <!-- Buttons to change cert page and the page counter; hidden by the
+       script for a certificate of a single page -->
+  <div id="paging-controls">
   <div class="d-flex justify-content-center">
   <button type="button" onclick="changeImage(-1)" class="btn btn-outline-secondary mx-2" id="prev-btn" title="View previous page">
   <h4>Previous</h4>
@@ -18,13 +30,9 @@ title: $title$
   <button type="button" onclick="changeImage(1)" class="btn btn-outline-secondary mx-2" id="next-btn" title="View next page">
   <h4>Next</h4>
   </button>
-  <a href="$codecheck_full_certificate$" class="btn btn-codecheck mx-2" id="view-cert-btn" title="View full published certificate document" target="_blank" rel="noopener">
-  <h4>View certificate</h4>
-  </a>
   </div>
-
-  <!-- Cert image -->
-  <img class="card-img-top mb-3" src="cert_1.png" id="image-slider">
+  <p class="text-center text-muted mb-0 mt-2" id="page-counter"></p>
+  </div>
   </div>
   </div>
   </div>

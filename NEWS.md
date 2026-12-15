@@ -6,6 +6,8 @@
 
 ## Bug Fixes
 
+* On certificate pages the preview box, the two detail boxes and the "View certificate data as JSON" link now start and end on the navigation's divider line instead of sitting 8px (left) and 18px (right) inside it.
+* The View certificate button sits left-aligned in a header of the preview box, styled like the headers of the two detail boxes; Previous and Next moved below the certificate image, with a "Page x of y" counter beneath them that follows the buttons and the automatic page advance; a certificate of a single page shows neither.
 * The Wikibase's About page no longer says that authors of checked works have their own items and ORCID iDs there (register#50).
 
 # codecheck 0.35.0
