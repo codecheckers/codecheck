@@ -7,7 +7,7 @@
   "relatedLink": "http://codecheck.org.uk/codecheck/",
   "codeRepository": "https://github.com/codecheckers/codecheck",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "0.36.0.9000",
+  "version": "0.37.0",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -233,6 +233,18 @@
     },
     "12": {
       "@type": "SoftwareApplication",
+      "identifier": "bslib",
+      "name": "bslib",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=bslib"
+    },
+    "13": {
+      "@type": "SoftwareApplication",
       "identifier": "knitr",
       "name": "knitr",
       "provider": {
@@ -243,7 +255,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=knitr"
     },
-    "13": {
+    "14": {
       "@type": "SoftwareApplication",
       "identifier": "jsonlite",
       "name": "jsonlite",
@@ -255,7 +267,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=jsonlite"
     },
-    "14": {
+    "15": {
       "@type": "SoftwareApplication",
       "identifier": "assertthat",
       "name": "assertthat",
@@ -267,7 +279,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=assertthat"
     },
-    "15": {
+    "16": {
       "@type": "SoftwareApplication",
       "identifier": "rorcid",
       "name": "rorcid",
@@ -279,7 +291,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=rorcid"
     },
-    "16": {
+    "17": {
       "@type": "SoftwareApplication",
       "identifier": "osfr",
       "name": "osfr",
@@ -291,7 +303,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=osfr"
     },
-    "17": {
+    "18": {
       "@type": "SoftwareApplication",
       "identifier": "httr",
       "name": "httr",
@@ -303,7 +315,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=httr"
     },
-    "18": {
+    "19": {
       "@type": "SoftwareApplication",
       "identifier": "zen4R",
       "name": "zen4R",
@@ -315,7 +327,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=zen4R"
     },
-    "19": {
+    "20": {
       "@type": "SoftwareApplication",
       "identifier": "whisker",
       "name": "whisker",
@@ -327,7 +339,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=whisker"
     },
-    "20": {
+    "21": {
       "@type": "SoftwareApplication",
       "identifier": "pdftools",
       "name": "pdftools",
@@ -339,7 +351,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=pdftools"
     },
-    "21": {
+    "22": {
       "@type": "SoftwareApplication",
       "identifier": "readxl",
       "name": "readxl",
@@ -351,7 +363,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=readxl"
     },
-    "22": {
+    "23": {
       "@type": "SoftwareApplication",
       "identifier": "rsvg",
       "name": "rsvg",
@@ -363,7 +375,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=rsvg"
     },
-    "23": {
+    "24": {
       "@type": "SoftwareApplication",
       "identifier": "magick",
       "name": "magick",
@@ -375,7 +387,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=magick"
     },
-    "24": {
+    "25": {
       "@type": "SoftwareApplication",
       "identifier": "git2r",
       "name": "git2r",
@@ -387,17 +399,17 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=git2r"
     },
-    "25": {
+    "26": {
       "@type": "SoftwareApplication",
       "identifier": "parallel",
       "name": "parallel"
     },
-    "26": {
+    "27": {
       "@type": "SoftwareApplication",
       "identifier": "tools",
       "name": "tools"
     },
-    "27": {
+    "28": {
       "@type": "SoftwareApplication",
       "identifier": "xml2",
       "name": "xml2",
@@ -411,7 +423,7 @@
     },
     "SystemRequirements": "C++17, cmake, pandoc (>= 2.0), Poppler C++ API\n    (libpoppler-cpp-dev), librsvg2 (librsvg2-dev), ImageMagick++\n    (libmagick++-dev), libgit2, libssl, libxml2, libcurl, libicu, libuv,\n    libsecret; LaTeX (e.g. TinyTeX) for rendering certificates;\n    optional: pdfimages (poppler-utils) for extract_pdf_figures()"
   },
-  "fileSize": "23520.494KB",
+  "fileSize": "23530.037KB",
   "releaseNotes": "https://github.com/codecheckers/codecheck/blob/master/NEWS.md",
   "readme": "https://github.com/codecheckers/codecheck/blob/master/README.md",
   "contIntegration": "https://github.com/codecheckers/codecheck/actions",
