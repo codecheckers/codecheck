@@ -5,7 +5,6 @@ title: $title$
 The certificate can be found at this $codecheck_report_subtext$
 </p>
 
-<link href="../../libs/bootstrap/bootstrap.min.css" rel="stylesheet">
 <link href="../../assets/codecheck-register.css" rel="stylesheet">
 <div class="cert-container container-fluid">
   <div class="row">

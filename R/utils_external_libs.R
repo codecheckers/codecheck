@@ -9,26 +9,6 @@
 #' @keywords internal
 external_library_specs <- function() {
   list(
-    bootstrap = list(
-      name = "Bootstrap",
-      version = "5.3.3",
-      license = "MIT",
-      license_url = "https://github.com/twbs/bootstrap/blob/v5.3.3/LICENSE",
-      description = "Front-end framework for web development",
-      urls = list(
-        css = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
-        css_map = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css.map",
-        js = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",
-        js_map = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js.map"
-      ),
-      files = list(
-        css = "bootstrap/bootstrap.min.css",
-        css_map = "bootstrap/bootstrap.min.css.map",
-        js = "bootstrap/bootstrap.bundle.min.js",
-        js_map = "bootstrap/bootstrap.bundle.min.js.map"
-      )
-    ),
-
     font_awesome = list(
       name = "Font Awesome",
       version = "4.7.0",
@@ -396,7 +376,7 @@ download_library_fonts <- function(libs_dir, lib, force = FALSE) {
 #' being generated, so this scans every rendered HTML file for `libs/<name>/`
 #' references and deletes the directories that no file references.
 #'
-#' The libraries managed by [setup_external_libraries()] (Bootstrap, Font
+#' The libraries managed by [setup_external_libraries()] (Font
 #' Awesome, Academicons) and the package's own JavaScript, copied by
 #' [copy_package_javascript()] into `docs/libs/codecheck`, are always kept,
 #' since their presence is intentional regardless of whether the current HTML

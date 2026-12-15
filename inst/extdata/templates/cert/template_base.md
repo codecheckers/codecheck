@@ -2,7 +2,6 @@
 title: $title$
 ---
 
-<link href="../../libs/bootstrap/bootstrap.min.css" rel="stylesheet">
 <link href="../../assets/codecheck-register.css" rel="stylesheet">
 
 <div class="cert-container container-fluid">
@@ -116,7 +115,6 @@ title: $title$
   </div>
   </div><!-- /.row -->
 
-  <script src="../../libs/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="../../libs/codecheck/citation.min.js"></script>
   <script src="../../libs/codecheck/citation-wrapper.js"></script>
   <script src="../../libs/codecheck/cert-utils.js"></script>

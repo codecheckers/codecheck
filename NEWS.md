@@ -2,6 +2,8 @@
 
 ## New Features
 
+* All pages render with Bootstrap 5 only (`bslib::bs_theme(version = 5)`, new dependency `bslib`), no longer Bootstrap 3 plus a second Bootstrap 5 stylesheet on certificate pages (codecheckers/register#260).
+* The vendored Bootstrap 5.3.3 download is gone from `setup_external_libraries()`: bslib provides Bootstrap, so `docs/libs/bootstrap` was no longer referenced.
 * The page of the former venue `preprint` redirects to the CODECHECK community, which its checks are now part of.
 
 ## Bug Fixes

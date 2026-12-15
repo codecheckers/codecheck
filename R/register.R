@@ -132,7 +132,7 @@ register_render <- function(register = read.csv("register.csv", as.is = TRUE, co
       # Read the codechecker lists fresh, before render workers are forked
       load_codechecker_lists()
 
-      # Setup external libraries locally (Bootstrap, Font Awesome, Academicons, etc.)
+      # Setup external libraries locally (Font Awesome, Academicons, etc.)
       setup_external_libraries()
 
       # Copy package JavaScript files (citation.js, cert-utils.js, etc.)

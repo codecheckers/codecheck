@@ -27,6 +27,8 @@ generate_html_document_yml <- function(output_dir, md_extensions = NULL, page_ti
         in_header: '%s'
         before_body: '%s'
         after_body: '%s'
+      theme:
+        version: 5
       mathjax: null
       highlight: null
       self_contained: false

@@ -151,7 +151,10 @@ expect_false(grepl("{{", page, fixed = TRUE))
 expect_true(grepl("Text of these pages", page, fixed = TRUE))
 # the layout of the other pages: header and breadcrumb inside the page's column
 expect_true(grepl('main-container.*codecheck-navbar.*breadcrumb-container.*id="third-party"', page))
-expect_true(grepl("libs/bootstrap-3", page, fixed = TRUE))
+# Bootstrap 5 only (#260): no Bootstrap 3 and a single Bootstrap stylesheet
+expect_false(grepl("libs/bootstrap-3", page, fixed = TRUE))
+expect_true(grepl("libs/bootstrap[^/]*/bootstrap(\\.min)?\\.css", page))
+expect_equal(lengths(regmatches(page, gregexpr("<link[^>]*libs/bootstrap[^>]*\\.css", page))), 1L)
 expect_false(grepl("JSON export of list", page, fixed = TRUE))
 expect_equal(list.files(file.path(docs, "licensing")), "index.html")
 unlink(dirname(docs), recursive = TRUE)

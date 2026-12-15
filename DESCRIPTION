@@ -35,6 +35,7 @@ Imports:
     xtable,
     stringr,
     rmarkdown (>= 2.32),
+    bslib,
     knitr,
     jsonlite,
     assertthat,

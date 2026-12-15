@@ -63,7 +63,7 @@ expect_false(
 # (a failed download used to leave an HTTP error page behind, which then
 # counted as "already exists" forever)
 libs_dir <- make_current_libs_dir()
-truncated <- file.path(libs_dir, specs$bootstrap$files$css)
+truncated <- file.path(libs_dir, specs$font_awesome$files$css)
 writeLines("<html>404 Not Found</html>", truncated)
 expect_false(
   codecheck:::libs_are_current(libs_dir),
@@ -149,9 +149,9 @@ expect_equal(
 # Test 9 (integration, needs network): a real download of one library file
 libs_dir <- tempfile("libs")
 dir.create(libs_dir, recursive = TRUE)
-dest <- file.path(libs_dir, "bootstrap.min.css")
+dest <- file.path(libs_dir, "font-awesome.min.css")
 downloaded <- tryCatch(
-  codecheck:::download_library_file(specs$bootstrap$urls$css, dest),
+  codecheck:::download_library_file(specs$font_awesome$urls$css, dest),
   error = function(e) FALSE
 )
 
@@ -159,7 +159,7 @@ if (downloaded) {
   expect_true(file.exists(dest), info = "the downloaded file is moved into place")
   expect_true(
     file.size(dest) > 10000,
-    info = "the downloaded Bootstrap CSS has a plausible size"
+    info = "the downloaded Font Awesome CSS has a plausible size"
   )
   expect_equal(
     length(list.files(libs_dir, pattern = "\\.download$")), 0L,
