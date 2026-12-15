@@ -7,7 +7,7 @@
   "relatedLink": "http://codecheck.org.uk/codecheck/",
   "codeRepository": "https://github.com/codecheckers/codecheck",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "0.35.0.9000",
+  "version": "0.36.0",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -411,7 +411,7 @@
     },
     "SystemRequirements": "C++17, cmake, pandoc (>= 2.0), Poppler C++ API\n    (libpoppler-cpp-dev), librsvg2 (librsvg2-dev), ImageMagick++\n    (libmagick++-dev), libgit2, libssl, libxml2, libcurl, libicu, libuv,\n    libsecret; LaTeX (e.g. TinyTeX) for rendering certificates;\n    optional: pdfimages (poppler-utils) for extract_pdf_figures()"
   },
-  "fileSize": "23504.033KB",
+  "fileSize": "23518.89KB",
   "releaseNotes": "https://github.com/codecheckers/codecheck/blob/master/NEWS.md",
   "readme": "https://github.com/codecheckers/codecheck/blob/master/README.md",
   "contIntegration": "https://github.com/codecheckers/codecheck/actions",

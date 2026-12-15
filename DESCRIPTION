@@ -1,6 +1,6 @@
 Package: codecheck
 Title: Helper Functions for CODECHECK Project
-Version: 0.35.0.9000
+Version: 0.36.0
 Authors@R: 
     c(person(given = "Stephen",
             family = "Eglen",
@@ -65,4 +65,4 @@ Suggests:
     skimr,
     rprojroot
 URL: http://codecheck.org.uk/codecheck/, https://github.com/codecheckers/codecheck
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
