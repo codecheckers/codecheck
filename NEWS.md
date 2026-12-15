@@ -9,6 +9,7 @@
 ## Bug Fixes
 
 * The boxes and the "View certificate data as JSON" link on certificate pages line up with the navigation's divider line.
+* A certificate whose PDF was downloaded but produced no page images gets the page without a certificate preview, not an empty slider.
 * The Wikibase's About page no longer says that authors of checked works have their own items and ORCID iDs there (register#50).
 
 # codecheck 0.35.0

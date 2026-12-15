@@ -96,6 +96,18 @@ expect_equal(single[1], 'var images = ["cert_1.png"];')
 expect_true(grepl("<div id=\"paging-controls\" hidden>", single[2], fixed = TRUE),
             info = "a single page: the controls are hidden")
 
+# A downloaded PDF that produced no page images (the conversion failed) has
+# nothing for the slider: the page gets the template without a certificate
+# preview, as when no PDF was downloaded, not an empty image list
+cert_dir <- tempfile("cert")
+dir.create(cert_dir)
+expect_false(codecheck:::cert_has_pages(0, cert_dir), info = "no PDF: no pages")
+expect_false(codecheck:::cert_has_pages(1, cert_dir), info = "PDF without page images: no pages")
+file.create(file.path(cert_dir, "cert_1.png"))
+expect_true(codecheck:::cert_has_pages(1, cert_dir), info = "PDF with a page image: pages")
+expect_false(codecheck:::cert_has_pages(0, cert_dir), info = "no PDF downloaded: pages ignored")
+unlink(cert_dir, recursive = TRUE)
+
 # The counter follows every page change: the buttons and the automatic
 # advance both go through changeImage(), which the script runs against a
 # stub page here (skipped without node)

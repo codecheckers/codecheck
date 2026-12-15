@@ -818,8 +818,9 @@ create_cert_md <- function(cert_id, repo_link, download_cert_status, cert_type, 
     dir.create(cert_dir, recursive = TRUE) 
   }
   
-  # Loading the correct template based on whether cert exists
-  if (download_cert_status == 0) {
+  # Loading the correct template based on whether the cert has pages to show
+  has_pages <- cert_has_pages(download_cert_status, cert_dir)
+  if (!has_pages) {
     template_type <- "md_template_no_cert"
   }
 
@@ -834,7 +835,7 @@ create_cert_md <- function(cert_id, repo_link, download_cert_status, cert_type, 
   writeLines(md_content, md_file_path)
 
   # We add the report link in the subtext when we do not have cert
-  if (download_cert_status == 0){
+  if (!has_pages){
     config_yml <- get_codecheck_yml(repo_link)
     report_hyperlink <- paste0("[link](", config_yml$report, ")")
     md_content <- gsub("\\$codecheck_report_subtext\\$", report_hyperlink, md_content)
@@ -844,13 +845,27 @@ create_cert_md <- function(cert_id, repo_link, download_cert_status, cert_type, 
   md_content <- add_codecheck_details_md(md_content, repo_link, cert_type, cert_venue)
 
   # Inserting the cert 
-  if (download_cert_status == 1){
+  if (has_pages){
     md_content <- fill_cert_pages_md(md_content, length(cert_page_images(cert_dir)))
   }
 
   # Saving the md file
   md_file_path <- file.path(cert_dir, "temp.md")
   writeLines(md_content, md_file_path)
+}
+
+#' Does a certificate have pages to show in the slider?
+#'
+#' A downloaded PDF can still yield no page images, when converting it failed;
+#' the page then gets the template without a certificate preview, as if no PDF
+#' had been downloaded, instead of a slider with an empty image list.
+#'
+#' @param download_cert_status 1 if the certificate PDF was downloaded, 0 if not.
+#' @param cert_dir The certificate's directory.
+#' @return `TRUE` if the PDF was downloaded and `cert_dir` holds page images.
+#' @noRd
+cert_has_pages <- function(download_cert_status, cert_dir) {
+  download_cert_status == 1 && length(cert_page_images(cert_dir)) > 0
 }
 
 #' Fills the certificate page placeholders of a markdown template.
