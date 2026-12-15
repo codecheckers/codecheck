@@ -1,5 +1,9 @@
 # codecheck (development version)
 
+## Bug Fixes
+
+* The statistics page titles the chart of checks per venue type and year "Checks by venue type", not "Venues by type".
+
 # codecheck 0.36.0
 
 ## New Features

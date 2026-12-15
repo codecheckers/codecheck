@@ -126,7 +126,7 @@ build_statistics_content_html <- function(stats, base_path = "..") {
     '<a href="#" class="chart-reset-link" id="platformChartReset">Show all</a></div>\n',
     '</div>\n',
     '<div class="row stats-charts-row">\n',
-    '  <div class="col-md-12"><h3>Venues by type</h3><canvas id="venueTypeChart" height="140"></canvas>',
+    '  <div class="col-md-12"><h3>Checks by venue type</h3><canvas id="venueTypeChart" height="140"></canvas>',
     '<a href="#" class="chart-reset-link" id="venueTypeChartReset">Show all</a></div>\n',
     '</div>\n',
     '<div class="row stats-charts-row">\n',

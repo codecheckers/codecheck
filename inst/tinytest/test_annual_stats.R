@@ -60,3 +60,9 @@ expect_equal(stats$venues_detail, list())
 stats <- codecheck:::compute_annual_stats(full_row("2026-11-03", type = NA_character_))
 expect_equal(length(stats$venues_detail), 1L)
 expect_true(is.na(stats$venues_detail[[1]]$page_type))
+
+# the chart of venue types plots checks, not venues, and its title says so
+html <- codecheck:::build_statistics_content_html(
+  codecheck:::compute_annual_stats(one_row("2026-11-03")))
+expect_true(grepl("<h3>Checks by venue type</h3>", html, fixed = TRUE))
+expect_false(grepl("Venues by type", html, fixed = TRUE))
