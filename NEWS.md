@@ -16,6 +16,7 @@
 * A `codecheck.yml` with several values for `certificate`, `report`, `version` or `paper.reference` fails a rule (`CC-CFG-026`, `CC-CFG-011`, `CC-CFG-015`, `CC-CFG-027`) instead of stopping the validation with an R error.
 * The rules, redirect and 404 pages have their text size back, and the statistics page its smaller cards and numbers, as before Bootstrap 5 (register#260).
 * Links with a style of their own keep it, e.g. the cards of the statistics page, and the line above the footer is solid green again (register#260).
+* `update_certificate_from_github()` changes only the certificate in `codecheck.yml` and keeps the `---` marker and the comments.
 * The hints of the certificate templates about a missing certificate identifier show in the console when rendering.
 * The Wikibase's example queries say that a checked work is a preprint by the Crossref or DataCite record of its DOI, no longer by the register.
 

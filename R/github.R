@@ -3,7 +3,7 @@
 ##' Automatically retrieves and updates the certificate identifier from a GitHub issue.
 ##' This function checks if the current certificate is a placeholder, searches for
 ##' matching GitHub issues, and if a unique match is found, updates the codecheck.yml
-##' file with the certificate ID.
+##' file with the certificate ID. Only the line of the certificate changes.
 ##'
 ##' The function provides detailed logging of all steps and will only update the file
 ##' if exactly one matching issue is found (to avoid ambiguity).
@@ -23,7 +23,7 @@
 ##'     \item{was_placeholder}{Logical indicating if original was a placeholder}
 ##'   }
 ##' @author Daniel Nuest
-##' @importFrom yaml read_yaml write_yaml
+##' @importFrom yaml read_yaml
 ##' @export
 ##' @examples
 ##' \dontrun{
@@ -114,7 +114,7 @@ update_certificate_from_github <- function(yml_file = "codecheck.yml",
 
   # We have a certificate!
   message("\n\u2713 Found certificate: ", result$certificate)
-  message("  Issue #", result$issue_number, ": ", result$title)
+  message("  Issue #", result$issue_number, ": ", result$issue_title)
   if (!is.null(result$matched_author)) {
     message("  Matched author: ", result$matched_author)
   }
@@ -131,20 +131,16 @@ update_certificate_from_github <- function(yml_file = "codecheck.yml",
   if (apply_update) {
     message("\nUpdating codecheck.yml...")
 
-    # Update the certificate in metadata
-    metadata$certificate <- result$certificate
-
-    # Write back to file
-    tryCatch({
-      yaml::write_yaml(metadata, yml_file)
+    updated <- tryCatch({
+      write_certificate(yml_file, result$certificate)
       message("\u2713 Successfully updated ", yml_file)
       message("  Certificate ID: ", result$certificate)
       message("  From GitHub issue #", result$issue_number)
 
-      updated <- TRUE
+      TRUE
     }, error = function(e) {
       message("\u2716 Failed to write file: ", e$message)
-      updated <- FALSE
+      FALSE
     })
   } else {
     message("\n\u26a0 No changes applied. Use apply_update = TRUE to save changes.")
@@ -159,4 +155,33 @@ update_certificate_from_github <- function(yml_file = "codecheck.yml",
     issue_number = result$issue_number,
     was_placeholder = is_placeholder
   ))
+}
+
+#' Write the certificate identifier into a `codecheck.yml`
+#'
+#' Edits the text instead of writing the parsed file back, which would lose the
+#' YAML directive, the `---` marker (`CC-CFG-002`) and all comments.
+#'
+#' @return Nothing; an error, and the file unchanged, when replacing the line
+#'   would not set the identifier or would change anything else
+#' @keywords internal
+#' @noRd
+write_certificate <- function(yml_file, certificate) {
+  lines <- readLines(yml_file, encoding = "UTF-8", warn = FALSE)
+  expected <- yaml::yaml.load(paste(lines, collapse = "\n"))
+  expected$certificate <- certificate
+
+  node <- grep("^certificate:", lines)
+  if (length(node) == 0) {
+    lines <- c(lines, paste("certificate:", certificate))
+  } else {
+    comment <- regmatches(lines[node], regexpr("\\s+#.*$", lines[node]))
+    lines[node] <- paste0("certificate: ", certificate, comment)
+  }
+
+  written <- tryCatch(yaml::yaml.load(paste(lines, collapse = "\n")), error = function(e) NULL)
+  if (!identical(written[names(expected)], expected)) {
+    stop("could not replace the certificate in ", yml_file, ", please set it by hand: ", certificate)
+  }
+  writeLines(lines, yml_file, useBytes = TRUE)
 }
