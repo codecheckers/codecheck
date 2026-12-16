@@ -326,6 +326,13 @@ expect_equal(marker(c("certificate: 2026-001", "---")), "error")
 expect_equal(validate_codecheck_yml_rules(
   system.file("extdata", "templates", "codecheck.yml", package = "codecheck"),
   rules = "CC-CFG-002", stop_on_error = FALSE, quiet = TRUE)$outcome, "ok")
+# which declares the newest specification, so that all its rules run, and has
+# what that requires, such as an ORCID for every author
+template_yml <- system.file("extdata", "templates", "codecheck.yml", package = "codecheck")
+expect_equal(codecheck_spec_version(yaml::read_yaml(template_yml)), codecheck_spec_versions()[1])
+expect_equal(validate_codecheck_yml_rules(template_yml, rules = c("CC-CFG-015", "CC-CFG-020"),
+                                          stop_on_error = FALSE, quiet = TRUE)$outcome,
+             c("ok", "ok"))
 
 # CC-CFG-029: the YAML parser reads a sequence of URLs as a character vector,
 # which is still a sequence, also with a single entry; a bare URL is not

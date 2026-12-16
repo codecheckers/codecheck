@@ -1,12 +1,13 @@
 %YAML 1.1
 ---
-version: https://codecheck.org.uk/spec/config/1.0
+version: https://codecheck.org.uk/spec/config/2.0
 
 paper:
   title: >
     FIXME: Paper title
   authors:
     - name: FIXME
+      ORCID: 0000-0000-0000-0000
     - name: Josiah Carberry
       ORCID: 0000-0002-1825-0097
   reference: https://doi.org/FIXME
