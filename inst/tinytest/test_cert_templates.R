@@ -11,6 +11,11 @@ for (template in cert_templates) {
   # An unclosed <div> is closed implicitly by pandoc at the end of the file,
   # with a "Div at temp.md line 8 column 1 unclosed" warning for every
   # rendered certificate
+  # The register stylesheet comes from the page header; a second <link> in the
+  # body loads it twice (register#260)
+  expect_false(any(grepl("codecheck-register.css", lines, fixed = TRUE)),
+               info = paste(template, "does not link the register stylesheet again"))
+
   opened <- sum(lengths(regmatches(lines, gregexpr("<div[ >]", lines))))
   closed <- sum(lengths(regmatches(lines, gregexpr("</div>", lines))))
   expect_equal(opened, closed,
@@ -173,3 +178,50 @@ expect_false(grepl("All details", without_page, fixed = TRUE))
 expect_true(grepl('<strong>OpenAlex</strong>: <a href="https://openalex.org/W1">', without_page, fixed = TRUE),
             info = "a work without a work page keeps its OpenAlex link")
 expect_equal(render_work_link(), "", info = "neither a work page nor OpenAlex: nothing")
+
+# The Previous and Next buttons wrap an <h4>, which is 24px in Bootstrap 5 and
+# was 18px in Bootstrap 3 (register#260); they are now the label of View certificate
+expect_true(grepl("#prev-btn h4,\\s*#next-btn h4 \\{[^}]*font-size: 1rem", css),
+            info = "the paging labels are as small as the View certificate label")
+
+# Certificate landing page and navigation details (register#260)
+css_rule <- function(selector) {
+  m <- regmatches(css, regexpr(paste0(gsub("([.#:>*\\[\\]()])", "\\\\\\1", selector), " \\{[^}]*\\}"), css))
+  if (length(m)) m else ""
+}
+# the box headings are 1.6rem, not Bootstrap 5's 2rem
+expect_true(grepl("font-size: 1.6rem", css_rule(".cert-container .card-header .cert-card-title")),
+            info = "box headings are 1.6rem")
+# the header is as tall as its content, with no minimum height
+expect_false(grepl("min-height", css_rule(".cert-container .card-header")),
+             info = "the header has no minimum height")
+# the View certificate button is as tall as the 1.6rem heading (1.2 line height)
+expect_true(grepl("font-size: 1rem", css_rule(".btn-codecheck h4")),
+            info = "the button label is small")
+expect_true(grepl("padding: 0.3rem 0.75rem", css_rule("#work-page-btn")),
+            info = "the button has little padding")
+# the View certificate button sits in the middle of the header
+expect_true(grepl("align-items: center", css_rule(".cert-container .card-header")),
+            info = "the header centres its button vertically")
+for (template in cert_templates) {
+  lines <- readLines(system.file("extdata", "templates", "cert", template, package = "codecheck"), warn = FALSE)
+  expect_false(any(grepl('class="card-header pt-4"', lines, fixed = TRUE)),
+               info = paste(template, "headers carry no extra top padding"))
+}
+# the main menu and the breadcrumbs are green, and the menu is highlighted by
+# its background alone
+# (css_rule() finds a rule by its last selector; the menu rule lists the link,
+# its hover and its focus state)
+expect_true(grepl("color: #008033", css_rule(".main-container .navbar-menu .nav-link:focus")),
+            info = "the menu is green")
+expect_true(grepl("color: #008033", css_rule(".main-container .breadcrumb-item a")))
+expect_true(grepl("text-decoration: none", css_rule(".main-container .navbar-menu .nav-link:focus")),
+            info = "no underline on the menu hover")
+
+# Previous, Next and All details are as big as View certificate: one rule gives
+# all four the same padding, label size and line height
+expect_true(grepl("\\.btn-codecheck,\\s*#prev-btn,\\s*#next-btn,\\s*#work-page-btn \\{", css),
+            info = "View certificate, Previous, Next and All details share one rule")
+btn_rule <- css_rule("#work-page-btn")
+expect_true(grepl("font-size: 1rem", btn_rule), info = "the buttons share the label size")
+expect_true(grepl("line-height: 1.2", btn_rule), info = "the buttons share the line height")

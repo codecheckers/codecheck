@@ -2,14 +2,13 @@
 title: $title$
 ---
 
-<link href="../../assets/codecheck-register.css" rel="stylesheet">
 
 <div class="cert-container container-fluid">
   <div class="row">
   <div class="col-md-6">
   <div class="card mb-3">
   <!-- Link to the certificate, in a header like the other two boxes -->
-  <div class="card-header pt-4">
+  <div class="card-header">
   <a href="$codecheck_full_certificate$" class="btn btn-codecheck" id="view-cert-btn" title="View full published certificate document" target="_blank" rel="noopener">
   <h4>View certificate</h4>
   </a>
@@ -39,7 +38,7 @@ title: $title$
   <!-- Right Side Content (Work details + CODECHECK details) -->
   <div class="col-md-6 d-flex flex-column">
   <div class="card mb-3 flex-grow-1">
-  <div class="card-header pt-4">
+  <div class="card-header">
   <h2 class="card-title cert-card-title">Work details</h2>
   </div>
   <div class="card-body d-flex flex-column">
@@ -63,7 +62,7 @@ title: $title$
   </div>
 
   <div class="card mb-3 flex-grow-1">
-  <div class="card-header pt-4">
+  <div class="card-header">
   <h2 class="card-title cert-card-title">CODECHECK details</h2>
   </div>
   <div class="card-body d-flex flex-column">

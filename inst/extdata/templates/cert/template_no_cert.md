@@ -5,14 +5,13 @@ title: $title$
 The certificate can be found at this $codecheck_report_subtext$
 </p>
 
-<link href="../../assets/codecheck-register.css" rel="stylesheet">
 <div class="cert-container container-fluid">
   <div class="row">
 
   <!-- Work details -->
   <div class="col-md-6 d-flex flex-column">
   <div class="card mb-3 flex-grow-1">
-  <div class="card-header pt-4">
+  <div class="card-header">
   <h2 class="card-title cert-card-title">Work details</h2>
   </div>
 
@@ -37,7 +36,7 @@ The certificate can be found at this $codecheck_report_subtext$
   <!-- CODECHECK details -->
   <div class="col-md-6 d-flex flex-column">
   <div class="card mb-3 flex-grow-1">
-  <div class="card-header pt-4">
+  <div class="card-header">
   <h2 class="card-title cert-card-title">CODECHECK details</h2>
   </div>
   <div class="card-body d-flex flex-column">

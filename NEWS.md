@@ -1,5 +1,10 @@
 # codecheck (development version)
 
+## Bug Fixes
+
+* Certificate pages load the register stylesheet once, no longer a second time from the page body, and their Previous and Next buttons keep the 18px label they had with Bootstrap 3 (codecheckers/register#260).
+* On certificate pages the View certificate button is centred vertically in its box heading, the box headings are 1.6rem and the headers have no minimum height, with the button sized to match the heading. The Previous, Next and All details buttons have the size of the View certificate button. The main menu and the breadcrumbs are green again, and the main menu is highlighted by its background alone, without underline (codecheckers/register#260).
+
 # codecheck 0.37.0
 
 ## New Features

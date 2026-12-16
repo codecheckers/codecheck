@@ -281,7 +281,16 @@ nav[aria-label="breadcrumb"] {
 
 /* The preview box's header holds buttons, the other two a title: one height
    for all three keeps the boxes level */
-.cert-container .card-header { min-height: 54px; }
+.cert-container .card-header {
+    display: flex;
+    align-items: center;
+}
+
+/* Bootstrap 5 sets 2rem and a bottom margin on h2 */
+.cert-container .card-header .cert-card-title {
+    font-size: 1.6rem;
+    margin-bottom: 0;
+}
 
 /* stacked on a phone every column is an outer one */
 @media (max-width: 767px) {
@@ -314,6 +323,30 @@ body {
 .main-container a:not(.btn):hover,
 .main-container a:not(.btn):focus {
     color: #23527c;
+    text-decoration: underline;
+}
+
+/* The main menu and the breadcrumbs are green, and the menu is highlighted by
+   its background alone: the rule above is more specific than theirs */
+.main-container .navbar-menu .nav-link,
+.main-container .navbar-menu .nav-link:hover,
+.main-container .navbar-menu .nav-link:focus {
+    color: #008033;
+    text-decoration: none;
+}
+
+.main-container .navbar-menu .nav-link:hover,
+.main-container .navbar-menu .nav-link:focus {
+    color: #005522;
+}
+
+.main-container .breadcrumb-item a {
+    color: #008033;
+}
+
+.main-container .breadcrumb-item a:hover,
+.main-container .breadcrumb-item a:focus {
+    color: #005522;
     text-decoration: underline;
 }
 
@@ -464,6 +497,18 @@ h1 {
    View Certificate Button (solid CODECHECK green)
    ==================== */
 
+/* The four buttons of the certificate page are alike. View certificate is as
+   tall as the 1.6rem box headings next to it: 1.2 x 1rem label, 2 x 0.3rem
+   padding and the border come to their 1.2 x 1.6rem. */
+.btn-codecheck,
+#prev-btn,
+#next-btn,
+#work-page-btn {
+    padding: 0.3rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
 .btn-codecheck {
     background-color: #008033;
     border-color: #008033;
@@ -480,7 +525,17 @@ h1 {
 
 .btn-codecheck h4 {
     margin: 0;
+    font-size: 1rem;
+    line-height: 1.2;
     color: inherit;
+}
+
+/* Previous and Next hold an <h4>, 24px in Bootstrap 5: the label of View certificate */
+#prev-btn h4,
+#next-btn h4 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.2;
 }
 
 /* ====================
