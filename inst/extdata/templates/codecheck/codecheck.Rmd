@@ -35,7 +35,7 @@ if (file.exists(file.path(root, "codecheck", "codecheck.qmd"))) {
 codecheck::validate_yaml_syntax(file.path(root, "codecheck.yml"))
 ```
 
-```{r check_certificate_id, eval=TRUE, include=FALSE}
+```{r check_certificate_id, eval=TRUE, include=FALSE, message=NA}
 ## Check if certificate identifier is set properly and try to update from GitHub
 ## This will check if the certificate is a placeholder and attempt to retrieve
 ## the actual certificate ID from GitHub issues matching the author names

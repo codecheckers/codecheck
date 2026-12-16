@@ -212,3 +212,11 @@ test_dirs <- list.files(tempdir(), pattern = "^test_(create_workspace|metadata)"
 for (d in test_dirs) {
   if (dir.exists(d)) unlink(d, recursive = TRUE)
 }
+
+# Test 14: the hints about a missing certificate identifier reach the console ----
+# without message=NA, knitr drops the messages of a chunk with include=FALSE
+for (template in c("codecheck.Rmd", "codecheck.qmd")) {
+  lines <- readLines(system.file("extdata", "templates", "codecheck", template, package = "codecheck"))
+  header <- grep("^```\\{r check_certificate_id,", lines, value = TRUE)
+  expect_true(isTRUE(grepl("message=NA", header, fixed = TRUE)), info = template)
+}
