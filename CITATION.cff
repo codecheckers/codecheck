@@ -15,8 +15,8 @@ authors:
     given-names: Sam
     orcid: https://orcid.org/0000-0002-1322-1553
 title: "codecheck R package: Helper Functions for CODECHECK Project"
-version: 0.37.0
+version: 0.38.0
 #doi: 10.5281/zenodo.TODO
-date-released: 2026-12-15
+date-released: 2026-12-16
 license: MIT
 repository-code: https://github.com/codecheckers/codecheck
