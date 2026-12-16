@@ -1682,9 +1682,9 @@ check_issue_references_certificate <- function(context) {
 #' The venue that an issue's labels name, see `CC-REG-008`
 #'
 #' Ignoring case, a label equal to a venue's `name` in `venues.csv`, or to its
-#' `label` there when that is not a type (`check-nl`, `preprint`), names that
-#' venue; failing that, the type label names the venue when exactly one venue
-#' carries the type as its `label`.
+#' `label` there when that is not a type (`check-nl`, `lifecycle journal`),
+#' names that venue; failing that, the type label names the venue when exactly
+#' one venue carries the type as its `label`.
 #'
 #' @param labels The issue's label names
 #' @param type_label The issue's one type label, or `NA`
