@@ -220,3 +220,8 @@ for (template in c("codecheck.Rmd", "codecheck.qmd")) {
   header <- grep("^```\\{r check_certificate_id,", lines, value = TRUE)
   expect_true(isTRUE(grepl("message=NA", header, fixed = TRUE)), info = template)
 }
+
+# Test 15: the certificate identifier of a new codecheck.yml is a known placeholder ----
+# else the templates do not say that it is still to be set
+expect_true(is_placeholder_certificate(
+  system.file("extdata", "templates", "codecheck.yml", package = "codecheck"), check_doi = FALSE))

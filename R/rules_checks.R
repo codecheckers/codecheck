@@ -704,21 +704,6 @@ issue_label_names <- function(issue) {
 #' @noRd
 ID_ASSIGNED_LABEL <- "id assigned"
 
-#' The certificate identifiers reserved in the titles of the register's issues
-#'
-#' Unlike `issue_reserved_certificate()`, which wants the one identifier of one
-#' check, this counts every identifier a title names, also those in the range
-#' of a group of checks: none of them is free for another check.
-#'
-#' @return Character vector; an error when the issues cannot be read
-#' @keywords internal
-#' @noRd
-assigned_certificate_ids <- function() {
-  # gh would wait up to 10 minutes for a used up rate limit to reset
-  issues <- register_github_issues(labels = ID_ASSIGNED_LABEL, .max_wait = 5)
-  unlist(lapply(issues$title, title_certificate_ids))
-}
-
 #' The certificate identifier a register issue reserves, see `CC-CFG-034`
 #'
 #' The one after the last `|` of the title, `Author names | YYYY-NNN`, when the

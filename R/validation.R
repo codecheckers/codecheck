@@ -1153,12 +1153,13 @@ validate_certificate_github_issue <- function(yml_file = "codecheck.yml",
 #' `id assigned`, also within the range of a group of checks. The certificate
 #' templates call this function at every render.
 #'
-#' It does not tell whose reservation it is: an identifier that was given to
-#' another check counts as reserved. [validate_codecheck_yml_rules()] with the
-#' argument `issue` compares it with the one the check's own issue reserves.
+#' An identifier that was given to another check counts as reserved, so a message
+#' names the register row or the issue that holds it, for the codechecker to
+#' compare with their own. [validate_codecheck_yml_rules()] with the argument
+#' `issue` compares it with the one the check's own issue reserves.
 #'
-#' It only ever warns. When the register or its issues cannot be read, e.g.
-#' offline, there is no warning. Nothing is looked up for a missing or a
+#' It never stops. When the register or its issues cannot be read, e.g.
+#' offline, it says nothing. Nothing is looked up for a missing or a
 #' placeholder identifier, see [is_placeholder_certificate()].
 #'
 #' @param yml_file Path to the codecheck.yml file (defaults to "./codecheck.yml")
@@ -1186,33 +1187,67 @@ warn_unreserved_certificate <- function(yml_file = "codecheck.yml", metadata = N
     return(invisible(NA))
   }
 
-  reserved <- tryCatch(
-    certificate %in% registered_certificate_ids() ||
-      certificate %in% assigned_certificate_ids(),
-    error = function(e) NA)
+  holders <- tryCatch(certificate_holders(certificate), error = function(e) NULL)
+  if (is.null(holders)) {
+    return(invisible(NA))
+  }
 
-  if (isFALSE(reserved)) {
+  if (length(holders) == 0) {
     cli::cli_warn(c(
       "Certificate identifier {certificate} in {.file codecheck.yml} is not reserved.",
       "!" = "It may be given to another check.",
       "i" = "An editor reserves it with {.code @chekhovbot certificate set {certificate}} on the check's register issue."
     ))
+  } else {
+    # the holder may be another check that was given the identifier meanwhile
+    # (titles go in by reference, so that cli does not read their braces as code)
+    cli::cli_inform(c(
+      "i" = "Certificate identifier {certificate} is reserved. Please check that it is for your check:",
+      stats::setNames(sprintf("{holders[%d]}", seq_along(holders)), rep("*", length(holders)))
+    ))
   }
-  invisible(reserved)
+  invisible(length(holders) > 0)
 }
 
-#' The certificate identifiers in the published `register.csv`
+#' The checks that hold a certificate identifier
 #'
-#' @return Character vector; an error when the register cannot be read
+#' Asks for the register's issues only when the identifier has no row in
+#' `register.csv`.
+#'
+#' @return Character vector describing each, empty when the identifier is not
+#'   reserved; an error when the register or its issues cannot be read
 #' @keywords internal
 #' @noRd
-registered_certificate_ids <- function() {
-  response <- codecheck_GET(paste0(RULES_REGISTER_RAW, "register.csv"), record_outage = FALSE)
+certificate_holders <- function(certificate) {
+  register <- published_register()
+  rows <- register[trimws(register$Certificate) %in% certificate, ]
+  if (nrow(rows) > 0) {
+    issue <- ifelse(rows$Issue %in% c("", NA), "",
+                    paste0(", issue #", rows$Issue))
+    return(paste0("register.csv: ", rows$Repository, issue))
+  }
+  # gh would wait up to 10 minutes for a used up rate limit to reset
+  issues <- register_github_issues(labels = ID_ASSIGNED_LABEL, .max_wait = 5)
+  # every identifier in the range of a group of checks is taken, unlike in
+  # issue_reserved_certificate(), which wants the one identifier of one check
+  named <- vapply(issues$title, function(title) certificate %in% title_certificate_ids(title),
+                  logical(1))
+  sprintf("issue #%d: %s", issues$number[named], issues$title[named])
+}
+
+#' The published `register.csv`
+#'
+#' @return Data frame of character columns; an error when it cannot be read
+#' @keywords internal
+#' @noRd
+published_register <- function() {
+  response <- codecheck_GET(paste0(RULES_REGISTER_RAW, "register.csv"),
+                            timeout_seconds = 10, record_outage = FALSE)
   httr::stop_for_status(response)
   register <- utils::read.csv(text = httr::content(response, as = "text", encoding = "UTF-8"),
                               colClasses = "character")
-  if (!"Certificate" %in% names(register)) {
+  if (!all(c("Certificate", "Repository", "Issue") %in% names(register))) {
     stop("the response is not the register")
   }
-  trimws(register$Certificate)
+  register
 }

@@ -42,7 +42,7 @@ codecheck::validate_yaml_syntax(file.path(root, "codecheck.yml"))
 
 # Check if certificate is a placeholder
 yml_path <- file.path(root, "codecheck.yml")
-if (codecheck::is_placeholder_certificate(yml_path)) {
+if (codecheck::is_placeholder_certificate(yml_path, check_doi = FALSE)) {
   message("CERTIFICATE ID NOT SET")
 
   # Try to automatically retrieve and update certificate from GitHub
@@ -53,9 +53,8 @@ if (codecheck::is_placeholder_certificate(yml_path)) {
   )
 
   if (!is.null(result$certificate) && result$certificate != "") {
-    message("\n✓ Certificate found! To apply the update, run:")
-    message("\n  codecheck::update_certificate_from_github(apply_update = TRUE)")
-    message("\nOr manually update codecheck.yml with certificate: ", result$certificate)
+    message("\nℹ Possible match: ", result$certificate, " of register issue #", result$issue_number, ".")
+    message("If that issue is your check, set this certificate in codecheck.yml")
   } else {
     message("\nℹ No matching certificate found in GitHub issues.")
     message("You may need to manually set the certificate identifier in codecheck.yml")
@@ -63,10 +62,11 @@ if (codecheck::is_placeholder_certificate(yml_path)) {
 }
 ```
 
-```{r check_certificate_reserved, eval=TRUE, include=FALSE, warning=NA}
+```{r check_certificate_reserved, eval=TRUE, include=FALSE, warning=NA, message=NA}
 ## Warn if the certificate identifier is not reserved in the CODECHECK register,
-## because it may then be given to another check. Never stops the rendering;
-## warning=NA shows the warning in the console, not in the certificate.
+## because it may then be given to another check, or say which check holds it.
+## Never stops the rendering; warning=NA and message=NA show this in the
+## console, not in the certificate.
 codecheck::warn_unreserved_certificate(yml_path)
 ```
 

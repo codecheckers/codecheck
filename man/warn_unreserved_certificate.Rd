@@ -23,12 +23,13 @@ it is in the title of an issue of codecheckers/register that is labelled
 templates call this function at every render.
 }
 \details{
-It does not tell whose reservation it is: an identifier that was given to
-another check counts as reserved. [validate_codecheck_yml_rules()] with the
-argument `issue` compares it with the one the check's own issue reserves.
+An identifier that was given to another check counts as reserved, so a message
+names the register row or the issue that holds it, for the codechecker to
+compare with their own. [validate_codecheck_yml_rules()] with the argument
+`issue` compares it with the one the check's own issue reserves.
 
-It only ever warns. When the register or its issues cannot be read, e.g.
-offline, there is no warning. Nothing is looked up for a missing or a
+It never stops. When the register or its issues cannot be read, e.g.
+offline, it says nothing. Nothing is looked up for a missing or a
 placeholder identifier, see [is_placeholder_certificate()].
 }
 \examples{
