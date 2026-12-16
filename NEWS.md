@@ -7,6 +7,7 @@
 * `validate_codecheck_yml_rules()` has a new argument `issue`, the check's register issue, to compare the certificate identifier with the one reserved there (`CC-CFG-034`, register#231).
 * New `warn_unreserved_certificate()` warns when the certificate identifier in `codecheck.yml` is not reserved and may be given to another check, or names the check that holds it; the certificate templates call it at every render (register#231).
 * `create_codecheck_files()` creates a `codecheck.yml` that declares version 2.0 of the specification, so that all current rules apply to it.
+* `complete_codecheck_yml()` adds the specification version that applies to the file, the newest unless the check is older, no longer always 1.0.
 * The organisations for the checks of every venue are the setting `CONFIG$CODECHECK_ORGANISATIONS`, also for the Zenodo policy check, which had them hardcoded.
 
 ## Bug Fixes

@@ -67,6 +67,17 @@ expect_true(!is.null(updated_yml$repository))
 expect_true(!is.null(updated_yml$check_time))
 expect_true(!is.null(updated_yml$certificate))
 
+# The version added is the one that applies to the file already: the newest, or
+# for an older check the one of its time
+completed_version <- function(lines) {
+  writeLines(c("---", "manifest:", "  - file: output.pdf", lines), test_yml)
+  capture.output(complete_codecheck_yml(test_yml, add_optional = TRUE, apply_updates = TRUE))
+  yaml::read_yaml(test_yml)$version
+}
+expect_equal(completed_version(character(0)),
+             paste0("https://codecheck.org.uk/spec/config/", codecheck_spec_versions()[1], "/"))
+expect_equal(completed_version("check_time: \"2021-06-01\""), "https://codecheck.org.uk/spec/config/1.0/")
+
 # Test 5: Complete file - no missing fields
 cat("---
 version: https://codecheck.org.uk/spec/config/1.0/

@@ -72,7 +72,7 @@ complete_codecheck_yml <- function(yml_file = "codecheck.yml",
   recommended_fields <- list(
     version = list(
       type = "string",
-      placeholder = "https://codecheck.org.uk/spec/config/1.0/"
+      placeholder = paste0("https://codecheck.org.uk/spec/config/", codecheck_spec_version(existing), "/")
     ),
     paper = list(
       type = "list",
