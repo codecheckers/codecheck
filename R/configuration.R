@@ -715,6 +715,9 @@ validate_codecheck_yml <- function(configuration, spec_version = NULL) {
     configuration
   }
 
+  assertthat::assert_that(length(codecheck_yml$report) <= 1,
+                          msg = several_values(codecheck_yml$report, "report identifier"))
+
   # rule: CC-REP-001 report-doi-version-specific, CC-REP-002 report-doi-newest-version
   # the report MUST be a valid DOI
   assertthat::assert_that(codecheck_yml$report %in% rorcid::check_dois(codecheck_yml$report)$good,

@@ -268,8 +268,8 @@ complete_codecheck_yml <- function(yml_file = "codecheck.yml",
 ##' the local codecheck.yml metadata: whether the reference resolves, the title,
 ##' the number of authors, their names and their ORCIDs. These are the rules
 ##' `CC-MET-004` to `CC-MET-008`, run through [validate_codecheck_yml_rules()]
-##' together with the two rules they depend on, `CC-CFG-016` paper-present and
-##' `CC-CFG-021` paper-reference, and reported at the severity the rule file of
+##' together with the rules they depend on, `CC-CFG-016` paper-present,
+##' `CC-CFG-021` paper-reference and `CC-CFG-027` reference-is-url, and reported at the severity the rule file of
 ##' the declared specification version gives them.
 ##'
 ##' A record that cannot be retrieved, because the API is unreachable or rate
@@ -310,7 +310,8 @@ validate_codecheck_yml_metadata <- function(yml_file = "codecheck.yml",
                                             strict = FALSE,
                                             check_orcids = TRUE,
                                             stop_on_error = TRUE) {
-  rules <- c("CC-CFG-016", "CC-CFG-021", "CC-MET-004", "CC-MET-005",
+  # CC-CFG-027 too: the CC-MET rules skip a file with several references
+  rules <- c("CC-CFG-016", "CC-CFG-021", "CC-CFG-027", "CC-MET-004", "CC-MET-005",
              "CC-MET-006", "CC-MET-007",
              if (check_orcids) "CC-MET-008")
   validation <- validate_rules_on_file(yml_file, rules, strict = strict,

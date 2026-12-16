@@ -376,6 +376,65 @@ present <- validate_codecheck_yml_rules(two_certificates, rules = "CC-CFG-025",
 expect_equal(nrow(present), 1L)
 expect_equal(present$detail, "2026-032, 2026-033")
 
+# --- several values where a file has one ---
+
+# One rule per field says so, the other rules have nothing to inspect; every
+# rule gives one result, and none stops the validation.
+config_with <- function(field, values) {
+  config <- complete
+  if (field == "reference") config$paper$reference <- values else config[[field]] <- values
+  config
+}
+with_several <- function(field, values, rules) {
+  validate_codecheck_yml_rules(config_with(field, values), spec_version = "2.0", rules = rules,
+                               stop_on_error = FALSE, quiet = TRUE)
+}
+dois <- c("https://doi.org/10.5281/zenodo.1", "https://doi.org/10.5281/zenodo.2")
+
+reports <- with_several("report", dois, c("CC-CFG-011", "CC-CFG-012", "CC-CFG-013", "CC-CFG-023"))
+expect_equal(reports$outcome, c("error", "skipped", "skipped", "ok"))
+expect_true(grepl(toString(dois), reports$detail[1], fixed = TRUE))
+# a placeholder among them is still found, and named alone
+placeholder <- with_several("report", c(dois[1], "https://doi.org/10.5281/zenodo.example"), "CC-CFG-023")
+expect_equal(placeholder$outcome, "error")
+expect_false(grepl(dois[1], placeholder$detail, fixed = TRUE))
+
+versions <- paste0("https://codecheck.org.uk/spec/config/", c("1.0", "2.0"), "/")
+expect_equal(with_several("version", versions, c("CC-CFG-014", "CC-CFG-015"))$outcome, c("ok", "warning"))
+# they name no version: the file is judged as one without a version node
+expect_equal(codecheck_spec_version(config_with("version", versions)),
+             codecheck_spec_version(config_with("version", NULL)))
+
+references <- with_several("reference", dois, c("CC-CFG-021", "CC-CFG-022", "CC-CFG-027", "CC-CFG-028",
+                                                "CC-CFG-031"))
+expect_equal(references$id, c("CC-CFG-021", "CC-CFG-022", "CC-CFG-027", "CC-CFG-028", "CC-CFG-031"))
+expect_equal(references$outcome, c("ok", "skipped", "warning", "skipped", "skipped"))
+
+# the rules comparing with OpenAlex do not pick one of the references
+metadata_rules <- paste0("CC-MET-00", 4:8)
+compared <- with_several("reference", dois, metadata_rules)
+expect_equal(compared$id, metadata_rules)
+expect_equal(unique(compared$outcome), "skipped")
+expect_true(all(grepl("several", compared$detail)))
+
+# and the validation of the metadata says why it compared nothing
+several_references <- tempfile(fileext = ".yml")
+yaml::write_yaml(config_with("reference", dois), several_references)
+metadata <- suppressMessages(validate_codecheck_yml_metadata(several_references, strict = TRUE,
+                                                             stop_on_error = FALSE))
+expect_false(metadata$valid)
+expect_true(any(grepl("several", unlist(metadata$issues))))
+unlink(several_references)
+
+# rules that the specification version does not have are no results, not an error
+expect_equal(nrow(validate_codecheck_yml_rules(complete, spec_version = "1.0", rules = "CC-CFG-034",
+                                               stop_on_error = FALSE, quiet = TRUE)), 0L)
+
+# the gate of the register stops with a message of its own, not an R error
+for (field in c("report", "reference")) {
+  expect_error(validate_codecheck_yml(config_with(field, dois)), pattern = "several", info = field)
+}
+
 # --- CC-CFG-034 certificate-matches-reserved ---
 
 # The cases of chekhov's reserved_test.go, with the identifier read from the

@@ -9,11 +9,11 @@
 #'
 #' @param version Value of the `version` node, e.g.
 #'   `https://codecheck.org.uk/spec/config/1.0/`.
-#' @return The version as a string, or `NA` if it names none.
+#' @return The version as a string, or `NA` if it names none, or several.
 #' @keywords internal
 #' @noRd
 spec_version_from_url <- function(version, published_only = TRUE) {
-  if (!has_value(version)) {
+  if (!has_value(version) || length(version) > 1) {
     return(NA_character_)
   }
   known <- codecheck_spec_versions()
@@ -420,7 +420,8 @@ run_rule_check <- function(rule, check_name, context, strict) {
     # ever raises.
     fail = if (strict && rule$severity == "warning") "error" else rule$severity
   )
-  rule_result_row(rule, outcome, result$detail)
+  # one row per rule, also when a check names several values
+  rule_result_row(rule, outcome, if (!is.null(result$detail)) toString(result$detail))
 }
 
 #' @keywords internal
