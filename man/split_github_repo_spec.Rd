@@ -10,7 +10,8 @@ split_github_repo_spec(x)
 \item{x}{the `org/repo` or `org/repo|path` spec}
 }
 \value{
-a named list with `org` and `repo`
+a named list with `org`, `repo` and `path`, which is `""` without a
+  sub-path
 }
 \description{
 Repository specs from `register.csv` are `org/repo` or `org/repo|path`

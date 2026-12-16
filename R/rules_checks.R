@@ -1524,8 +1524,7 @@ check_repository_in_organisation <- function(context) {
     type <- specs[[i]][["type"]]
     # a deposit has no organisation to be in
     if (!type %in% c("github", "gitlab")) next
-    # without the directory in the repository, "|sub/dir"
-    repository <- paste0(type, "::", sub("\\|.*$", "", specs[[i]][["repo"]]))
+    repository <- paste0(type, "::", specs[[i]][["project"]])
     if (in_organisation(repository, EVERY_VENUE_ORGANISATIONS)) next
     if (is.null(context$venue_table)) {
       return(rule_skip("no venues.csv with the organisations of the venues"))

@@ -56,22 +56,12 @@ normalize_person_lists <- function(config_yml) {
 #' @importFrom gh gh
 #' @param x the org/repo to download the file from
 get_codecheck_yml_github <- function(x) {
-  org_repo <- regmatches(x, regexpr("/", x), invert =TRUE)[[1]]
-  
-  if (length(org_repo) != 2) {
-    stop("Incomplete repo specification for type 'github', need 'org/repo(|path)' but have '", x, "'")
-  }
-  
-  repo_path <- strsplit(org_repo[[2]], "|", fixed = TRUE)[[1]]
-  path <- ""
-  if (length(repo_path) == 2) {
-    org_repo[[2]] <- repo_path[[1]]
-    path <- repo_path[[2]]
-  }
-  
+  spec <- split_github_repo_spec(x)
+  path <- spec$path
+
   repo_files <- gh::gh("GET /repos/:org/:repo/contents/:path",
-                       org = org_repo[[1]],
-                       repo = org_repo[[2]],
+                       org = spec$org,
+                       repo = spec$repo,
                        path = path,
                        .accept = "application/vnd.github.VERSION.raw")
   repo_file_names <- sapply(repo_files, "[[", "name")
@@ -79,8 +69,8 @@ get_codecheck_yml_github <- function(x) {
   if ("codecheck.yml" %in% repo_file_names) {
     config_file_response <- gh::gh(
       "GET /repos/:org/:repo/contents/:file",
-      org = org_repo[[1]],
-      repo = org_repo[[2]],
+      org = spec$org,
+      repo = spec$repo,
       file = ifelse(path == "", "codecheck.yml", paste0(path, "/codecheck.yml")),
       .accept = "application/vnd.github.VERSION.raw")
     config_file <- yaml::read_yaml(text = config_file_response$message)
@@ -170,16 +160,29 @@ get_codecheck_yml_gitlab <- function(x) {
 #' callers that only need `org`/`repo` can drop the `path` piece.
 #'
 #' @param x the `org/repo` or `org/repo|path` spec
-#' @return a named list with `org` and `repo`
+#' @return a named list with `org`, `repo` and `path`, which is `""` without a
+#'   sub-path
 split_github_repo_spec <- function(x) {
-  org_repo <- regmatches(x, regexpr("/", x), invert = TRUE)[[1]]
+  parts <- split_repository_path(x)
+  org_repo <- regmatches(parts[["project"]], regexpr("/", parts[["project"]]), invert = TRUE)[[1]]
 
   if (length(org_repo) != 2) {
     stop("Incomplete repo specification for type 'github', need 'org/repo(|path)' but have '", x, "'")
   }
 
-  repo_path <- strsplit(org_repo[[2]], "|", fixed = TRUE)[[1]]
-  list(org = org_repo[[1]], repo = repo_path[[1]])
+  list(org = org_repo[[1]], repo = org_repo[[2]], path = parts[["path"]])
+}
+
+#' Split the directory off a repository, `project|path`
+#'
+#' @param repo the repository as in `register.csv`, without its platform
+#' @return a named character vector with `project` and `path`, which is `""`
+#'   when the repository names no directory
+#' @keywords internal
+#' @noRd
+split_repository_path <- function(repo) {
+  c(project = sub("\\|.*$", "", repo),
+    path = if (grepl("|", repo, fixed = TRUE)) sub("^[^|]*\\|", "", repo) else "")
 }
 
 #' Retrieve repository metadata from the GitHub API
@@ -341,10 +344,13 @@ zenodo_record <- function(x, sandbox = FALSE) {
 #' - `osf::ABC12`
 #' - `github::codecheckers/Piccolo-2020`
 #' - `gitlab::cdchck/Piccolo-2020`
+#' - `github::reproducible-agile/reviews-2025|reports/08`, with the directory of
+#'   the `codecheck.yml`
 #' 
 #' @author Daniel Nuest
 #' @param x the repository specification to parse
-#' @return a named character vector with the items `type` and `repo`
+#' @return a named character vector with the items `type`, `repo` (as written),
+#'   and its parts `project` and `path` (`""` without a directory)
 parse_repository_spec <- function(x) {
   pieces <- strsplit(x, "::", fixed = TRUE)[[1]]
   
@@ -361,7 +367,7 @@ parse_repository_spec <- function(x) {
     stop("Unsupported repository type '", type, "' - must be one of ", toString(supported_repos))
   }
   
-  return(c(type = type, repo = repo))
+  return(c(type = type, repo = repo, split_repository_path(repo)))
 }
 
 get_codecheck_yml_cached <- R.cache::addMemoization(get_codecheck_yml_uncached)
