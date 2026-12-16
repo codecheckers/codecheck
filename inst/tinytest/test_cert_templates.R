@@ -156,12 +156,10 @@ expect_true(grepl("\\.cert-container > \\.row > \\[class\\*=\"col-\"\\]:first-ch
 expect_true(grepl("\\.cert-container > \\.row > \\[class\\*=\"col-\"\\]:last-child \\{ padding-right: 0; \\}", css),
             info = "the last column drops its right gutter")
 
-# Certificate pages load Bootstrap 5 after Bootstrap 3, and its .container-fluid
-# halves the page container's padding (1.5rem is 15px next to Bootstrap 3's
-# 10px root font size). Without this rule the header and content are 15px
-# wider than on the list pages
+# Bootstrap 5's .container-fluid pads by 0.75rem (12px); the page container
+# keeps the 15px it had with Bootstrap 3
 expect_true(grepl("\\.container-fluid\\.main-container \\{ padding-left: 15px; padding-right: 15px; \\}", css),
-            info = "the page container keeps Bootstrap 3's 15px padding on certificate pages")
+            info = "the page container keeps its 15px padding")
 
 # The work details box: "All details" to the work page of a DOI-identified
 # work; a work without a DOI has no work page and keeps its OpenAlex link
@@ -225,3 +223,10 @@ expect_true(grepl("\\.btn-codecheck,\\s*#prev-btn,\\s*#next-btn,\\s*#work-page-b
 btn_rule <- css_rule("#work-page-btn")
 expect_true(grepl("font-size: 1rem", btn_rule), info = "the buttons share the label size")
 expect_true(grepl("line-height: 1.2", btn_rule), info = "the buttons share the line height")
+
+# The footer links are green, like the menu and the breadcrumbs: the general
+# blue link rule of .main-container must not win
+expect_true(grepl("\\.main-container \\.footer-content a:not\\(\\.btn\\) \\{[^}]*color: #008033", css),
+            info = "the footer links are green")
+expect_true(grepl("\\.main-container \\.footer-content a:not\\(\\.btn\\):hover,\\s*\\.main-container \\.footer-content a:not\\(\\.btn\\):focus \\{[^}]*color: #005522", css),
+            info = "the footer links are dark green on hover and focus")

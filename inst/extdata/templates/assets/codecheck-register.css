@@ -273,10 +273,8 @@ nav[aria-label="breadcrumb"] {
 .cert-container > .row > [class*="col-"]:first-child { padding-left: 0; }
 .cert-container > .row > [class*="col-"]:last-child { padding-right: 0; }
 
-/* Certificate pages load Bootstrap 5 after Bootstrap 3 (see the templates), and
-   its .container-fluid halves the page container's padding (0.9375rem is 15px next
-   to Bootstrap 3's 10px root font size). Keep Bootstrap 3's 15px, so the header
-   and the content are as wide as on the list pages. */
+/* Bootstrap 5's .container-fluid pads by 0.75rem (12px). The page container
+   keeps the 15px it had with Bootstrap 3, which the layout was made for. */
 .container-fluid.main-container { padding-left: 15px; padding-right: 15px; }
 
 /* The preview box's header holds buttons, the other two a title: one height
@@ -348,6 +346,15 @@ body {
 .main-container .breadcrumb-item a:focus {
     color: #005522;
     text-decoration: underline;
+}
+
+.main-container .footer-content a:not(.btn) {
+    color: #008033;
+}
+
+.main-container .footer-content a:not(.btn):hover,
+.main-container .footer-content a:not(.btn):focus {
+    color: #005522;
 }
 
 .main-container table {
@@ -721,8 +728,8 @@ h1 {
 /* Below the same breakpoint the least important columns are hidden entirely -
    scrolling four columns sideways is still work. add_column_priority_classes()
    marks them; the markup, and every data export, keeps them all. The class
-   deliberately does not start with "col-": Bootstrap 3 sets
-   `table td[class*="col-"] { display: table-cell }`, which would win. */
+   deliberately does not start with "col-", which is Bootstrap's prefix for grid
+   columns and would pull in their styles. */
 @media (max-width: 767px) {
     .low-priority {
         display: none;

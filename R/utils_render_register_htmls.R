@@ -644,10 +644,8 @@ add_sortable_th_attributes <- function(html_file_path, filter = NULL) {
 #'
 #' @param html_file_path The path to the rendered index.html file.
 add_column_priority_classes <- function(html_file_path) {
-  # The class name must not start with "col-": Bootstrap 3, which the rendered
-  # pages load, has `table td[class*="col-"] { display: table-cell }`, whose
-  # specificity beats a single class and would silently keep the columns
-  # visible.
+  # The class name must not start with "col-", which is Bootstrap's prefix for
+  # grid columns and would pull in their styles.
   low_priority_headers <- c("Report", "Type", "DOI", "ORCID", "Check types",
                             "ROR", "Country")
   note_html <- paste0(

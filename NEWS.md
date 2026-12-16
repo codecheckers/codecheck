@@ -1,5 +1,9 @@
 # codecheck (development version)
 
+## Bug Fixes
+
+* The footer links are green again, like the main menu and the breadcrumbs.
+
 # codecheck 0.38.0
 
 ## Bug Fixes
