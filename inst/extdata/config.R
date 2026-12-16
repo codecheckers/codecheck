@@ -2,6 +2,13 @@ CONFIG <- new.env()
 
 utils::globalVariables(c("CONFIG"))
 
+# CODECHECK ORGANISATIONS
+
+# The GitHub organisations and GitLab groups that hold the repositories of
+# checks at every venue, each with its platform as in register.csv. A venue's
+# further organisations are in the `organisations` column of venues.csv.
+CONFIG$CODECHECK_ORGANISATIONS <- c("github::codecheckers", "gitlab::cdchck")
+
 # REGISTER TABLE
 
 # Specifying the register table column widths

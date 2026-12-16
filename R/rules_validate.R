@@ -238,7 +238,8 @@ run_rules <- function(context, spec_version, rules = NULL, strict = FALSE,
 ##' codecheckers/register (`CC-REG-006`) whose title carries the certificate
 ##' identifier (`CC-REG-007`) and whose labels name the row's `Type` and
 ##' `Venue` (`CC-REG-008`), and that every GitHub or GitLab repository is in
-##' the `codecheckers` organisation, the `cdchck` group or an organisation that
+##' the `codecheckers` organisation, the `cdchck` group (the setting
+##' `CONFIG$CODECHECK_ORGANISATIONS`) or an organisation that
 ##' the `organisations` column of `venues.csv` lists for the row's `Venue`
 ##' (`CC-REG-009`). Severities come from the rule file, as for
 ##' [validate_codecheck_yml_rules()]. [register_check()] runs this first.

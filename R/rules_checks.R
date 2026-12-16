@@ -1472,11 +1472,6 @@ check_venue_known <- function(context) {
   }
 }
 
-#' The organisations every venue may use, see `CC-REG-009`
-#' @keywords internal
-#' @noRd
-EVERY_VENUE_ORGANISATIONS <- c("github::codecheckers", "gitlab::cdchck")
-
 #' The organisations one venue lists in `venues.csv`, see `CC-REG-009`
 #'
 #' The same reading as chekhov's `readOrganisations()`: entries separated by
@@ -1519,13 +1514,14 @@ check_repository_in_organisation <- function(context) {
     return(rule_skip("no repository to place, see CC-REG-003"))
   }
 
+  every_venue <- codecheck_organisations()
   findings <- character(0)
   for (i in which(readable)) {
     type <- specs[[i]][["type"]]
     # a deposit has no organisation to be in
     if (!type %in% c("github", "gitlab")) next
     repository <- paste0(type, "::", specs[[i]][["project"]])
-    if (in_organisation(repository, EVERY_VENUE_ORGANISATIONS)) next
+    if (in_organisation(repository, every_venue)) next
     if (is.null(context$venue_table)) {
       return(rule_skip("no venues.csv with the organisations of the venues"))
     }
@@ -1547,7 +1543,7 @@ check_repository_in_organisation <- function(context) {
   if (length(findings) == 0) {
     rule_pass()
   } else {
-    rule_fail(paste("repositories not in", paste(EVERY_VENUE_ORGANISATIONS, collapse = " or "),
+    rule_fail(paste("repositories not in", paste(every_venue, collapse = " or "),
                     "or an organisation of their venue:", paste(findings, collapse = ", ")))
   }
 }

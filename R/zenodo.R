@@ -1102,10 +1102,11 @@ zenodo_policy_check <- function(record_metadata, files = NULL, record = NULL,
   repo_idx <- which(tolower(relations) %in% repo_relations)
   if (length(repo_idx) > 0) {
     repo_ids <- unlist(lapply(m$related_identifiers[repo_idx], function(r) r$identifier))
-    in_org <- any(grepl("github.com/codecheckers|gitlab.com/cdchck", repo_ids))
+    in_org <- any(in_codecheck_organisation_url(repo_ids))
     add("related work: repository", if (in_org) "pass" else "warn",
         paste0(paste(repo_ids, collapse = "; "),
-               if (!in_org) " - policy asks for a repository in codecheckers/ or cdchck" else ""))
+               if (!in_org) paste(" - policy asks for a repository in",
+                                  paste(codecheck_organisations(), collapse = " or ")) else ""))
   } else {
     add("related work: repository", "fail", "no relation to a code/data repository")
   }
@@ -1571,12 +1572,12 @@ curate_zenodo_record <- function(record,
     if (is.list(repo_url) && length(repo_url) > 0) repo_url <- repo_url[[1]]
     if (is.character(repo_url) && nchar(repo_url) > 0) {
       repo_url <- gsub("[<>]", "", repo_url)
-      if (grepl("github.com/codecheckers|gitlab.com/cdchck", repo_url)) {
+      if (in_codecheck_organisation_url(repo_url)) {
         changes$repository <- list(from = "missing",
                                    to = paste0("isSupplementedBy ", repo_url),
                                    identifier = repo_url)
       } else {
-        # a repository outside codecheckers/cdchck is not what the policy asks
+        # a repository outside the CODECHECK organisations is not what the policy asks
         # for, so surface it rather than deposit it
         changes$repository_manual <- list(from = "missing", to = repo_url)
       }

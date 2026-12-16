@@ -335,6 +335,39 @@ zenodo_record <- function(x, sandbox = FALSE) {
   zenodo$getRecordById(x)
 }
 
+#' The organisations that hold the repositories of checks at every venue
+#'
+#' `CONFIG$CODECHECK_ORGANISATIONS`, or the setting of the packaged `config.R`
+#' when no configuration is loaded, which is only so within a render or a
+#' register check.
+#'
+#' @return Organisations with their platform, e.g. `github::codecheckers`
+#' @keywords internal
+#' @noRd
+codecheck_organisations <- function() {
+  if (exists("CONFIG") && !is.null(CONFIG$CODECHECK_ORGANISATIONS)) {
+    return(CONFIG$CODECHECK_ORGANISATIONS)
+  }
+  # below the global environment, not this function's: config.R calls
+  # globalVariables(), which is an error from inside the locked namespace
+  packaged <- new.env(parent = globalenv())
+  source(system.file("extdata", "config.R", package = "codecheck"), local = packaged)
+  packaged$CONFIG$CODECHECK_ORGANISATIONS
+}
+
+#' Whether URLs are of repositories in one of the `codecheck_organisations()`
+#' @param urls Character vector of URLs
+#' @keywords internal
+#' @noRd
+in_codecheck_organisation_url <- function(urls) {
+  # https://github.com/codecheckers/paper is github::codecheckers/paper
+  repositories <- sub("^(https?://)?(www\\.)?(github|gitlab)\\.com/", "\\L\\3\\E::", urls,
+                      ignore.case = TRUE, perl = TRUE)
+  organisations <- codecheck_organisations()
+  vapply(repositories, function(repository) isTRUE(in_organisation(repository, organisations)),
+         logical(1), USE.NAMES = FALSE)
+}
+
 #' Parse the repository specification in the column "Repo" in the register CSV file
 #' 
 #' Based roughly on [`remotes::parse_one_extra`](https://github.com/r-lib/remotes/blob/master/R/deps.R#L519)
