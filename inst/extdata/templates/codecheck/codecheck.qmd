@@ -69,6 +69,13 @@ if (codecheck::is_placeholder_certificate(yml_path)) {
 }
 ```
 
+```{r check_certificate_reserved, eval=TRUE, include=FALSE, warning=NA}
+## Warn if the certificate identifier is not reserved in the CODECHECK register,
+## because it may then be given to another check. Never stops the rendering;
+## warning=NA shows the warning in the console, not in the certificate.
+codecheck::warn_unreserved_certificate(yml_path)
+```
+
 ```{r manifest, eval=TRUE, include=FALSE}
 metadata <- codecheck::codecheck_metadata(root)
 manifest <- metadata$manifest

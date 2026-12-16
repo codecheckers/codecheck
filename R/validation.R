@@ -1144,3 +1144,75 @@ validate_certificate_github_issue <- function(yml_file = "codecheck.yml",
     }
   })
 }
+
+#' Warn about a certificate identifier that is not reserved
+#'
+#' An identifier written into `codecheck.yml` before it is reserved may be given
+#' to another check. It is reserved when `register.csv` has a row for it, or when
+#' it is in the title of an issue of codecheckers/register that is labelled
+#' `id assigned`, also within the range of a group of checks. The certificate
+#' templates call this function at every render.
+#'
+#' It does not tell whose reservation it is: an identifier that was given to
+#' another check counts as reserved. [validate_codecheck_yml_rules()] with the
+#' argument `issue` compares it with the one the check's own issue reserves.
+#'
+#' It only ever warns. When the register or its issues cannot be read, e.g.
+#' offline, there is no warning. Nothing is looked up for a missing or a
+#' placeholder identifier, see [is_placeholder_certificate()].
+#'
+#' @param yml_file Path to the codecheck.yml file (defaults to "./codecheck.yml")
+#' @param metadata Optional metadata list. If NULL (default), loads from yml_file.
+#' @return Invisibly, `TRUE` if the identifier is reserved, `FALSE` if it is not,
+#'   and `NA` if there is none to look up or the register could not be read.
+#' @examples
+#' \dontrun{
+#' warn_unreserved_certificate()
+#' }
+#' @seealso [validate_codecheck_yml_rules()], [validate_certificate_github_issue()]
+#' @author Daniel Nuest
+#' @export
+warn_unreserved_certificate <- function(yml_file = "codecheck.yml", metadata = NULL) {
+  if (is.null(metadata)) {
+    if (!file.exists(yml_file)) {
+      stop("codecheck.yml file not found at: ", yml_file)
+    }
+    metadata <- yaml::read_yaml(yml_file)
+  }
+
+  certificate <- trimws(metadata$certificate)
+  if (length(certificate) != 1 || !grepl("^[0-9]{4}-[0-9]{3}$", certificate) ||
+      is_placeholder_certificate(metadata = metadata, check_doi = FALSE)) {
+    return(invisible(NA))
+  }
+
+  reserved <- tryCatch(
+    certificate %in% registered_certificate_ids() ||
+      certificate %in% assigned_certificate_ids(),
+    error = function(e) NA)
+
+  if (isFALSE(reserved)) {
+    cli::cli_warn(c(
+      "Certificate identifier {certificate} in {.file codecheck.yml} is not reserved.",
+      "!" = "It may be given to another check.",
+      "i" = "An editor reserves it with {.code @chekhovbot certificate set {certificate}} on the check's register issue."
+    ))
+  }
+  invisible(reserved)
+}
+
+#' The certificate identifiers in the published `register.csv`
+#'
+#' @return Character vector; an error when the register cannot be read
+#' @keywords internal
+#' @noRd
+registered_certificate_ids <- function() {
+  response <- codecheck_GET(paste0(RULES_REGISTER_RAW, "register.csv"), record_outage = FALSE)
+  httr::stop_for_status(response)
+  register <- utils::read.csv(text = httr::content(response, as = "text", encoding = "UTF-8"),
+                              colClasses = "character")
+  if (!"Certificate" %in% names(register)) {
+    stop("the response is not the register")
+  }
+  trimws(register$Certificate)
+}
