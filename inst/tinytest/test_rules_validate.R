@@ -50,7 +50,7 @@ as_2_0 <- without_report_check(
 # 2.0 has rules 1.0 does not, and never the other way round.
 expect_true(all(as_1_0$id %in% as_2_0$id))
 expect_equal(sort(setdiff(as_2_0$id, as_1_0$id)),
-             c("CC-CFG-029", "CC-CFG-030", "CC-CFG-032", "CC-CFG-033", "CC-MET-009", "CC-MET-010"))
+             c("CC-CFG-029", "CC-CFG-030", "CC-CFG-032", "CC-CFG-033", "CC-CFG-034", "CC-MET-009", "CC-MET-010"))
 
 # Two of the fixture's authors have no ORCID: advice under 1.0, a failure under
 # 2.0. Same check function, different severity, which is the point.
@@ -355,5 +355,55 @@ expect_equal(validate_codecheck_yml_rules(no_files, rules = "CC-CFG-005", stop_o
 no_files$manifest <- list(list(file = "figure1.png"), list(comment = "Prints its results."))
 expect_equal(validate_codecheck_yml_rules(no_files, rules = "CC-CFG-005", stop_on_error = FALSE,
                                           quiet = TRUE)$outcome, "error")
+
+# --- CC-CFG-034 certificate-matches-reserved ---
+
+# The cases of chekhov's reserved_test.go, with the identifier read from the
+# title of the check's issue when that carries the label "id assigned".
+source("mocks.R")
+reserving <- function(title, labels = "id assigned") {
+  function(number) list(number = number, title = title, labels = lapply(labels, function(l) list(name = l)))
+}
+cfg034 <- function(certificate, get_issue, issue = 231) {
+  config <- complete
+  config$certificate <- certificate
+  with_mocked_codecheck(
+    list(register_github_issue = get_issue),
+    validate_codecheck_yml_rules(config, rules = "CC-CFG-034", issue = issue,
+                                 stop_on_error = FALSE, quiet = TRUE))
+}
+
+expect_equal(cfg034("2026-032", reserving("A, B | 2026-032"))$outcome, "ok")
+expect_equal(cfg034("2026-032 ", reserving("A, B |  2026-032 "))$outcome, "ok")
+expect_equal(cfg034("2026-032", reserving("A | B | 2026-032", c("journal", "ID assigned")))$outcome, "ok")
+
+other_identifier <- cfg034("2026-032", reserving("A, B | 2026-105"))
+expect_equal(other_identifier$outcome, "error")
+expect_true(grepl("2026-032", other_identifier$detail, fixed = TRUE))
+expect_true(grepl("2026-105", other_identifier$detail, fixed = TRUE))
+
+# nothing known to be reserved: no label, a title without one identifier in
+# its place, such as a group's range, an unreadable issue
+for (get_issue in list(reserving("A, B | 2026-105", "journal"), reserving("A, B | 2026-105", character(0)),
+                       reserving("A, B | 2026-NNN"), reserving("2026-105"),
+                       reserving("AGILEGIS 2026 | 2026-004/2026-017"),
+                       function(number) stop("offline"))) {
+  expect_equal(cfg034("2026-032", get_issue)$outcome, "skipped")
+}
+
+# no certificate, or no issue: skipped without asking GitHub
+asked <- FALSE
+asking <- function(number) asked <<- TRUE
+expect_equal(cfg034(NULL, asking)$outcome, "skipped")
+expect_equal(cfg034("2026-032", asking, issue = NULL)$outcome, "skipped")
+expect_false(asked)
+
+# several certificates are no identifier to compare, and no crash
+expect_equal(cfg034(c("2026-032", "2026-033"), reserving("A, B | 2026-032"))$outcome, "skipped")
+
+# specification 1.0 has no such rule: an issue given for nothing is said
+expect_warning(validate_codecheck_yml_rules(complete, spec_version = "1.0", issue = 231,
+                                            stop_on_error = FALSE, quiet = TRUE),
+               pattern = "1.0 has no rule CC-CFG-034")
 
 assignInNamespace("codecheck_GET", online_GET, ns = "codecheck")

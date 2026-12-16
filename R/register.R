@@ -593,15 +593,16 @@ register_update_stats <- function(docs_dir = "docs",
 #' This functions starts of a `data.frame` read from the local register file.
 #'
 #' **Note**: The validation of `codecheck.yml` files happens in function `validate_codecheck_yml()`.
-#' The rules about the register as a whole - identifier sequence, venue types
-#' and venues - are run first with [validate_register_rules()]; a rule failed at
-#' severity error stops the check once every entry has been checked.
+#' The rules about the register as a whole - identifier sequence, venue types,
+#' venues and the organisations of the repositories - are run first with
+#' [validate_register_rules()]; a rule failed at severity error stops the check
+#' once every entry has been checked.
 #' Certificate IDs must also be unique across the whole register; this is checked
 #' once up front, over all rows, before any per-entry checks run.
 #'
-#' Also checks the checked repository itself: organisation membership
-#' (`check_repository_org()`), archived status (`check_repository_archived()`),
-#' CODECHECK badge presence (`check_repository_badge()`), license presence
+#' Also checks the checked repository itself: archived status
+#' (`check_repository_archived()`), CODECHECK badge presence
+#' (`check_repository_badge()`), license presence
 #' (`check_repository_license()`) and the `codecheck` topic tag
 #' (`check_repository_topic()`).
 #'
@@ -673,11 +674,10 @@ register_check <- function(register = read.csv("register.csv", as.is = TRUE, com
     cat("Checking", toString(register[i, ]), "\n")
     entry <- register[i, ]
 
-    # repository-level checks: org membership (fail), archived status
-    # (warning), badge and license presence (info)
+    # repository-level checks: archived status (warning), badge and license
+    # presence (info); the organisation is CC-REG-009's
     spec <- tryCatch(parse_repository_spec(entry$Repository), error = function(e) NULL)
     if (!is.null(spec)) {
-      check_repository_org(entry, spec)
       check_repository_archived(entry, spec)
       check_repository_badge(entry, spec)
       check_repository_license(entry, spec)

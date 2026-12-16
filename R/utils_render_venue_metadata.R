@@ -43,9 +43,7 @@ parse_venue_identifiers <- function(identifiers_str) {
     return(list())
   }
 
-  entries <- strsplit(identifiers_str, ";", fixed = TRUE)[[1]]
-  entries <- trimws(entries)
-  entries <- entries[nzchar(entries)]
+  entries <- split_venue_cell(identifiers_str)
 
   lapply(entries, function(entry) {
     # Only the first three "|" separate name/icon/value/url - the url itself
@@ -257,4 +255,15 @@ venue_organisation_ror <- function(identifiers) {
   }
 
   NA_character_
+}
+
+#' The entries of a `;`-separated cell of venues.csv
+#'
+#' @param cell The raw column value, possibly `NA`, empty or `NULL`.
+#' @return A character vector of the trimmed, non-empty entries.
+#' @keywords internal
+#' @noRd
+split_venue_cell <- function(cell) {
+  entries <- trimws(unlist(strsplit(as.character(cell), ";", fixed = TRUE)))
+  entries[!is.na(entries) & nzchar(entries)]
 }

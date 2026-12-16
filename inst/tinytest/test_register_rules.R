@@ -38,8 +38,9 @@ detail_of <- function(results, id) results$detail[results$id == id]
 good <- register_of(c("2025-001", "2025-002", "2026-001"))
 results <- run(good)
 expect_equal(sort(results$id), c("CC-REG-002", "CC-REG-004", "CC-REG-005",
-                                  "CC-REG-006", "CC-REG-007", "CC-REG-008"))
-expect_true(all(results$outcome[results$id %in% c("CC-REG-002", "CC-REG-004", "CC-REG-005")] == "ok"))
+                                  "CC-REG-006", "CC-REG-007", "CC-REG-008",
+                                  "CC-REG-009"))
+expect_true(all(results$outcome[results$id %in% c("CC-REG-002", "CC-REG-004", "CC-REG-005", "CC-REG-009")] == "ok"))
 # without Issue numbers there is nothing to look up
 expect_true(all(results$outcome[results$id %in% c("CC-REG-006", "CC-REG-007", "CC-REG-008")] == "skipped"))
 
@@ -260,6 +261,127 @@ for (venue in names(venue_types)) {
                info = paste("the labels wanted for", venue, "name it"))
 }
 unlink(labels_venues)
+
+# --- CC-REG-009 repository-in-organisation, a warning ---
+
+# The cases of chekhov's organisations_test.go and stub_test.go, so that the
+# register and the bot decide alike (codecheckers/chekhov#76).
+
+# one cell of the organisations column
+read_organisations <- codecheck:::venue_organisations
+expect_organisations <- function(cell, allowed = character(0), invalid = character(0)) {
+  expect_equal(read_organisations(cell), list(allowed = allowed, invalid = invalid),
+               info = paste0("the cell '", cell, "'"))
+}
+expect_organisations("")
+expect_organisations(NA)
+expect_organisations(character(0))
+expect_organisations("github::org-a", "github::org-a")
+expect_organisations("github::org-a;gitlab::ga", c("github::org-a", "gitlab::ga"))
+expect_organisations(" github::org-a ; github::org-b; ", c("github::org-a", "github::org-b"))
+expect_organisations("gitlab::group/sub/deeper", "gitlab::group/sub/deeper")
+expect_organisations("github::org-a;org-b", "github::org-a", "org-b")
+expect_organisations("osf::abcde", invalid = "osf::abcde")
+expect_organisations("github::org-a/repo", invalid = "github::org-a/repo")
+expect_organisations("gitlab::group//sub", invalid = "gitlab::group//sub")
+expect_organisations("gitlab::group/", invalid = "gitlab::group/")
+expect_organisations("github::", invalid = "github::")
+
+organisations_venues <- tempfile(fileext = ".csv")
+reg009 <- function(repositories, venues = "V", organisations = "", venues_file = organisations_venues) {
+  write.csv(data.frame(name = c("V", "Other"), label = "journal",
+                       organisations = c(organisations, "github::other-org")),
+            organisations_venues, row.names = FALSE)
+  register <- register_of(sprintf("2026-%03d", seq_along(repositories)), "journal", venues)
+  register$Repository <- repositories
+  results <- validate_register_rules(register, venues_file = venues_file, get_issues = fake_issues,
+                                     stop_on_error = FALSE, quiet = TRUE)
+  results[results$id == "CC-REG-009", ]
+}
+expect_held <- function(organisation, repository, held) {
+  expect_equal(reg009(repository, organisations = organisation)$outcome, if (held) "ok" else "warning",
+               info = paste(organisation, if (held) "holds" else "does not hold", repository))
+}
+
+# the two organisations every venue may use
+expect_held("", "github::codecheckers/demo", TRUE)
+expect_held("", "github::CodeCheckers/demo", TRUE)
+expect_held("", "gitlab::cdchck/group/demo", TRUE)
+expect_held("", "github::codecheckers-too/demo", FALSE)
+expect_held("", "github::cdchck/demo", FALSE)
+expect_held("", "gitlab::codecheckers/demo", FALSE)
+
+# the venue's own: platform and whole segments compared, case ignored
+expect_held("github::org-a", "github::org-a/paper", TRUE)
+expect_held("github::org-a", "github::Org-A/paper", TRUE)
+expect_held("github::Org-A", "github::org-a/paper", TRUE)
+expect_held("github::org-a", "github::org-a/reviews|reports/08", TRUE)
+expect_held("github::org-a", "github::author/paper|org-a/08", FALSE)
+expect_held("github::org-a", "github::org-ab/paper", FALSE)
+expect_held("github::org-a", "gitlab::org-a/paper", FALSE)
+expect_held("github::org.a", "github::org-a/paper", FALSE)
+expect_held("github::org-a;gitlab::ga", "gitlab::ga/paper", TRUE)
+# a GitLab subgroup holds what is below it, not beside, above or named like it
+expect_held("gitlab::group/sub", "gitlab::group/sub/paper", TRUE)
+expect_held("gitlab::group/sub", "gitlab::group/sub/deeper/paper", TRUE)
+expect_held("gitlab::group/sub", "gitlab::group/subway/paper", FALSE)
+expect_held("gitlab::group/sub", "gitlab::group/paper", FALSE)
+expect_held("gitlab::group/sub", "gitlab::group/sub", FALSE)
+
+# deposits have no organisation to be in
+deposits <- c("osf::abcde", "zenodo::123", "zenodo-sandbox::123")
+expect_equal(reg009(deposits)$outcome, "ok")
+
+# the finding names the row, where the repository should be, and only the
+# rows that are elsewhere
+outside <- reg009(c("github::codecheckers/demo", "github::author/paper"), organisations = "github::org-a;gitlab::ga")
+expect_equal(outside$outcome, "warning")
+expect_true(grepl("2026-002 github::author/paper", outside$detail, fixed = TRUE))
+expect_true(grepl("V: github::org-a, gitlab::ga", outside$detail, fixed = TRUE))
+expect_true(grepl("github::codecheckers or gitlab::cdchck", outside$detail, fixed = TRUE))
+expect_false(grepl("2026-001", outside$detail, fixed = TRUE))
+
+# one venue's organisation is not another's; a venue is found whatever its case
+expect_equal(reg009("github::other-org/paper", "V")$outcome, "warning")
+expect_equal(reg009("github::other-org/paper", "other")$outcome, "ok")
+expect_equal(reg009("github::other-org/paper", "Unlisted")$outcome, "warning")
+expect_equal(reg009("github::other-org/paper", NA)$outcome, "warning")
+
+# an entry without a known platform allows nothing and is named; the others count
+unreadable <- reg009("github::nowhere/paper", organisations = "github::org-a;nowhere")
+expect_equal(unreadable$outcome, "warning")
+expect_true(grepl("cannot read 'nowhere' in venues.csv", unreadable$detail, fixed = TRUE))
+expect_held("nowhere;github::org-a", "github::org-a/paper", TRUE)
+
+# venues.csv is needed only for a repository outside the built-in organisations
+expect_equal(reg009(c("github::codecheckers/a", deposits), venues_file = "does-not-exist.csv")$outcome, "ok")
+missing_venues <- reg009("github::author/paper", venues_file = "does-not-exist.csv")
+expect_equal(missing_venues$outcome, "skipped")
+expect_true(grepl("venues.csv", missing_venues$detail, fixed = TRUE))
+
+# venues.csv without the column, as venues_csv above: the built-in ones only
+expect_equal(reg009("github::codecheckers/a", "codecheck", venues_file = venues_csv)$outcome, "ok")
+expect_equal(reg009("github::author/paper", "codecheck", venues_file = venues_csv)$outcome, "warning")
+
+# a malformed repository is CC-REG-003's finding, and does not hide another row's
+malformed_repositories <- c("author/paper", "svn::author/paper", "github::", NA)
+malformed <- reg009(malformed_repositories)
+expect_equal(malformed$outcome, "skipped")
+expect_true(grepl("CC-REG-003", malformed$detail, fixed = TRUE))
+beside_malformed <- reg009(c("author/paper", "github::author/paper"))
+expect_equal(beside_malformed$outcome, "warning")
+expect_false(grepl("2026-001", beside_malformed$detail, fixed = TRUE))
+no_repository <- register_of("2026-001")
+no_repository$Repository <- NULL
+expect_equal(outcome_of(run(no_repository), "CC-REG-009"), "skipped")
+
+# a warning does not stop, unless strict
+outside_register <- register_of("2026-001")
+outside_register$Repository <- "github::author/paper"
+expect_silent(validate_register_rules(outside_register, venues_file = venues_csv, quiet = TRUE))
+expect_error(validate_register_rules(outside_register, venues_file = venues_csv, strict = TRUE, quiet = TRUE),
+             pattern = "CC-REG-009")
+unlink(organisations_venues)
 
 # --- the real register, when it is checked out next to this package ---
 

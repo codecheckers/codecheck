@@ -10,48 +10,6 @@ capture_info <- function(expr) {
   paste(capture.output(force(expr), type = "message"), collapse = "\n")
 }
 
-# --- check_repository_org(): pure string check, no mocking needed --------
-
-# Test 1: GitHub repo in codecheckers/ is fine
-expect_silent(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("github::codecheckers/Foo"))
-)
-
-# Test 2: GitHub repo in a sub-path is still resolved to its org
-expect_silent(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("github::codecheckers/Foo|reports"))
-)
-
-# Test 3: GitHub repo outside codecheckers/ fails
-expect_error(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("github::someoneelse/Foo")),
-  pattern = "codecheckers"
-)
-
-# Test 3b: additional allowed GitHub org from CONFIG$ALLOWED_REPO_ORGS is fine
-expect_silent(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("github::reproducible-agile/reviews-2025|reports/28"))
-)
-
-# Test 4: GitLab repo in cdchck/ is fine
-expect_silent(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("gitlab::cdchck/Foo"))
-)
-
-# Test 5: GitLab repo outside cdchck/ fails
-expect_error(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("gitlab::othergroup/Foo")),
-  pattern = "cdchck"
-)
-
-# Test 6: platforms without an org concept are not checked
-expect_silent(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("osf::ABC12"))
-)
-expect_silent(
-  codecheck:::check_repository_org(entry, codecheck:::parse_repository_spec("zenodo::123"))
-)
-
 # --- check_repository_archived(): warning, mocked GitHub + GitLab --------
 
 # Test 7: GitHub, archived

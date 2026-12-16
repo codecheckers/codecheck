@@ -9,7 +9,7 @@ spec_version: "2.0"
 # page itself. Tools use it to date a configuration that names no version; see
 # "Choosing the specification version" in RULES.md.
 spec_date: 2026-09-11
-updated: 2026-11-17
+updated: 2026-12-15
 
 rules:
 
@@ -245,6 +245,13 @@ rules:
     status: active
     reference: "spec/config/2.0#author-and-submission-metadata"
     description: "No reference-other entry repeats paper.reference or another entry"
+  - id: CC-CFG-034
+    name: certificate-matches-reserved
+    area: config
+    severity: error
+    status: active
+    reference: "practice"
+    description: "The certificate identifier is the one reserved for the check on its register issue, in the issue's record or as the identifier in the title of an issue labelled id assigned; a rule that skips where nothing is known to be reserved, as for a configuration read outside a check's issue"
 
   # --- metadata ---
   - id: CC-MET-001
@@ -484,3 +491,10 @@ rules:
     status: active
     reference: "practice"
     description: "The referenced issue carries exactly one type label, equal to Type, and its labels name the Venue: a label equal to the venue's name or to its label in venues.csv, or the type label alone when exactly one venue carries it"
+  - id: CC-REG-009
+    name: repository-in-organisation
+    area: register
+    severity: warning
+    status: active
+    reference: "practice"
+    description: "A GitHub or GitLab repository in the Repository column is in the codecheckers organisation on GitHub, the cdchck group on GitLab, or one of the organisations venues.csv lists for the Venue"

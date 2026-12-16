@@ -652,6 +652,69 @@ check_certificate_id_format <- function(context) {
 
 #' @keywords internal
 #' @noRd
+check_certificate_matches_reserved <- function(context) {
+  # rule: CC-CFG-034 certificate-matches-reserved
+  certificate <- context$yml$certificate
+  if (!has_value(certificate)) {
+    return(rule_skip("no certificate identifier to compare"))
+  }
+  if (length(certificate) > 1) {
+    return(rule_skip("more than one certificate identifier, so none to compare"))
+  }
+  if (is.null(context$issue)) {
+    return(rule_skip("no register issue given to read the reserved identifier from"))
+  }
+  issue <- tryCatch(register_github_issue(context$issue), error = function(e) NULL)
+  if (is.null(issue)) {
+    return(rule_skip(paste0("could not read register issue #", context$issue)))
+  }
+  reserved <- issue_reserved_certificate(issue)
+  if (is.na(reserved)) {
+    return(rule_skip(paste0("register issue #", context$issue, " reserves no identifier")))
+  }
+  certificate <- trimws(certificate)
+  if (certificate == reserved) {
+    rule_pass()
+  } else {
+    rule_fail(paste0("the file says certificate ", certificate, ", and register issue #",
+                     context$issue, " reserved ", reserved))
+  }
+}
+
+#' One issue of the register repository
+#' @keywords internal
+#' @noRd
+register_github_issue <- function(number) {
+  gh::gh("GET /repos/codecheckers/register/issues/{number}", number = number)
+}
+
+#' The label names of an issue as the GitHub API returns it
+#' @keywords internal
+#' @noRd
+issue_label_names <- function(issue) {
+  vapply(issue$labels, function(l) as.character(l$name), character(1))
+}
+
+#' The certificate identifier a register issue reserves, see `CC-CFG-034`
+#'
+#' The one after the last `|` of the title, `Author names | YYYY-NNN`, when the
+#' issue is labelled `id assigned`. The chekhov bot also keeps a signed record
+#' on the issue; only the bot can verify that signature, so it is not read here.
+#'
+#' @param issue The issue as the GitHub API returns it
+#' @return The identifier, or `NA` when none is known to be reserved
+#' @keywords internal
+#' @noRd
+issue_reserved_certificate <- function(issue) {
+  in_place <- "^.*\\|\\s*([0-9]{4}-[0-9]{3})\\s*$"
+  if (!"id assigned" %in% tolower(issue_label_names(issue)) || !grepl(in_place, issue$title)) {
+    return(NA_character_)
+  }
+  sub(in_place, "\\1", issue$title)
+}
+
+#' @keywords internal
+#' @noRd
 check_no_placeholder_values <- function(context) {
   # The template this package writes uses FIXME, and a certificate that keeps
   # one has not been filled in. is_doi_placeholder() covers the report DOI,
@@ -1409,6 +1472,75 @@ check_venue_known <- function(context) {
   }
 }
 
+#' The organisations every venue may use, see `CC-REG-009`
+#' @keywords internal
+#' @noRd
+EVERY_VENUE_ORGANISATIONS <- c("github::codecheckers", "gitlab::cdchck")
+
+#' The organisations one venue lists in `venues.csv`, see `CC-REG-009`
+#'
+#' The same reading as chekhov's `readOrganisations()`: entries separated by
+#' `;`, each a GitHub organisation or a GitLab group with its subgroups.
+#'
+#' @param cell The venue's `organisations` cell, possibly empty or `NA`
+#' @return A list of the `allowed` organisations and the `invalid` entries,
+#'   both as written
+#' @keywords internal
+#' @noRd
+venue_organisations <- function(cell) {
+  entries <- split_venue_cell(cell)
+  valid <- grepl("^(github::[^/]+|gitlab::[^/]+(/[^/]+)*)$", entries)
+  list(allowed = entries[valid], invalid = entries[!valid])
+}
+
+#' @keywords internal
+#' @noRd
+check_repository_in_organisation <- function(context) {
+  # rule: CC-REG-009 repository-in-organisation
+  register <- context$register
+  specs <- lapply(trimws(as.character(register$Repository)), function(repository) {
+    tryCatch(parse_repository_spec(repository), error = function(e) NULL)
+  })
+  readable <- !vapply(specs, is.null, logical(1))
+  if (!any(readable)) {
+    return(rule_skip("no repository to place, see CC-REG-003"))
+  }
+
+  findings <- character(0)
+  for (i in which(readable)) {
+    type <- specs[[i]][["type"]]
+    # a deposit has no organisation to be in
+    if (!type %in% c("github", "gitlab")) next
+    # without the directory in the repository, "|sub/dir"
+    repository <- paste0(type, "::", sub("\\|.*$", "", specs[[i]][["repo"]]))
+    if (tolower(sub("/.*$", "", repository)) %in% EVERY_VENUE_ORGANISATIONS) next
+    if (is.null(context$venue_table)) {
+      return(rule_skip("no venues.csv with the organisations of the venues"))
+    }
+
+    venue <- as.character(register$Venue[i] %||% NA_character_)
+    listed <- which(tolower(context$venue_table$name) == tolower(venue))[1]
+    own <- venue_organisations(context$venue_table$organisations[listed])
+    inside <- paste0(tolower(own$allowed), "/")
+    if (any(startsWith(tolower(repository), inside) & nchar(repository) > nchar(inside))) next
+
+    notes <- c(
+      if (length(own$allowed) > 0) paste0(venue, ": ", paste(own$allowed, collapse = ", ")),
+      if (length(own$invalid) > 0) paste("cannot read", paste0("'", own$invalid, "'", collapse = ", "),
+                                         "in venues.csv"))
+    findings <- c(findings, paste0(
+      register$Certificate[i], " ", repository,
+      if (length(notes) > 0) paste0(" (", paste(notes, collapse = "; "), ")")))
+  }
+
+  if (length(findings) == 0) {
+    rule_pass()
+  } else {
+    rule_fail(paste("repositories not in", paste(EVERY_VENUE_ORGANISATIONS, collapse = " or "),
+                    "or an organisation of their venue:", paste(findings, collapse = ", ")))
+  }
+}
+
 #' The register rows with an issue number, as a data frame of `certificate` and
 #' `issue`
 #' @keywords internal
@@ -1473,9 +1605,7 @@ register_github_issues <- function(repo = "codecheckers/register") {
   result <- data.frame(number = vapply(issues, function(i) as.integer(i$number), integer(1)),
                        title = vapply(issues, function(i) as.character(i$title), character(1)),
                        stringsAsFactors = FALSE)
-  result$labels <- lapply(issues, function(i) {
-    vapply(i$labels, function(l) as.character(l$name), character(1))
-  })
+  result$labels <- lapply(issues, issue_label_names)
   result
 }
 
@@ -1654,7 +1784,8 @@ register_rule_checks <- function() {
     "CC-REG-005" = "check_venue_known",
     "CC-REG-006" = "check_issue_exists",
     "CC-REG-007" = "check_issue_references_certificate",
-    "CC-REG-008" = "check_issue_labels_match_row"
+    "CC-REG-008" = "check_issue_labels_match_row",
+    "CC-REG-009" = "check_repository_in_organisation"
   )
 }
 
@@ -1740,6 +1871,7 @@ rule_checks <- function() {
     "CC-CFG-031" = "check_reference_pdf_is_archived",
     "CC-CFG-032" = "check_reference_other_prefers_doi",
     "CC-CFG-033" = "check_reference_other_not_reference",
+    "CC-CFG-034" = "check_certificate_matches_reserved",
     "CC-MET-001" = "check_orcid_format",
     "CC-MET-002" = "check_orcid_resolves",
     "CC-MET-003" = "check_orcid_name_match",

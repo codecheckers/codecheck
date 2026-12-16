@@ -217,6 +217,29 @@ expect_error(
   pattern = "CC-REG-004")
 expect_true(entries_checked, info = "the entries are checked before the rule stops")
 
+# Test 10b: a repository outside the organisations is a warning of CC-REG-009,
+# which does not stop the check ----
+organisations_venues <- tempfile(fileext = ".csv")
+writeLines(c("name,longname,label,organisations", "test,Test,community,github::venue-org"),
+           organisations_venues)
+check_repository_row <- function(repository) {
+  row <- data.frame(Certificate = "2024-001", Repository = repository, Type = "community",
+                    Venue = "test", Issue = NA, stringsAsFactors = FALSE)
+  nothing <- function(...) invisible(NULL)
+  paste(capture.output(
+    capture.output(with_mocked_codecheck(
+      list(check_repository_archived = nothing, check_repository_badge = nothing,
+           check_repository_license = nothing, check_repository_topic = nothing,
+           get_codecheck_yml = nothing, check_certificate_id = nothing),
+      codecheck::register_check(row, venues_file = organisations_venues,
+                                check_zenodo_policy = FALSE, check_researchequals_policy = FALSE))),
+    type = "message"), collapse = "\n")
+}
+expect_true(grepl("repositories not in github::codecheckers", check_repository_row("github::author/paper"),
+                  fixed = TRUE))
+expect_false(grepl("repositories not in", check_repository_row("github::venue-org/paper"), fixed = TRUE))
+unlink(organisations_venues)
+
 # Test 11: Caching behavior - same request should be cached ----
 expect_silent({
   # Clear cache first

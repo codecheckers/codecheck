@@ -114,8 +114,6 @@ person_fediverse <- function(orcid = NULL, profile = NULL) {
 #' @return A character vector of hashtags without `#`, possibly empty.
 #' @keywords internal
 split_venue_hashtags <- function(hashtags) {
-  if (is.null(hashtags) || length(hashtags) == 0 || is.na(hashtags[1])) return(character(0))
-  tags <- trimws(strsplit(as.character(hashtags[1]), ";", fixed = TRUE)[[1]])
-  tags <- sub("^#+", "", tags)
+  tags <- sub("^#+", "", split_venue_cell(hashtags))
   tags[nzchar(tags)]
 }

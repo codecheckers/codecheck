@@ -148,6 +148,12 @@ codecheck_spec_version <- function(configuration, modified = NULL) {
 ##' @param stop_on_error Stop with an error when any rule failed at severity
 ##'   `error`. Set to `FALSE` to get the results back for reporting.
 ##' @param quiet Do not print the per-rule report.
+##' @param issue Number of the check's issue in codecheckers/register. When
+##'   given, the certificate identifier is compared with the one the issue
+##'   reserves (`CC-CFG-034`): the one at the end of its title, if the issue is
+##'   labelled `id assigned`. Without it, that rule is skipped.
+##'   The rule is new in specification 2.0; for a file of version 1.0 there is a
+##'   warning that nothing is compared.
 ##' @return Invisibly, a data frame with one row per rule and the columns `id`,
 ##'   `name`, `severity`, `outcome`, `detail` and the rule's `description`. An outcome is `"ok"`,
 ##'   `"error"`, `"warning"` or `"info"` for a rule that was checked,
@@ -158,6 +164,7 @@ codecheck_spec_version <- function(configuration, modified = NULL) {
 ##' \dontrun{
 ##' validate_codecheck_yml_rules("codecheck.yml")
 ##' validate_codecheck_yml_rules("codecheck.yml", spec_version = "1.0")
+##' validate_codecheck_yml_rules("codecheck.yml", issue = 231)
 ##' }
 ##' @seealso [codecheck_rules()], [codecheck_spec_version()]
 ##' @export
@@ -166,13 +173,19 @@ validate_codecheck_yml_rules <- function(configuration,
                                          rules = NULL,
                                          strict = FALSE,
                                          stop_on_error = TRUE,
-                                         quiet = FALSE) {
+                                         quiet = FALSE,
+                                         issue = NULL) {
   context <- rules_context(configuration)
+  context$issue <- issue
   if (is.null(spec_version)) {
     spec_version <- codecheck_spec_version(context$yml)
   }
   spec_version <- match.arg(spec_version, codecheck_spec_versions())
   context$spec_version <- spec_version
+  if (!is.null(issue) && !"CC-CFG-034" %in% codecheck_rules(spec_version)$id) {
+    warning("Specification ", spec_version, " has no rule CC-CFG-034, so the certificate ",
+            "identifier is not compared with register issue #", issue, call. = FALSE)
+  }
 
   results <- run_rules(context, spec_version, rules, strict)
 
@@ -221,15 +234,19 @@ run_rules <- function(context, spec_version, rules = NULL, strict = FALSE,
 ##' `codecheck.yml`: that certificate identifiers continue their year's sequence
 ##' (`CC-REG-002`), that every `Type` is one of the four venue types
 ##' (`CC-REG-004`), that every `Venue` is listed in `venues.csv`
-##' (`CC-REG-005`), and that every `Issue` number is an issue of
+##' (`CC-REG-005`), that every `Issue` number is an issue of
 ##' codecheckers/register (`CC-REG-006`) whose title carries the certificate
 ##' identifier (`CC-REG-007`) and whose labels name the row's `Type` and
-##' `Venue` (`CC-REG-008`). Severities come from the rule file, as for
+##' `Venue` (`CC-REG-008`), and that every GitHub or GitLab repository is in
+##' the `codecheckers` organisation, the `cdchck` group or an organisation that
+##' the `organisations` column of `venues.csv` lists for the row's `Venue`
+##' (`CC-REG-009`). Severities come from the rule file, as for
 ##' [validate_codecheck_yml_rules()]. [register_check()] runs this first.
 ##'
 ##' @param register The register as a data frame, or a path to `register.csv`.
 ##' @param venues_file Path to `venues.csv`. When it does not exist, `CC-REG-005`
-##'   is skipped.
+##'   is skipped, and so is `CC-REG-009` if a repository is outside
+##'   `codecheckers` and `cdchck`.
 ##' @param get_issues Function of no arguments returning the register
 ##'   repository's issues as a data frame of `number` and `title`, and
 ##'   optionally a list column `labels` of label names, called once, and only
@@ -287,14 +304,13 @@ register_rules_context <- function(register, venues_file = "venues.csv",
     label <- register
     register <- utils::read.csv(register, as.is = TRUE, comment.char = "#")
   }
-  # the name and label of every venue: CC-REG-005 needs the names,
-  # CC-REG-008 also the labels the issues carry
+  # what the rules need of every venue: CC-REG-005 the names, CC-REG-008 also
+  # the labels the issues carry, CC-REG-009 the organisations
   venue_table <- if (!is.null(venues_file) && file.exists(venues_file)) {
     venues_csv <- utils::read.csv(venues_file, as.is = TRUE)
-    data.frame(name = venues_csv$name,
-               label = if ("label" %in% names(venues_csv)) venues_csv$label
-                       else rep(NA_character_, nrow(venues_csv)),
-               stringsAsFactors = FALSE)
+    column <- function(name) venues_csv[[name]] %||% rep(NA_character_, nrow(venues_csv))
+    data.frame(name = venues_csv$name, label = column("label"),
+               organisations = column("organisations"), stringsAsFactors = FALSE)
   }
   list(register = register, venue_table = venue_table,
        today = Sys.Date(), label = label,

@@ -30,7 +30,7 @@ being generated, so this scans every rendered HTML file for `libs/<name>/`
 references and deletes the directories that no file references.
 }
 \details{
-The libraries managed by [setup_external_libraries()] (Bootstrap, Font
+The libraries managed by [setup_external_libraries()] (Font
 Awesome, Academicons) and the package's own JavaScript, copied by
 [copy_package_javascript()] into `docs/libs/codecheck`, are always kept,
 since their presence is intentional regardless of whether the current HTML

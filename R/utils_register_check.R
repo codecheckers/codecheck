@@ -25,38 +25,6 @@ check_certificate_id <- function(entry, codecheck_yaml) {
   }
 }
 
-#' Check that a repository is in an allowed organisation/group
-#'
-#' A pure string check on the repository spec, no network call: registry
-#' policy requires the checked repository to live in one of the GitHub
-#' organisations or GitLab groups listed in `CONFIG$ALLOWED_REPO_ORGS` (the
-#' `codecheckers` org and `cdchck` group by default, see the same rule
-#' enforced for Zenodo records in `check_register_zenodo_policy()`). Add
-#' further trusted orgs/groups by extending `CONFIG$ALLOWED_REPO_ORGS` in
-#' `config.R`. A violation stops the check for this entry, it is not a hint
-#' to fix later.
-#'
-#' @param entry The registry entry
-#' @param spec The parsed repository spec, see `parse_repository_spec()`
-#' @return None
-check_repository_org <- function(entry, spec) {
-  if (spec[["type"]] == "github") {
-    org <- split_github_repo_spec(spec[["repo"]])$org
-    allowed <- CONFIG$ALLOWED_REPO_ORGS[["github"]]
-    if (!(org %in% allowed)) {
-      stop(entry$Certificate, " repository is not in an allowed GitHub organisation (",
-           toString(allowed), "): ", spec[["repo"]])
-    }
-  } else if (spec[["type"]] == "gitlab") {
-    group <- strsplit(spec[["repo"]], "/", fixed = TRUE)[[1]][[1]]
-    allowed <- CONFIG$ALLOWED_REPO_ORGS[["gitlab"]]
-    if (!(group %in% allowed)) {
-      stop(entry$Certificate, " repository is not in an allowed GitLab group (",
-           toString(allowed), "): ", spec[["repo"]])
-    }
-  }
-}
-
 #' Check that a repository is archived
 #'
 #' The checked repository should be archived (read-only) once the check is
@@ -367,10 +335,7 @@ check_orcid_conflicts <- function(certs, orcids, names) {
 check_issue_status <- function(entry) {
   if (!is.na(entry$Issue)) {
     # get the status and labels from an issue
-    issue <- gh::gh("GET /repos/codecheckers/:repo/issues/:issue",
-      repo = "register",
-      issue = entry$Issue
-    )
+    issue <- register_github_issue(entry$Issue)
     if (issue$state != "closed") {
       warning(
         entry$Certificate, " issue is still open: <",
