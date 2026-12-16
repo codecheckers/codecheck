@@ -66,3 +66,11 @@
 "2026-12-14T12:00:49+0100","wikibase","edit","page","Project:Living people","living_people","done",NA,NA
 "2026-12-14T12:00:49+0100","wikibase","edit","page","Project:About","about","done",NA,NA
 "2026-12-14T12:00:49+0100","wikibase","edit","page","Main Page","main","done",NA,NA
+"2026-12-15T22:06:36+0100","wikidata","quickstatements","batch","wikidata/wikidata-updates.qs","wikidata-updates","prepared","wikidata-updates","4 commands"
+"2026-12-15T22:07:14+0100","wikidata","quickstatements","batch","wikidata/wikidata-works.qs","wikidata-works","prepared","wikidata-works","22 commands"
+"2026-12-15T22:07:14+0100","wikidata","quickstatements","batch","wikidata/wikidata-certificates.qs","wikidata-certificates","prepared","wikidata-certificates","28 commands"
+"2026-12-16T10:35:28+0100","wikidata","quickstatements","batch","https://editgroups.toolforge.org/b/QSv2T/1797370460675/","fix-descriptions-2026-12","submitted","fix-descriptions-2026-12","English description of 57 certificates of community and institution checks set to ""reproducibility check of a scholarly work""; all 57 verified on Wikidata"
+"2026-12-16T10:35:28+0100","wikidata","quickstatements","batch","https://editgroups.toolforge.org/b/QSv2T/1797413589618/","wikidata-updates","submitted","wikidata-updates","Q141269332 (work of 2020-012) P31 preprint -> report, edited by hand from scholarly article; Q141269450 (work of 2025-005) P10283 W4409718072 -> W4408260519; verified on Wikidata"
+"2026-12-16T10:53:51+0100","wikidata","quickstatements","batch","https://editgroups.toolforge.org/b/QSv2T/1797413882633/","wikidata-works","submitted","wikidata-works","created Q142619960 (work of 2026-029) and Q142619963 (work of 2026-032); verified on Wikidata"
+"2026-12-16T10:54:14+0100","wikidata","quickstatements","batch","wikidata/wikidata-certificates.qs","wikidata-certificates","prepared","wikidata-certificates","30 commands"
+"2026-12-16T10:56:20+0100","wikidata","quickstatements","batch","https://editgroups.toolforge.org/b/QSv2T/1797414925772/","wikidata-certificates","submitted","wikidata-certificates","created Q142620027 (2026-029) and Q142620031 (2026-032); verified on Wikidata"
