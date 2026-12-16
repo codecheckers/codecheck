@@ -70,7 +70,8 @@ configuration_date <- function(configuration, modified = NULL) {
   if (has_value(configuration$check_time)) {
     for (format in c("%Y-%m-%d %H:%M:%S", "%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M")) {
       when <- suppressWarnings(as.Date(as.character(configuration$check_time), format = format))
-      if (!is.na(when)) return(when)
+      when <- when[!is.na(when)]
+      if (length(when) > 0) return(when[1])
     }
   }
   if (!is.null(modified) && !is.na(modified)) {

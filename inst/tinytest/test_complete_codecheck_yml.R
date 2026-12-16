@@ -77,6 +77,8 @@ completed_version <- function(lines) {
 expect_equal(completed_version(character(0)),
              paste0("https://codecheck.org.uk/spec/config/", codecheck_spec_versions()[1], "/"))
 expect_equal(completed_version("check_time: \"2021-06-01\""), "https://codecheck.org.uk/spec/config/1.0/")
+expect_equal(completed_version("check_time: [\"2021-06-01\", \"2021-06-02\"]"),
+             "https://codecheck.org.uk/spec/config/1.0/")
 
 # Test 5: Complete file - no missing fields
 cat("---

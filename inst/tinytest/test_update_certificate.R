@@ -47,3 +47,18 @@ elsewhere <- c("---", "certificate: >", "  YYYY-NNN", "paper:", "  title: T")
 not_written <- update(elsewhere, apply_update = TRUE)
 expect_false(not_written$result$updated)
 expect_equal(not_written$lines, elsewhere)
+
+# it is added after a text block at the end, and before an end marker
+block <- c("---", "paper:", "  title: T", "summary: >", "  A summary")
+expect_equal(update(block, apply_update = TRUE)$lines, c(block, "certificate: 2026-041"))
+expect_equal(update(c("---", "source: S", "..."), apply_update = TRUE)$lines,
+             c("---", "source: S", "certificate: 2026-041", "..."))
+
+# Windows line endings and a byte order mark stay
+windows <- tempfile(fileext = ".yml")
+bom <- as.raw(c(0xef, 0xbb, 0xbf))
+writeBin(c(bom, charToRaw("---\r\ncertificate: YYYY-NNN\r\nsource: S\r\n")), windows)
+codecheck:::write_certificate(windows, "2026-041")
+expect_equal(readBin(windows, "raw", 1000),
+             c(bom, charToRaw("---\r\ncertificate: 2026-041\r\nsource: S\r\n")))
+unlink(windows)

@@ -130,8 +130,11 @@ if (!is.null(result_integration$certificate)) {
 unlink(test_yml_integration)
 
 # Test 8: which issue an author's name matches, without network
-found_for <- function(authors, titles) {
+found_for <- function(authors, titles, pull_requests = character(0)) {
   issues <- lapply(seq_along(titles), function(i) list(number = i, title = titles[i]))
+  issues <- c(lapply(pull_requests, function(title) {
+    list(number = 99L, title = title, pull_request = list(url = "https://api.github.com/"))
+  }), issues)
   original <- getFromNamespace("gh", "gh")
   assignInNamespace("gh", function(...) issues, ns = "gh")
   on.exit(assignInNamespace("gh", original, ns = "gh"))
@@ -140,7 +143,8 @@ found_for <- function(authors, titles) {
 }
 
 # the family name as a whole word, however the name is written
-for (author in c("Jane Doe", "Doe, Jane", "J. Doe", "Doe J.", "Doe", "jane doe", "Jane Doe ")) {
+for (author in c("Jane Doe", "Doe, Jane", "J. Doe", "Doe", "jane doe", "Jane Doe ",
+                 "Jane Doe Jr", "Jane Doe Jr.", "Jane Doe III", "Doe, Jr., Jane")) {
   expect_equal(found_for(author, c("Smith | 2026-040", "Jane Doe, A. Smith | 2026-041"))$certificate,
                "2026-041", info = author)
 }
@@ -154,7 +158,11 @@ expect_equal(found_for("Susanne Fink-Lamotte", "Feneberg, Fink-Lamotte | 2026-02
 # not an initial, a given name, a part of another name or a word of the title's end
 for (no_match in list(c("A. Smith", "Jane Doe | 2026-041"), c("Jane Smith", "Jane Doe | 2026-041"),
                       c("Wei Li", "Olivia Lind | 2026-041"), c("Eva Fink", "Fink-Lamotte | 2026-041"),
-                      c("A. B.", "A. B. Doe | 2026-041"), c("FIXME", "Jane Doe | 2026-041"))) {
+                      c("A. B.", "A. B. Doe | 2026-041"), c("FIXME", "Jane Doe | 2026-041"),
+                      # the last part may be the family name or an initial, so
+                      # what is before it may be a given name
+                      c("Jane D.", "Jane Smith | 2026-041"), c("Weinan E", "Weinan Zhu | 2026-041"),
+                      c("E, Weinan", "Peter E. Clayson | 2026-041"))) {
   expect_null(found_for(no_match[1], no_match[2])$certificate, info = no_match[1])
 }
 
@@ -163,7 +171,19 @@ two <- found_for("Jane Doe", c("Doe | 2026-040", "John Doe | 2026-041"))
 expect_null(two$certificate)
 expect_true(grepl("#1", two$message) && grepl("#2", two$message))
 expect_null(found_for("Jane Doe", "Doe workshop | 2026-004/2026-017")$certificate)
-# but an issue that several authors match is one, and one without an
-# identifier yet does not count
-expect_equal(found_for(c("Jane Doe", "A. Smith"), c("Doe, Smith | 2026-041", "Doe | 2026-NNN"))$certificate,
-             "2026-041")
+# nor is the identifier of another check when the own issue has none yet, see
+# codecheckers/register#231
+not_yet <- found_for("Jane Doe", c("Jane Doe | 2026-NNN", "John Doe | 2026-041"))
+expect_null(not_yet$certificate)
+expect_true(grepl("#1", not_yet$message) && grepl("#2", not_yet$message))
+expect_null(found_for("Jane Doe", "Jane Doe | 2026-NNN")$certificate)
+# but an issue that several authors match is one, and a pull request is none
+expect_equal(found_for(c("Jane Doe", "A. Smith"), "Doe, Smith | 2026-041",
+                       pull_requests = "Add certificate 2026-041 (Doe)")$certificate, "2026-041")
+
+# an author without a name is passed over
+gh_original <- getFromNamespace("gh", "gh")
+assignInNamespace("gh", function(...) list(list(number = 1L, title = "Doe | 2026-041")), ns = "gh")
+expect_equal(get_certificate_from_github_issue(list(paper = list(authors = list(
+  list(ORCID = "0000-0002-1825-0097"), list(name = "Jane Doe"), list(name = "")))))$certificate, "2026-041")
+assignInNamespace("gh", gh_original, ns = "gh")

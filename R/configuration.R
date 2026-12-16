@@ -531,8 +531,8 @@ validate_yaml_syntax <- function(yml_file, stop_on_error = TRUE) {
 #'
 #' Issue titles in the register follow the format: "Author Last, Author First | YYYY-NNN"
 #' where YYYY-NNN is the certificate identifier. An issue matches when its title
-#' has the family name of one of the authors as a whole word. When several issues
-#' with an identifier match, none is returned.
+#' has the family name of one of the authors as a whole word. A certificate is
+#' only returned when exactly one issue matches and has one identifier.
 #'
 #' @param yml_file Path to the codecheck.yml file, or a list with codecheck metadata
 #' @param repo GitHub repository in the format "owner/repo". Defaults to "codecheckers/register"
@@ -545,7 +545,7 @@ validate_yaml_syntax <- function(yml_file, stop_on_error = TRUE) {
 #'     \item issue_number: The GitHub issue number if found, otherwise NULL
 #'     \item issue_title: The full issue title if found, otherwise NULL
 #'     \item matched_author: The author name that was matched, otherwise NULL
-#'     \item message: Which issues match, only if there are several
+#'     \item message: Which issues match, only if they do not give one certificate
 #'   }
 #'
 #' @examples
@@ -588,7 +588,8 @@ get_certificate_from_github_issue <- function(yml_file,
   }
 
   authors <- config$paper$authors
-  author_names <- sapply(authors, function(a) a$name)
+  # an author without a name is passed over
+  author_names <- as.character(unlist(lapply(authors, function(a) a$name)))
 
   # Split repo into owner and name
   repo_parts <- strsplit(repo, "/")[[1]]
@@ -603,40 +604,47 @@ get_certificate_from_github_issue <- function(yml_file,
                    state = state,
                    per_page = max_issues)
 
-  no_match <- list(certificate = NULL, issue_number = NULL, issue_title = NULL,
-                   matched_author = NULL)
+  # The endpoint lists pull requests too
+  issues <- Filter(function(issue) is.null(issue$pull_request), issues)
+  named <- lapply(issues, function(issue) {
+    author_names[vapply(author_names, title_names_author, logical(1), title = issue$title)]
+  })
+  matching <- which(lengths(named) > 0)
 
-  # An issue with one certificate identifier whose title names an author; the
-  # range of a group of checks does not say which one is meant
-  matches <- list()
-  for (issue in issues) {
+  # The only issue of these authors, with one identifier. An issue without one
+  # counts as well: it may be this check's, and the identifier in another
+  # issue another check's. A range is of a group, and does not say which.
+  if (length(matching) == 1) {
+    issue <- issues[[matching]]
     certificate <- title_certificate_ids(issue$title)
-    named <- vapply(author_names, title_names_author, logical(1), title = issue$title)
-    if (length(certificate) == 1 && any(named)) {
-      matches <- c(matches, list(list(
+    if (length(certificate) == 1) {
+      return(list(
         certificate = certificate,
         issue_number = issue$number,
         issue_title = issue$title,
-        matched_author = author_names[named][[1]]
-      )))
+        matched_author = named[[matching]][1]
+      ))
     }
   }
 
-  if (length(matches) == 0) {
-    return(no_match)
-  }
-  if (length(matches) > 1) {
-    described <- vapply(matches, function(m) paste0("#", m$issue_number, " ", m$issue_title),
+  no_match <- list(certificate = NULL, issue_number = NULL, issue_title = NULL,
+                   matched_author = NULL)
+  if (length(matching) > 0) {
+    described <- vapply(issues[matching], function(issue) paste0("#", issue$number, " ", issue$title),
                         character(1))
-    return(c(no_match, message = paste("several issues match:", paste(described, collapse = "; "))))
+    no_match$message <- paste("not exactly one issue with one identifier matches:",
+                              paste(described, collapse = "; "))
   }
-  matches[[1]]
+  no_match
 }
 
 #' Whether an issue title names an author, by the family name as a whole word
 #'
 #' The family name is what comes before a comma, or else the last part of the
-#' name that is not an initial. Initials and given names match too many titles.
+#' name, without a suffix such as "Jr". If that is a single letter or an initial,
+#' nothing matches: what is before it may be the family name ("Doe J.") or a
+#' given name ("Jane D."), and given names match too many titles.
+#' `split_person_name()` does not read suffixes and names of one part.
 #'
 #' @param author The name, as "Jane Doe", "J. Doe" or "Doe, Jane"
 #' @keywords internal
@@ -644,10 +652,10 @@ get_certificate_from_github_issue <- function(yml_file,
 title_names_author <- function(author, title) {
   family <- trimws(sub(",.*$", "", author))
   if (!grepl(",", author)) {
-    parts <- strsplit(family, "\\s+")[[1]]
-    family <- utils::tail(parts[nchar(parts) > 1 & !grepl("\\.$", parts)], 1)
+    family <- sub("\\s+(jr|sr|ii|iii|iv)\\.?$", "", family, ignore.case = TRUE)
+    family <- sub("^.*\\s", "", family)
   }
-  if (length(family) == 0 || !nzchar(family)) {
+  if (nchar(family) < 2 || endsWith(family, ".")) {
     return(FALSE)
   }
   grepl(paste0("(*UCP)(?<![\\p{L}-])\\Q", family, "\\E(?![\\p{L}-])"), title,
