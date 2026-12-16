@@ -128,3 +128,42 @@ if (!is.null(result_integration$certificate)) {
 }
 
 unlink(test_yml_integration)
+
+# Test 8: which issue an author's name matches, without network
+found_for <- function(authors, titles) {
+  issues <- lapply(seq_along(titles), function(i) list(number = i, title = titles[i]))
+  original <- getFromNamespace("gh", "gh")
+  assignInNamespace("gh", function(...) issues, ns = "gh")
+  on.exit(assignInNamespace("gh", original, ns = "gh"))
+  get_certificate_from_github_issue(
+    list(paper = list(authors = lapply(authors, function(a) list(name = a)))))
+}
+
+# the family name as a whole word, however the name is written
+for (author in c("Jane Doe", "Doe, Jane", "J. Doe", "Doe J.", "Doe", "jane doe", "Jane Doe ")) {
+  expect_equal(found_for(author, c("Smith | 2026-040", "Jane Doe, A. Smith | 2026-041"))$certificate,
+               "2026-041", info = author)
+}
+result_doe <- found_for(c("Ann Other", "Jane Doe"), c("Smith | 2026-040", "Doe et al. | 2026-041"))
+expect_equal(result_doe$issue_number, 2L)
+expect_equal(result_doe$issue_title, "Doe et al. | 2026-041")
+expect_equal(result_doe$matched_author, "Jane Doe")
+expect_equal(found_for("Garc\u00eda Hurtado, Ana", "Garc\u00eda Hurtado, A. | 2026-042")$certificate, "2026-042")
+expect_equal(found_for("Susanne Fink-Lamotte", "Feneberg, Fink-Lamotte | 2026-027")$certificate, "2026-027")
+
+# not an initial, a given name, a part of another name or a word of the title's end
+for (no_match in list(c("A. Smith", "Jane Doe | 2026-041"), c("Jane Smith", "Jane Doe | 2026-041"),
+                      c("Wei Li", "Olivia Lind | 2026-041"), c("Eva Fink", "Fink-Lamotte | 2026-041"),
+                      c("A. B.", "A. B. Doe | 2026-041"), c("FIXME", "Jane Doe | 2026-041"))) {
+  expect_null(found_for(no_match[1], no_match[2])$certificate, info = no_match[1])
+}
+
+# several identifiers are no answer: two issues, or the range of a group
+two <- found_for("Jane Doe", c("Doe | 2026-040", "John Doe | 2026-041"))
+expect_null(two$certificate)
+expect_true(grepl("#1", two$message) && grepl("#2", two$message))
+expect_null(found_for("Jane Doe", "Doe workshop | 2026-004/2026-017")$certificate)
+# but an issue that several authors match is one, and one without an
+# identifier yet does not count
+expect_equal(found_for(c("Jane Doe", "A. Smith"), c("Doe, Smith | 2026-041", "Doe | 2026-NNN"))$certificate,
+             "2026-041")

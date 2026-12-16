@@ -27,6 +27,7 @@ A list with the following elements:
     \item issue_number: The GitHub issue number if found, otherwise NULL
     \item issue_title: The full issue title if found, otherwise NULL
     \item matched_author: The author name that was matched, otherwise NULL
+    \item message: Which issues match, only if there are several
   }
 }
 \description{
@@ -36,7 +37,9 @@ to find the corresponding certificate identifier.
 }
 \details{
 Issue titles in the register follow the format: "Author Last, Author First | YYYY-NNN"
-where YYYY-NNN is the certificate identifier.
+where YYYY-NNN is the certificate identifier. An issue matches when its title
+has the family name of one of the authors as a whole word. When several issues
+with an identifier match, none is returned.
 }
 \examples{
 \dontrun{

@@ -60,7 +60,8 @@ if (codecheck::is_placeholder_certificate(yml_path, check_doi = FALSE)) {
 
   if (!is.null(result$certificate) && result$certificate != "") {
     message("\nℹ Possible match: ", result$certificate, " of register issue #", result$issue_number, ".")
-    message("If that issue is your check, set this certificate in codecheck.yml")
+    message("If that issue is your check, set this certificate in codecheck.yml, or run:")
+    message("\n  codecheck::update_certificate_from_github(apply_update = TRUE)")
   } else {
     message("\nℹ No matching certificate found in GitHub issues.")
     message("You may need to manually set the certificate identifier in codecheck.yml")

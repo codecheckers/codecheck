@@ -530,7 +530,9 @@ validate_yaml_syntax <- function(yml_file, stop_on_error = TRUE) {
 #' to find the corresponding certificate identifier.
 #'
 #' Issue titles in the register follow the format: "Author Last, Author First | YYYY-NNN"
-#' where YYYY-NNN is the certificate identifier.
+#' where YYYY-NNN is the certificate identifier. An issue matches when its title
+#' has the family name of one of the authors as a whole word. When several issues
+#' with an identifier match, none is returned.
 #'
 #' @param yml_file Path to the codecheck.yml file, or a list with codecheck metadata
 #' @param repo GitHub repository in the format "owner/repo". Defaults to "codecheckers/register"
@@ -543,6 +545,7 @@ validate_yaml_syntax <- function(yml_file, stop_on_error = TRUE) {
 #'     \item issue_number: The GitHub issue number if found, otherwise NULL
 #'     \item issue_title: The full issue title if found, otherwise NULL
 #'     \item matched_author: The author name that was matched, otherwise NULL
+#'     \item message: Which issues match, only if there are several
 #'   }
 #'
 #' @examples
@@ -600,46 +603,55 @@ get_certificate_from_github_issue <- function(yml_file,
                    state = state,
                    per_page = max_issues)
 
-  # Certificate pattern: YYYY-NNN
-  cert_pattern <- "\\d{4}-\\d{3}"
+  no_match <- list(certificate = NULL, issue_number = NULL, issue_title = NULL,
+                   matched_author = NULL)
 
-  # Try to match each author with issue titles
-  for (author_name in author_names) {
-    # Split author name into parts (handles "First Last" or "Last, First" formats)
-    name_parts <- strsplit(author_name, "[, ]+")[[1]]
-
-    for (issue in issues) {
-      issue_title <- issue$title
-
-      # Check if any part of the author name appears in the issue title
-      # (case-insensitive matching)
-      name_match <- any(sapply(name_parts, function(part) {
-        grepl(part, issue_title, ignore.case = TRUE)
-      }))
-
-      if (name_match) {
-        # Extract certificate identifier from title
-        cert_match <- regmatches(issue_title, regexpr(cert_pattern, issue_title))
-
-        if (length(cert_match) > 0) {
-          return(list(
-            certificate = cert_match[1],
-            issue_number = issue$number,
-            issue_title = issue_title,
-            matched_author = author_name
-          ))
-        }
-      }
+  # An issue with one certificate identifier whose title names an author; the
+  # range of a group of checks does not say which one is meant
+  matches <- list()
+  for (issue in issues) {
+    certificate <- title_certificate_ids(issue$title)
+    named <- vapply(author_names, title_names_author, logical(1), title = issue$title)
+    if (length(certificate) == 1 && any(named)) {
+      matches <- c(matches, list(list(
+        certificate = certificate,
+        issue_number = issue$number,
+        issue_title = issue$title,
+        matched_author = author_names[named][[1]]
+      )))
     }
   }
 
-  # No match found
-  return(list(
-    certificate = NULL,
-    issue_number = NULL,
-    issue_title = NULL,
-    matched_author = NULL
-  ))
+  if (length(matches) == 0) {
+    return(no_match)
+  }
+  if (length(matches) > 1) {
+    described <- vapply(matches, function(m) paste0("#", m$issue_number, " ", m$issue_title),
+                        character(1))
+    return(c(no_match, message = paste("several issues match:", paste(described, collapse = "; "))))
+  }
+  matches[[1]]
+}
+
+#' Whether an issue title names an author, by the family name as a whole word
+#'
+#' The family name is what comes before a comma, or else the last part of the
+#' name that is not an initial. Initials and given names match too many titles.
+#'
+#' @param author The name, as "Jane Doe", "J. Doe" or "Doe, Jane"
+#' @keywords internal
+#' @noRd
+title_names_author <- function(author, title) {
+  family <- trimws(sub(",.*$", "", author))
+  if (!grepl(",", author)) {
+    parts <- strsplit(family, "\\s+")[[1]]
+    family <- utils::tail(parts[nchar(parts) > 1 & !grepl("\\.$", parts)], 1)
+  }
+  if (length(family) == 0 || !nzchar(family)) {
+    return(FALSE)
+  }
+  grepl(paste0("(*UCP)(?<![\\p{L}-])\\Q", family, "\\E(?![\\p{L}-])"), title,
+        ignore.case = TRUE, perl = TRUE)
 }
 
 #' The rules `validate_codecheck_yml()` enforces
