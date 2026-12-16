@@ -1493,6 +1493,19 @@ venue_organisations <- function(cell) {
   list(allowed = entries[valid], invalid = entries[!valid])
 }
 
+#' Whether a repository is in one of the organisations, see `CC-REG-009`
+#'
+#' On the same platform and below the whole path, ignoring case.
+#'
+#' @param repository One repository with its platform, without a directory
+#' @param organisations Organisations as `venue_organisations()` reads them
+#' @keywords internal
+#' @noRd
+in_organisation <- function(repository, organisations) {
+  inside <- paste0(tolower(organisations), "/")
+  any(startsWith(tolower(repository), inside) & nchar(repository) > nchar(inside))
+}
+
 #' @keywords internal
 #' @noRd
 check_repository_in_organisation <- function(context) {
@@ -1513,7 +1526,7 @@ check_repository_in_organisation <- function(context) {
     if (!type %in% c("github", "gitlab")) next
     # without the directory in the repository, "|sub/dir"
     repository <- paste0(type, "::", sub("\\|.*$", "", specs[[i]][["repo"]]))
-    if (tolower(sub("/.*$", "", repository)) %in% EVERY_VENUE_ORGANISATIONS) next
+    if (in_organisation(repository, EVERY_VENUE_ORGANISATIONS)) next
     if (is.null(context$venue_table)) {
       return(rule_skip("no venues.csv with the organisations of the venues"))
     }
@@ -1521,8 +1534,7 @@ check_repository_in_organisation <- function(context) {
     venue <- as.character(register$Venue[i] %||% NA_character_)
     listed <- which(tolower(context$venue_table$name) == tolower(venue))[1]
     own <- venue_organisations(context$venue_table$organisations[listed])
-    inside <- paste0(tolower(own$allowed), "/")
-    if (any(startsWith(tolower(repository), inside) & nchar(repository) > nchar(inside))) next
+    if (in_organisation(repository, own$allowed)) next
 
     notes <- c(
       if (length(own$allowed) > 0) paste0(venue, ": ", paste(own$allowed, collapse = ", ")),
