@@ -662,6 +662,56 @@ title_names_author <- function(author, title) {
         ignore.case = TRUE, perl = TRUE)
 }
 
+#' Set one top-level field of a `codecheck.yml` to a single value
+#'
+#' Edits the text instead of writing the parsed file back, which would lose the
+#' YAML directive, the `---` marker (`CC-CFG-002`) and all comments.
+#'
+#' @param field Name of the field, added at the end when the file does not have it
+#' @param value The value, a string that needs no quotes in YAML
+#' @return Nothing; an error, and the file unchanged, when replacing the line
+#'   would not set the field or would change anything else
+#' @keywords internal
+#' @noRd
+set_codecheck_yml_field <- function(yml_file, field, value) {
+  text <- rawToChar(readBin(yml_file, "raw", file.size(yml_file)))
+  Encoding(text) <- "UTF-8"
+  # keep the line endings and a byte order mark
+  eol <- if (grepl("\r\n", text, fixed = TRUE)) "\r\n" else "\n"
+  bom <- if (startsWith(text, "\ufeff")) "\ufeff" else ""
+  lines <- strsplit(substring(text, nchar(bom) + 1), "\r?\n")[[1]]
+  parse <- function(lines) yaml::yaml.load(paste0(lines, "\n", collapse = ""))
+
+  expected <- parse(lines)
+  expected[[field]] <- value
+
+  line <- paste0(field, ": ", value)
+  node <- grep(paste0("^[\"']?", field, "[\"']?\\s*:"), lines)
+  if (length(node) == 0) {
+    end <- match("...", lines, nomatch = length(lines) + 1)
+    lines <- append(lines, line, after = end - 1)
+  } else {
+    node <- node[1]
+    comment <- regmatches(lines[node], regexpr("\\s+#.*$", lines[node]))
+    lines[node] <- paste0(line, comment)
+    # the old value may go on below, indented or as a list, with blank lines
+    below <- seq_along(lines) > node
+    ends <- which(below & grepl("^[^ \t-]|^---", lines))
+    value_lines <- which(below & grepl("^[ \t]+\\S|^- ", lines))
+    value_lines <- value_lines[value_lines < min(ends, length(lines) + 1)]
+    if (length(value_lines) > 0) {
+      lines <- lines[-seq(node + 1, max(value_lines))]
+    }
+  }
+
+  written <- tryCatch(parse(lines), error = function(e) NULL)
+  if (!identical(written[names(expected)], expected)) {
+    stop("could not set only the ", field, " in ", yml_file)
+  }
+  text <- enc2utf8(paste0(bom, paste0(lines, eol, collapse = "")))
+  writeBin(charToRaw(text), yml_file)
+}
+
 #' The rules `validate_codecheck_yml()` enforces
 #'
 #' The structural MUSTs this function has always stopped on, as rule

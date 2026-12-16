@@ -132,14 +132,15 @@ update_certificate_from_github <- function(yml_file = "codecheck.yml",
     message("\nUpdating codecheck.yml...")
 
     updated <- tryCatch({
-      write_certificate(yml_file, result$certificate)
+      set_codecheck_yml_field(yml_file, "certificate", result$certificate)
       message("\u2713 Successfully updated ", yml_file)
       message("  Certificate ID: ", result$certificate)
       message("  From GitHub issue #", result$issue_number)
 
       TRUE
     }, error = function(e) {
-      message("\u2716 Failed to write file: ", e$message)
+      message("\u2716 Failed to write file: ", e$message,
+              "\n  Please set the certificate by hand: ", result$certificate)
       FALSE
     })
   } else {
@@ -155,42 +156,4 @@ update_certificate_from_github <- function(yml_file = "codecheck.yml",
     issue_number = result$issue_number,
     was_placeholder = is_placeholder
   ))
-}
-
-#' Write the certificate identifier into a `codecheck.yml`
-#'
-#' Edits the text instead of writing the parsed file back, which would lose the
-#' YAML directive, the `---` marker (`CC-CFG-002`) and all comments.
-#'
-#' @return Nothing; an error, and the file unchanged, when replacing the line
-#'   would not set the identifier or would change anything else
-#' @keywords internal
-#' @noRd
-write_certificate <- function(yml_file, certificate) {
-  text <- rawToChar(readBin(yml_file, "raw", file.size(yml_file)))
-  Encoding(text) <- "UTF-8"
-  # keep the line endings and a byte order mark
-  eol <- if (grepl("\r\n", text, fixed = TRUE)) "\r\n" else "\n"
-  bom <- if (startsWith(text, "\ufeff")) "\ufeff" else ""
-  lines <- strsplit(substring(text, nchar(bom) + 1), "\r?\n")[[1]]
-  parse <- function(lines) yaml::yaml.load(paste0(lines, "\n", collapse = ""))
-
-  expected <- parse(lines)
-  expected$certificate <- certificate
-
-  node <- grep("^certificate:", lines)
-  if (length(node) == 0) {
-    end <- match("...", lines, nomatch = length(lines) + 1)
-    lines <- append(lines, paste("certificate:", certificate), after = end - 1)
-  } else {
-    comment <- regmatches(lines[node], regexpr("\\s+#.*$", lines[node]))
-    lines[node] <- paste0("certificate: ", certificate, comment)
-  }
-
-  written <- tryCatch(parse(lines), error = function(e) NULL)
-  if (!identical(written[names(expected)], expected)) {
-    stop("could not replace the certificate in ", yml_file, ", please set it by hand: ", certificate)
-  }
-  text <- enc2utf8(paste0(bom, paste0(lines, eol, collapse = "")))
-  writeBin(charToRaw(text), yml_file)
 }

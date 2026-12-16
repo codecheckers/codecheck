@@ -41,12 +41,13 @@ expect_equal(update(nested, apply_update = TRUE)$lines,
 missing_node <- c("---", "paper:", "  title: T")
 expect_equal(update(missing_node, apply_update = TRUE)$lines, c(missing_node, "certificate: 2026-041"))
 
-# a value that is not on the node's line cannot be replaced there: the file
-# stays as it is, and the result says so
-elsewhere <- c("---", "certificate: >", "  YYYY-NNN", "paper:", "  title: T")
+# a file without lines of its own for the fields stays as it is, and the result
+# says so
+elsewhere <- c("---", "{certificate: YYYY-NNN, paper: {title: T}}")
 not_written <- update(elsewhere, apply_update = TRUE)
 expect_false(not_written$result$updated)
 expect_equal(not_written$lines, elsewhere)
+expect_true(any(grepl("by hand.*2026-041", not_written$said)))
 
 # it is added after a text block at the end, and before an end marker
 block <- c("---", "paper:", "  title: T", "summary: >", "  A summary")
@@ -58,7 +59,7 @@ expect_equal(update(c("---", "source: S", "..."), apply_update = TRUE)$lines,
 windows <- tempfile(fileext = ".yml")
 bom <- as.raw(c(0xef, 0xbb, 0xbf))
 writeBin(c(bom, charToRaw("---\r\ncertificate: YYYY-NNN\r\nsource: S\r\n")), windows)
-codecheck:::write_certificate(windows, "2026-041")
+codecheck:::set_codecheck_yml_field(windows, "certificate", "2026-041")
 expect_equal(readBin(windows, "raw", 1000),
              c(bom, charToRaw("---\r\ncertificate: 2026-041\r\nsource: S\r\n")))
 unlink(windows)
