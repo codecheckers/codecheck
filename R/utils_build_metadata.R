@@ -1126,12 +1126,11 @@ generate_person_signposting <- function(orcid, has_jsonld = FALSE) {
 #' the `identifiers` column stay where they are, in the Schema.org `sameAs`.
 #' A venue without a Wikidata item simply gets no `cite-as`.
 #'
-#' A row of `venues.csv` may carry a class item the Wikidata data model types
-#' checked works with (such as Q580922, "preprint") as its `wikidata` value,
-#' which is not an identifier of the venue. Such a row gets no
-#' `cite-as` either: `cite-as` states the PID *of the thing the page is about*,
-#' and a class shared across the register is not it. It is recognised by looking
-#' the value up in [WIKIDATA_ITEMS].
+#' Should a row of `venues.csv` carry a class item as its `wikidata` value, one
+#' the Wikidata data model types checked works with, it gets no `cite-as`
+#' either: `cite-as` states the PID *of the thing the page is about*, and a
+#' class shared across the register is not it. Such a value is recognised by
+#' looking it up in [WIKIDATA_ITEMS].
 #'
 #' @param venue_name The venue's name (`venues.csv` `name` column)
 #' @param venue_type The venue's type, mapped to a Schema.org class by

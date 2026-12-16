@@ -42,6 +42,31 @@ has_value <- function(value) {
     (!is.character(value) || any(nzchar(trimws(value))))
 }
 
+#' Several values where a `codecheck.yml` has one, in words
+#' @keywords internal
+#' @noRd
+several_values <- function(value, what) {
+  paste0("several values for the ", what, ", which is one: ", toString(value))
+}
+
+#' The skip for a node without one value to inspect
+#'
+#' Several values are the finding of one rule per node (see the callers of
+#' `several_values()`), so the other rules about it skip.
+#'
+#' @param value The node's value
+#' @param what What the node holds, e.g. `"reference"`
+#' @return A skip result, or `NULL` when there is exactly one value
+#' @keywords internal
+#' @noRd
+skip_unless_single <- function(value, what) {
+  if (!has_value(value)) {
+    rule_skip(paste("no", what, "to inspect"))
+  } else if (length(value) > 1) {
+    rule_skip(several_values(value, what))
+  }
+}
+
 #' Is a reference a single http(s) URL, without surrounding text?
 #' @keywords internal
 #' @noRd
@@ -299,10 +324,13 @@ check_codechecker_orcid <- function(context) {
 #' @keywords internal
 #' @noRd
 check_report_present <- function(context) {
-  if (has_value(context$yml$report)) {
-    rule_pass(as.character(context$yml$report))
-  } else {
+  report <- context$yml$report
+  if (!has_value(report)) {
     rule_fail("no report identifier")
+  } else if (length(report) > 1) {
+    rule_fail(several_values(report, "report identifier"))
+  } else {
+    rule_pass(as.character(report))
   }
 }
 
@@ -310,8 +338,9 @@ check_report_present <- function(context) {
 #' @noRd
 check_report_resolvable <- function(context) {
   report <- context$yml$report
-  if (!has_value(report)) {
-    return(rule_skip("no report identifier to resolve"))
+  skip <- skip_unless_single(report, "report identifier")
+  if (!is.null(skip)) {
+    return(skip)
   }
   if (!grepl("^https?://", report)) {
     return(rule_fail(paste0("'", report, "' is not a resolvable URL")))
@@ -323,8 +352,9 @@ check_report_resolvable <- function(context) {
 #' @noRd
 check_report_doi_not_placeholder <- function(context) {
   report <- context$yml$report
-  if (!has_value(report)) {
-    return(rule_skip("no report identifier to inspect"))
+  skip <- skip_unless_single(report, "report identifier")
+  if (!is.null(skip)) {
+    return(skip)
   }
   if (is_doi_placeholder(report)) {
     rule_fail(paste0("'", report, "' is a placeholder"))
@@ -352,6 +382,9 @@ check_version_known <- function(context) {
   version <- context$yml$version
   if (!has_value(version)) {
     return(rule_skip("no version node to inspect"))
+  }
+  if (length(version) > 1) {
+    return(rule_fail(several_values(version, "version")))
   }
   if (is.na(spec_version_from_url(version))) {
     rule_fail(paste0("'", version, "' is not a published specification version"))
@@ -452,6 +485,9 @@ check_reference_is_url <- function(context) {
   if (!has_value(reference)) {
     return(rule_skip("no reference to inspect"))
   }
+  if (length(reference) > 1) {
+    return(rule_fail(several_values(reference, "reference")))
+  }
   if (is_bare_url(reference)) {
     rule_pass()
   } else {
@@ -465,8 +501,9 @@ check_reference_is_url <- function(context) {
 #' @noRd
 check_reference_prefers_doi <- function(context) {
   reference <- context$yml$paper$reference
-  if (!has_value(reference)) {
-    return(rule_skip("no reference to inspect"))
+  skip <- skip_unless_single(reference, "reference")
+  if (!is.null(skip)) {
+    return(skip)
   }
   if (grepl("doi\\.org/|^doi:|^10\\.[0-9]{4,}/", reference)) {
     rule_pass()
@@ -479,8 +516,9 @@ check_reference_prefers_doi <- function(context) {
 #' @noRd
 check_reference_not_bare_pdf <- function(context) {
   reference <- context$yml$paper$reference
-  if (!has_value(reference)) {
-    return(rule_skip("no reference to inspect"))
+  skip <- skip_unless_single(reference, "reference")
+  if (!is.null(skip)) {
+    return(skip)
   }
   if (!is_pdf_link(reference)) {
     return(rule_pass())
@@ -499,7 +537,11 @@ check_reference_not_bare_pdf <- function(context) {
 #' @noRd
 check_reference_pdf_is_archived <- function(context) {
   reference <- context$yml$paper$reference
-  if (!has_value(reference) || !is_pdf_link(reference)) {
+  skip <- skip_unless_single(reference, "reference")
+  if (!is.null(skip)) {
+    return(skip)
+  }
+  if (!is_pdf_link(reference)) {
     return(rule_skip("the reference is not a PDF link"))
   }
   if (is_web_archive_link(reference)) {
@@ -630,7 +672,7 @@ check_summary_present <- function(context) {
 #' @noRd
 check_certificate_present <- function(context) {
   if (has_value(context$yml$certificate)) {
-    rule_pass(toString(context$yml$certificate))
+    rule_pass(as.character(context$yml$certificate))
   } else {
     rule_fail("no certificate identifier")
   }
@@ -644,8 +686,7 @@ check_certificate_id_format <- function(context) {
     return(rule_skip("no certificate identifier to inspect"))
   }
   if (length(certificate) > 1) {
-    return(rule_fail(paste0("several certificate identifiers (", toString(certificate),
-                            "), not one of the form YYYY-NNN")))
+    return(rule_fail(several_values(certificate, "certificate identifier")))
   }
   if (grepl("^[0-9]{4}-[0-9]{3}$", certificate)) {
     rule_pass()
@@ -659,11 +700,9 @@ check_certificate_id_format <- function(context) {
 check_certificate_matches_reserved <- function(context) {
   # rule: CC-CFG-034 certificate-matches-reserved
   certificate <- context$yml$certificate
-  if (!has_value(certificate)) {
-    return(rule_skip("no certificate identifier to compare"))
-  }
-  if (length(certificate) > 1) {
-    return(rule_skip("more than one certificate identifier, so none to compare"))
+  skip <- skip_unless_single(certificate, "certificate identifier")
+  if (!is.null(skip)) {
+    return(skip)
   }
   if (is.null(context$issue)) {
     return(rule_skip("no register issue given to read the reserved identifier from"))
@@ -731,8 +770,9 @@ check_no_placeholder_values <- function(context) {
   flat <- unlist(context$yml)
   flat <- flat[is.character(flat)]
   placeholders <- flat[grepl("FIXME|TODO|XXXX|0000-0000-0000-0000", flat)]
-  if (has_value(context$yml$report) && is_doi_placeholder(context$yml$report)) {
-    placeholders <- c(placeholders, as.character(context$yml$report))
+  if (has_value(context$yml$report)) {
+    reports <- as.character(context$yml$report)
+    placeholders <- c(placeholders, reports[vapply(reports, is_doi_placeholder, logical(1))])
   }
   placeholders <- unique(placeholders)
   if (length(placeholders) == 0) {
@@ -1207,7 +1247,10 @@ lookup_openalex_paper <- function(reference) {
   if (!has_value(reference)) {
     return(list(status = "none", detail = "no paper reference"))
   }
-  reference <- trimws(as.character(reference)[1])
+  if (length(reference) > 1) {
+    return(list(status = "several", detail = several_values(reference, "reference")))
+  }
+  reference <- trimws(as.character(reference))
   if (grepl("FIXME|TODO|template|example", reference, ignore.case = TRUE)) {
     return(list(status = "placeholder",
                 detail = "the paper reference is a placeholder"))
@@ -1688,9 +1731,9 @@ check_issue_references_certificate <- function(context) {
 #' The venue that an issue's labels name, see `CC-REG-008`
 #'
 #' Ignoring case, a label equal to a venue's `name` in `venues.csv`, or to its
-#' `label` there when that is not a type (`check-nl`, `preprint`), names that
-#' venue; failing that, the type label names the venue when exactly one venue
-#' carries the type as its `label`.
+#' `label` there when that is not a type (`check-nl`, `lifecycle journal`),
+#' names that venue; failing that, the type label names the venue when exactly
+#' one venue carries the type as its `label`.
 #'
 #' @param labels The issue's label names
 #' @param type_label The issue's one type label, or `NA`

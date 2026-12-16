@@ -226,8 +226,8 @@ WIKIDATA_QUERY_EXAMPLES <- list(
     title = "The preprints that have been checked",
     endpoint = "scholarly",
     why = paste(
-      "A checked work is typed a preprint when the register says so, which is",
-      "the codechecker stating a fact about the paper rather than about a venue."
+      "A checked work is typed a preprint when the Crossref or DataCite record",
+      "of its DOI says so, whatever venue the check was made for."
     ),
     query = c(
       "SELECT ?id ?workLabel ?doi WHERE {",
