@@ -27,7 +27,7 @@ opts_chunk$set(cache = FALSE)
 root <- find_root("codecheck.yml")
 ```
 
-```{r check_sibling_template, eval=TRUE, include=FALSE}
+```{r check_sibling_template, eval=TRUE, include=FALSE, warning=NA}
 ## Warn if codecheck.Rmd is also present next to this file - having both
 ## makes it unclear which one is the canonical certificate source.
 if (file.exists(file.path(root, "codecheck", "codecheck.Rmd"))) {

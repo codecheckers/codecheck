@@ -219,6 +219,9 @@ for (template in c("codecheck.Rmd", "codecheck.qmd")) {
   lines <- readLines(system.file("extdata", "templates", "codecheck", template, package = "codecheck"))
   header <- grep("^```\\{r check_certificate_id,", lines, value = TRUE)
   expect_true(isTRUE(grepl("message=NA", header, fixed = TRUE)), info = template)
+  # and so does the warning about both certificate sources
+  header <- grep("^```\\{r check_sibling_template,", lines, value = TRUE)
+  expect_true(isTRUE(grepl("warning=NA", header, fixed = TRUE)), info = template)
 }
 
 # Test 15: the certificate identifier of a new codecheck.yml is a known placeholder ----
