@@ -1,28 +1,3 @@
-#' Function for adding repository links in the register table for CSV files.
-#'
-#' @param register_table The register table
-#' @return Register table with Repository Link column added
-add_repository_links_csv <- function(register_table) {
-  register_table$`Repository Link` <- sapply(
-    X = register_table$Repository,
-    FUN = function(repository) {
-      spec <- parse_repository_spec(repository)
-      if (spec[["type"]] == "github") {
-        paste0(CONFIG$HYPERLINKS[["github"]], spec[["repo"]])
-      } else if (spec[["type"]] == "osf") {
-        paste0(CONFIG$HYPERLINKS[["osf"]], spec[["repo"]])
-      } else if (spec[["type"]] == "gitlab") {
-        paste0(CONFIG$HYPERLINKS[["gitlab"]], spec[["repo"]])
-      } else if (spec[["type"]] == "zenodo") {
-        paste0(CONFIG$HYPERLINKS[["zenodo"]], spec[["repo"]])
-      } else {
-        repository
-      }
-    }
-  )
-  return(register_table)
-}
-
 #' Set "Title" and "Work reference" columns for CSV files
 #'
 #' Extracts plain text title and paper reference URL from the preprocessed register table.
@@ -136,7 +111,7 @@ create_filtered_reg_csvs <- function(register_table, filter_by){
 
     # Enrich register with additional fields (matching JSON output)
     # Add Repository Link column
-    register_table <- add_repository_links_csv(register_table)
+    register_table <- add_repository_links(register_table)
     # Add Title and Work reference columns (extracted from hyperlinked Work title)
     register_table <- set_paper_title_references_csv(register_table)
 

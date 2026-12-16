@@ -1,29 +1,3 @@
-#' Function for adding repository links in the register table for the creation of the json file.
-#' 
-#' @param register_table The register table
-#' @return Register table with adjusted repository links
-add_repository_links_json <- function(register_table) {
-  register_table$`Repository Link` <- sapply(
-    X = register_table$Repository,
-    FUN = function(repository) {
-      # ! Needs refactoring
-      spec <- parse_repository_spec(repository)
-      if (spec[["type"]] == "github") {
-        paste0(CONFIG$HYPERLINKS[["github"]], spec[["repo"]])
-      } else if (spec[["type"]] == "osf") {
-        paste0(CONFIG$HYPERLINKS[["osf"]], spec[["repo"]])
-      } else if (spec[["type"]] == "gitlab") {
-        paste0(CONFIG$HYPERLINKS[["gitlab"]], spec[["repo"]])
-      } else if (spec[["type"]] == "zenodo") {
-        paste0(CONFIG$HYPERLINKS[["zenodo"]], spec[["repo"]])
-      } else {
-        repository
-      }
-    }
-  )
-  return(register_table)
-}
-
 #' Set "Title" and "Work reference" columns and values to the register_table
 #' 
 #' @param register_table The register table
@@ -120,13 +94,7 @@ render_register_full <- function(register_table, output_dir) {
     repo_spec <- register_table[i, "Repository"]
 
     # Repository link
-    spec <- parse_repository_spec(repo_spec)
-    hyperlink_key <- spec[["type"]]
-    repo_link <- if (hyperlink_key %in% names(CONFIG$HYPERLINKS)) {
-      paste0(CONFIG$HYPERLINKS[[hyperlink_key]], spec[["repo"]])
-    } else {
-      repo_spec
-    }
+    repo_link <- repository_url(repo_spec)
     csv_repo_links[i] <- repo_link
 
     entry <- list(
@@ -817,7 +785,7 @@ build_person_stats_field <- function(orcid, register_table) {
 #' @param full_register_table Optional full preprocessed register table for computing
 #'   annual statistics (only used for the main register statistics.json)
 render_register_json <- function(register_table, table_details, filter, full_register_table = NULL) {
-  register_table_json <- add_repository_links_json(register_table)
+  register_table_json <- add_repository_links(register_table)
 
   # Set paper titles and references
   register_table_json <- set_paper_title_references(register_table_json)

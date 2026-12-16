@@ -10,6 +10,10 @@
 ## Bug Fixes
 
 * The footer links are green again, like the main menu and the breadcrumbs.
+* The links to a repository with a directory, e.g. `github::reproducible-agile/reviews-2026|reports/007`, open that directory instead of a page that does not exist, on certificate pages and in the JSON and CSV files.
+* A `codecheck.yml` with several certificate identifiers fails the rule `CC-CFG-026` instead of stopping the validation with an R error.
+* The rules, redirect and 404 pages have their text size back, and the statistics page its smaller cards and numbers, as before Bootstrap 5 (register#260).
+* Links with a style of their own keep it, e.g. the cards of the statistics page, and the line above the footer is solid green again (register#260).
 
 # codecheck 0.38.0
 

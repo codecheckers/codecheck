@@ -4,41 +4,7 @@
 #' @param repo_link A character string containing the repository URL to be converted into a hyperlink.
 #' @return The modified markdown content.
 add_repository_hyperlink <- function(md_content, repo_link) {
-  
-  spec <- parse_repository_spec(repo_link)
-  if (!any(is.na(spec))) {
-    urrl <- "#"
-
-    switch(spec["type"],
-      "github" = {
-        repo_link <- paste0(CONFIG$HYPERLINKS[["github"]], spec[["repo"]])
-        paste0("[", spec[["repo"]], "](", repo_link, ")")
-      },
-      "osf" = {
-        repo_link <- paste0(CONFIG$HYPERLINKS[["osf"]], spec[["repo"]])
-        paste0("[", spec[["repo"]], "](", repo_link, ")")
-      },
-      "gitlab" = {
-        repo_link <- paste0(CONFIG$HYPERLINKS[["gitlab"]], spec[["repo"]])
-        paste0("[", spec[["repo"]], "](", repo_link, ")")
-      },
-      "zenodo" = {
-        repo_link <- paste0(CONFIG$HYPERLINKS[["zenodo"]], spec[["repo"]])
-        paste0("[", spec[["repo"]], "](", repo_link, ")")
-      },
-
-      # Type is none of the above
-      {
-        repo_link
-      }
-    )
-  } else {
-    repository
-  }
-
-  md_content <- gsub("\\$codecheck_repo\\$", repo_link, md_content)
-
-  return(md_content)
+  gsub("$codecheck_repo$", repository_url(repo_link), md_content, fixed = TRUE)
 }
 
 #' Retrieves the abstract of a research paper from CrossRef or OpenAlex.

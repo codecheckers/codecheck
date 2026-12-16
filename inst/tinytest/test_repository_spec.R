@@ -34,3 +34,27 @@ expect_equal(split_spec("org/paper|reports/08"),
 expect_error(split_spec("org"), pattern = "Incomplete repo specification")
 # a slash in the directory does not make up for a missing repository
 expect_error(split_spec("org|reports/08"), pattern = "Incomplete repo specification")
+
+# Test 5: the web address of a repository, with its directory ----
+source(system.file("extdata", "config.R", package = "codecheck"))
+url <- codecheck:::repository_url
+expect_equal(url("github::codecheckers/Piccolo-2020"), "https://github.com/codecheckers/Piccolo-2020")
+expect_equal(url("github::reproducible-agile/reviews-2026|reports/007"),
+             "https://github.com/reproducible-agile/reviews-2026/tree/HEAD/reports/007")
+expect_equal(url("gitlab::cdchck/group/paper"), "https://gitlab.com/cdchck/group/paper")
+expect_equal(url("gitlab::cdchck/paper|check"), "https://gitlab.com/cdchck/paper/-/tree/HEAD/check")
+expect_equal(url("github::org/paper|my reports/a#1"),
+             "https://github.com/org/paper/tree/HEAD/my%20reports/a%231")
+expect_equal(url("github::org/paper|a%20b c"), "https://github.com/org/paper/tree/HEAD/a%2520b%20c")
+expect_equal(url("github::org/paper|"), "https://github.com/org/paper")
+# platforms without a page for a directory get the page of the project
+expect_equal(url("osf::ABC12|check"), "https://osf.io/ABC12")
+expect_equal(url("zenodo::1234567"), paste0(CONFIG$HYPERLINKS[["zenodo"]], "1234567"))
+
+# both users of it link it: the column of the JSON and CSV files, and the certificate page
+in_directory <- "github::reproducible-agile/reviews-2026|reports/007"
+table <- data.frame(Repository = c(in_directory, "osf::ABC12"))
+links <- c(url(in_directory), "https://osf.io/ABC12")
+expect_equal(unname(codecheck:::add_repository_links(table)$`Repository Link`), links)
+expect_equal(codecheck:::add_repository_hyperlink("at $codecheck_repo$", in_directory),
+             paste("at", url(in_directory)))

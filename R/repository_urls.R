@@ -42,3 +42,40 @@
     rep(NA_character_, length(path))
   }
 }
+
+#' The web address of a repository specification
+#'
+#' A directory is linked on GitHub and GitLab, on the default branch (`HEAD`);
+#' for the other platforms it is the address of the project.
+#'
+#' @param x the repository specification, see [parse_repository_spec()]
+#' @return the URL, or `x` for a platform without an entry in `CONFIG$HYPERLINKS`
+#' @keywords internal
+#' @noRd
+repository_url <- function(x) {
+  spec <- parse_repository_spec(x)
+  base <- CONFIG$HYPERLINKS[[spec[["type"]]]]
+  if (is.null(base)) {
+    return(x)
+  }
+  url <- paste0(base, spec[["project"]])
+  tree <- c(github = "/tree/HEAD/", gitlab = "/-/tree/HEAD/")
+  if (nzchar(spec[["path"]]) && spec[["type"]] %in% names(tree)) {
+    segments <- strsplit(spec[["path"]], "/", fixed = TRUE)[[1]]
+    url <- paste0(url, tree[[spec[["type"]]]],
+                  paste(vapply(segments, utils::URLencode, character(1), reserved = TRUE, repeated = TRUE),
+                        collapse = "/"))
+  }
+  url
+}
+
+#' Add the web address of each repository to a register table, as `Repository Link`
+#'
+#' @param register_table The register table
+#' @return Register table with the `Repository Link` column added
+#' @keywords internal
+#' @noRd
+add_repository_links <- function(register_table) {
+  register_table$`Repository Link` <- sapply(register_table$Repository, repository_url)
+  register_table
+}

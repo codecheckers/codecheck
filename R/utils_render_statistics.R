@@ -339,24 +339,26 @@ build_statistics_content_html <- function(stats, base_path = "..") {
     '</script>\n'
   )
 
+  # rem values scaled from Bootstrap 3's 10px, as in codecheck-register.css; the
+  # small texts are relative to the page's 14px, or they would be 8px
   style_html <- paste0(
     '<style>\n',
-    '.stats-summary-row { display: flex; gap: 1rem; margin-bottom: 2rem; }\n',
-    '.stats-summary-card { text-align: center; padding: 1.5rem 1rem; border: 1px solid #ddd; border-radius: 6px; }\n',
-    '.stats-summary-card .stats-value { font-size: 2.5rem; font-weight: bold; color: #2c7a4b; }\n',
-    '.stats-charts-row { margin-bottom: 2rem; }\n',
-    '.venues-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }\n',
-    '.venue-card { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; width: 220px; text-align: center; }\n',
-    '.venue-card img { max-height: 40px; max-width: 100%; margin-bottom: 0.5rem; }\n',
-    '.venue-card .venue-badge { display: flex; align-items: center; justify-content: center; min-height: 40px; margin-bottom: 0.5rem; padding: 0 0.25rem; font-weight: bold; font-size: 0.85rem; letter-spacing: 0.05em; line-height: 1.2; word-break: break-all; color: #999; }\n',
-    '.venue-card .venue-count { color: #2c7a4b; font-size: 1.3rem; font-weight: bold; }\n',
-    '.venue-card .venue-years { color: #888; font-size: 0.8rem; margin-top: 0.15rem; }\n',
+    '.stats-summary-row { display: flex; gap: 0.625rem; margin-bottom: 1.25rem; }\n',
+    '.stats-summary-card { text-align: center; padding: 0.9375rem 0.625rem; border: 1px solid #ddd; border-radius: 6px; }\n',
+    '.stats-summary-card .stats-value { font-size: 1.5625rem; font-weight: bold; color: #2c7a4b; }\n',
+    '.stats-charts-row { margin-bottom: 1.25rem; }\n',
+    '.venues-grid { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-bottom: 1.25rem; }\n',
+    '.venue-card { border: 1px solid #ddd; border-radius: 6px; padding: 0.625rem; width: 220px; text-align: center; }\n',
+    '.venue-card img { max-height: 40px; max-width: 100%; margin-bottom: 0.3125rem; }\n',
+    '.venue-card .venue-badge { display: flex; align-items: center; justify-content: center; min-height: 40px; margin-bottom: 0.3125rem; padding: 0 0.1563rem; font-weight: bold; font-size: 0.85em; letter-spacing: 0.05em; line-height: 1.2; word-break: break-all; color: #999; }\n',
+    '.venue-card .venue-count { color: #2c7a4b; font-size: 0.8125rem; font-weight: bold; }\n',
+    '.venue-card .venue-years { color: #888; font-size: 0.8em; margin-top: 0.0938rem; }\n',
     '.stats-summary-card-link { flex: 1; display: block; color: inherit; text-decoration: none; }\n',
     '.stats-summary-card-link:hover { text-decoration: none; }\n',
     '.stats-summary-card-link:hover .stats-summary-card { border-color: #2c7a4b; }\n',
-    '.chart-reset-link { display: inline-block; margin-top: 0.5rem; font-size: 0.85rem; cursor: pointer; }\n',
-    '.interval-summary { margin: 1.5rem 0; }\n',
-    '.interval-note { color: #888; font-size: 0.85rem; }\n',
+    '.chart-reset-link { display: inline-block; margin-top: 0.3125rem; font-size: 0.85em; cursor: pointer; }\n',
+    '.interval-summary { margin: 0.9375rem 0; }\n',
+    '.interval-note { color: #888; font-size: 0.85em; }\n',
     '.interval-beeswarm { width: 100%; }\n',
     '.interval-beeswarm svg a circle { cursor: pointer; }\n',
     '</style>\n'

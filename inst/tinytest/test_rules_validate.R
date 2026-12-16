@@ -356,6 +356,26 @@ no_files$manifest <- list(list(file = "figure1.png"), list(comment = "Prints its
 expect_equal(validate_codecheck_yml_rules(no_files, rules = "CC-CFG-005", stop_on_error = FALSE,
                                           quiet = TRUE)$outcome, "error")
 
+# --- CC-CFG-026 certificate-id-format ---
+
+cfg026 <- function(certificate) {
+  config <- complete
+  config$certificate <- certificate
+  validate_codecheck_yml_rules(config, rules = "CC-CFG-026", stop_on_error = FALSE, quiet = TRUE)
+}
+expect_equal(cfg026("2026-032")$outcome, "ok")
+# a file has one certificate: several are an error, and no crash
+several <- cfg026(c("2026-032", "2026-033"))
+expect_equal(several$outcome, "error")
+expect_true(grepl("2026-032, 2026-033", several$detail, fixed = TRUE))
+# and one result per rule
+two_certificates <- complete
+two_certificates$certificate <- c("2026-032", "2026-033")
+present <- validate_codecheck_yml_rules(two_certificates, rules = "CC-CFG-025",
+                                        stop_on_error = FALSE, quiet = TRUE)
+expect_equal(nrow(present), 1L)
+expect_equal(present$detail, "2026-032, 2026-033")
+
 # --- CC-CFG-034 certificate-matches-reserved ---
 
 # The cases of chekhov's reserved_test.go, with the identifier read from the

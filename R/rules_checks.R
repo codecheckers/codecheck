@@ -630,7 +630,7 @@ check_summary_present <- function(context) {
 #' @noRd
 check_certificate_present <- function(context) {
   if (has_value(context$yml$certificate)) {
-    rule_pass(as.character(context$yml$certificate))
+    rule_pass(toString(context$yml$certificate))
   } else {
     rule_fail("no certificate identifier")
   }
@@ -642,6 +642,10 @@ check_certificate_id_format <- function(context) {
   certificate <- context$yml$certificate
   if (!has_value(certificate)) {
     return(rule_skip("no certificate identifier to inspect"))
+  }
+  if (length(certificate) > 1) {
+    return(rule_fail(paste0("several certificate identifiers (", toString(certificate),
+                            "), not one of the form YYYY-NNN")))
   }
   if (grepl("^[0-9]{4}-[0-9]{3}$", certificate)) {
     rule_pass()
