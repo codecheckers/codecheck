@@ -102,6 +102,10 @@
 
 .navbar-menu .nav-link:hover {
     background-color: #f0f0f0;
+}
+
+.navbar-menu .nav-link:hover,
+.navbar-menu .nav-link:focus {
     color: #005522;
 }
 
@@ -170,7 +174,8 @@ nav[aria-label="breadcrumb"] {
     text-decoration: none;
 }
 
-.breadcrumb-item a:hover {
+.breadcrumb-item a:hover,
+.breadcrumb-item a:focus {
     color: #005522;
     text-decoration: underline;
 }
@@ -328,30 +333,6 @@ body {
 :where(.main-container) a:where(:not(.btn):hover),
 :where(.main-container) a:where(:not(.btn):focus) {
     color: #23527c;
-    text-decoration: underline;
-}
-
-/* The main menu and the breadcrumbs are green, and the menu is highlighted by
-   its background alone, also when they have the focus */
-.main-container .navbar-menu .nav-link,
-.main-container .navbar-menu .nav-link:hover,
-.main-container .navbar-menu .nav-link:focus {
-    color: #008033;
-    text-decoration: none;
-}
-
-.main-container .navbar-menu .nav-link:hover,
-.main-container .navbar-menu .nav-link:focus {
-    color: #005522;
-}
-
-.main-container .breadcrumb-item a {
-    color: #008033;
-}
-
-.main-container .breadcrumb-item a:hover,
-.main-container .breadcrumb-item a:focus {
-    color: #005522;
     text-decoration: underline;
 }
 

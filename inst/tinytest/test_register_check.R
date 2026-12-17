@@ -240,6 +240,54 @@ expect_true(grepl("repositories not in github::codecheckers", check_repository_r
 expect_false(grepl("repositories not in", check_repository_row("github::venue-org/paper"), fixed = TRUE))
 unlink(organisations_venues)
 
+# Test 10c: the certificate identifier is compared with the one the row's issue
+# reserves, CC-CFG-034; a mismatch stops the check after the entries ----
+checked_issues <- character(0)
+reserved_messages <- function(issue, reserved = "2024-002", spec_version = "2.0", issues = issue,
+                              comments = function(number) list()) {
+  rows <- data.frame(Certificate = c("2024-001", "2024-002")[seq_along(issues)],
+                     Repository = paste0("github::codecheckers/", c("a", "b")[seq_along(issues)]),
+                     Type = "community", Venue = "test", Issue = issues, stringsAsFactors = FALSE)
+  nothing <- function(...) invisible(NULL)
+  checked_issues <<- character(0)
+  with_mocked_codecheck(
+    list(validate_register_rules = no_register_rules,
+         check_repository_archived = nothing, check_repository_badge = nothing,
+         check_repository_license = nothing, check_repository_topic = nothing,
+         check_certificate_id = nothing,
+         get_codecheck_yml = function(x) {
+           list(version = paste0("https://codecheck.org.uk/spec/config/", spec_version, "/"),
+                certificate = if (grepl("a$", x)) "2024-001" else "2024-002")
+         },
+         register_github_issue = function(number) {
+           checked_issues <<- c(checked_issues, number)
+           list(number = number, state = "closed", title = paste("A |", reserved),
+                labels = list(list(name = "id assigned")))
+         },
+         register_github_issue_comments = comments),
+    capture.output(
+      codecheck::register_check(rows, check_zenodo_policy = FALSE, check_researchequals_policy = FALSE)))
+}
+check_reserved <- function(...) suppressMessages(reserved_messages(...))
+expect_error(check_reserved(7), pattern = "CC-CFG-034.*2024-001.*issue #7 reserved 2024-002")
+expect_silent(check_reserved(7, reserved = "2024-001"))
+# every entry is checked first, and each mismatch is named
+all_mismatches <- tryCatch(check_reserved(7, reserved = "2024-009", issues = c(7, 8)), error = conditionMessage)
+expect_true(all(c("7", "8") %in% checked_issues))
+expect_true(grepl("2024-001", all_mismatches) && grepl("2024-002", all_mismatches))
+# no issue, or a specification without the rule: nothing to compare, and no warning
+expect_silent(check_reserved(NA))
+expect_silent(check_reserved(7, spec_version = "1.0"))
+# an issue shared by several certificates reserves none of them alone
+shared <- capture.output(reserved_messages(issues = c(7, 7)), type = "message")
+expect_true(any(grepl("2024-001.*CC-CFG-034.*several certificates", shared)))
+# a mismatch is said where it is found, as a later entry may stop the check
+found <- capture.output(try(reserved_messages(7), silent = TRUE), type = "message")
+expect_true(any(grepl("2024-001.*CC-CFG-034.*reserved 2024-002", found)))
+# what could not be compared is said, and does not stop the check
+unread <- capture.output(reserved_messages(7, comments = function(number) stop("rate {limit}")), type = "message")
+expect_true(any(grepl("2024-001.*CC-CFG-034.*rate \\{limit\\}", unread)))
+
 # Test 11: Caching behavior - same request should be cached ----
 expect_silent({
   # Clear cache first

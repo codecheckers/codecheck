@@ -25,6 +25,45 @@ check_certificate_id <- function(entry, codecheck_yaml) {
   }
 }
 
+#' Check that the certificate identifier is the one reserved in the entry's issue
+#'
+#' Rule `CC-CFG-034`, which specification 1.0 does not have. An issue that
+#' several entries share, e.g. one for all checks of a conference, is not
+#' compared. A mismatch is reported at once, and so is a rule that could not
+#' decide.
+#'
+#' @param entry The registry entry
+#' @param codecheck_yaml The codecheck yaml file, or `NULL`
+#' @param register The whole register, to see which entries share the issue
+#' @return The results that are errors, see [validate_codecheck_yml_rules()]: one
+#'   row, none, or `NULL`
+#' @keywords internal
+#' @noRd
+check_certificate_reserved <- function(entry, codecheck_yaml, register) {
+  if (is.null(codecheck_yaml) || is.na(entry$Issue)) {
+    return(NULL)
+  }
+  spec_version <- codecheck_spec_version(codecheck_yaml)
+  if (sum(register$Issue == entry$Issue, na.rm = TRUE) > 1) {
+    if ("CC-CFG-034" %in% codecheck_rules(spec_version)$id) {
+      cli::cli_alert_info("{entry$Certificate}: CC-CFG-034 skipped, issue #{entry$Issue} is for several certificates")
+    }
+    return(NULL)
+  }
+
+  context <- rules_context(codecheck_yaml)
+  context$issue <- entry$Issue
+  results <- run_rules(context, spec_version, "CC-CFG-034")
+  for (reason in results$detail[results$outcome == "skipped"]) {
+    cli::cli_alert_info("{entry$Certificate}: CC-CFG-034 skipped, {reason}")
+  }
+  errors <- results[results$outcome == "error", ]
+  for (mismatch in errors$detail) {
+    cli::cli_alert_danger("{entry$Certificate}: CC-CFG-034 {mismatch}")
+  }
+  errors
+}
+
 #' Check that a repository is archived
 #'
 #' The checked repository should be archived (read-only) once the check is

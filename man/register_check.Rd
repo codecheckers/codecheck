@@ -34,7 +34,9 @@ This functions starts of a `data.frame` read from the local register file.
 The rules about the register as a whole - identifier sequence, venue types,
 venues and the organisations of the repositories - are run first with
 [validate_register_rules()]; a rule failed at severity error stops the check
-once every entry has been checked.
+once every entry has been checked. So does a `codecheck.yml` whose certificate
+identifier is not the one reserved in the row's `Issue` (`CC-CFG-034`, from
+specification 2.0 on).
 Certificate IDs must also be unique across the whole register; this is checked
 once up front, over all rows, before any per-entry checks run.
 

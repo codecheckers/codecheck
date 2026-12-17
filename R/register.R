@@ -596,7 +596,9 @@ register_update_stats <- function(docs_dir = "docs",
 #' The rules about the register as a whole - identifier sequence, venue types,
 #' venues and the organisations of the repositories - are run first with
 #' [validate_register_rules()]; a rule failed at severity error stops the check
-#' once every entry has been checked.
+#' once every entry has been checked. So does a `codecheck.yml` whose certificate
+#' identifier is not the one reserved in the row's `Issue` (`CC-CFG-034`, from
+#' specification 2.0 on).
 #' Certificate IDs must also be unique across the whole register; this is checked
 #' once up front, over all rows, before any per-entry checks run.
 #'
@@ -658,6 +660,10 @@ register_check <- function(register = read.csv("register.csv", as.is = TRUE, com
   # The platform-specific policy checks pick their own entries from this table.
   report_entries <- list()
 
+  # Failures of CC-CFG-034, which stop the check at the end like the
+  # register-wide rules
+  not_reserved <- NULL
+
   # Collected across the whole from:to range for the two cross-entry checks
   # below (check_near_duplicate_works()/check_orcid_conflicts()) - both need
   # to compare every entry against every other, not just validate one at a
@@ -687,6 +693,7 @@ register_check <- function(register = read.csv("register.csv", as.is = TRUE, com
     # check certificate IDs if there is a codecheck.yml
     codecheck_yaml <- get_codecheck_yml(entry$Repository)
     check_certificate_id(entry, codecheck_yaml)
+    not_reserved <- rbind(not_reserved, check_certificate_reserved(entry, codecheck_yaml, register))
     check_issue_status(entry)
 
     if (!is.null(codecheck_yaml) && !is.null(codecheck_yaml$report)) {
@@ -756,7 +763,7 @@ register_check <- function(register = read.csv("register.csv", as.is = TRUE, com
     })
   }
 
-  failed_rules <- register_rules[register_rules$outcome == "error", ]
+  failed_rules <- rbind(register_rules[register_rules$outcome == "error", ], not_reserved)
   if (nrow(failed_rules) > 0) {
     stop(rules_failure_message(failed_rules, "the register"), call. = FALSE)
   }

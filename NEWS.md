@@ -5,6 +5,7 @@
 * `validate_register_rules()`, and with it `register_check()`, warns about a GitHub or GitLab repository outside `codecheckers`, `cdchck` and the organisations that `venues.csv` lists for the venue (`CC-REG-009`, codecheckers/chekhov#76).
 * `register_check()` no longer stops at such a repository: `check_repository_org()` and `CONFIG$ALLOWED_REPO_ORGS` are gone, and a venue's further organisations are listed in the `organisations` column of `venues.csv`.
 * `validate_codecheck_yml_rules()` has a new argument `issue`, the check's register issue, to compare the certificate identifier with the one reserved there (`CC-CFG-034`, register#231).
+* `register_check()` makes this comparison for every entry with an issue and stops at a mismatch once all entries are checked; the identifier is read from the chekhov bot's record on the issue or else from its title.
 * The organisations for the checks of every venue are the setting `CONFIG$CODECHECK_ORGANISATIONS`, also for the Zenodo policy check, which had them hardcoded.
 
 ## Bug Fixes

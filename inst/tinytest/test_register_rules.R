@@ -308,8 +308,10 @@ expect_held("", "github::codecheckers/demo", TRUE)
 expect_held("", "github::CodeCheckers/demo", TRUE)
 expect_held("", "gitlab::cdchck/group/demo", TRUE)
 expect_held("", "github::codecheckers-too/demo", FALSE)
-# an organisation without a repository in it names no repository
-expect_held("", "github::codecheckers", FALSE)
+# the organisation alone passes, as in the bot
+expect_held("", "github::codecheckers", TRUE)
+expect_held("", "gitlab::CDCHCK", TRUE)
+expect_held("github::org-a", "github::org-a", FALSE)
 expect_held("github::org-a", "github::org-a/", FALSE)
 expect_held("", "github::cdchck/demo", FALSE)
 expect_held("", "gitlab::codecheckers/demo", FALSE)

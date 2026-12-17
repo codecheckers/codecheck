@@ -208,13 +208,17 @@ for (template in cert_templates) {
 }
 # the main menu and the breadcrumbs are green, and the menu is highlighted by
 # its background alone
-# (css_rule() finds a rule by its last selector; the menu rule lists the link,
-# its hover and its focus state)
-expect_true(grepl("color: #008033", css_rule(".main-container .navbar-menu .nav-link:focus")),
-            info = "the menu is green")
-expect_true(grepl("color: #008033", css_rule(".main-container .breadcrumb-item a")))
-expect_true(grepl("text-decoration: none", css_rule(".main-container .navbar-menu .nav-link:focus")),
-            info = "no underline on the menu hover")
+# (css_rule() finds a rule by its last selector)
+expect_true(grepl("\\.navbar-menu \\.nav-link,[^{}]*\\{\\s*color: #008033", css), info = "the menu is green")
+expect_true(grepl("color: #005522", css_rule(".navbar-menu .nav-link:focus")),
+            info = "the menu is dark green on hover and focus")
+expect_true(grepl("color: #008033", css_rule(".breadcrumb-item a")))
+expect_true(grepl("color: #005522", css_rule(".breadcrumb-item a:focus")))
+expect_true(grepl("\n\\.navbar-menu \\.nav-link \\{[^}]*text-decoration: none", css),
+            info = "no underline on the menu, also not on hover")
+expect_false(grepl("underline", css_rule(".navbar-menu .nav-link:focus")))
+# one place each: the general link rule no longer has to be overridden
+expect_false(grepl("\\.main-container \\.(navbar-menu|breadcrumb-item)", css))
 
 # Previous, Next and All details are as big as View certificate: one rule gives
 # all four the same padding, label size and line height

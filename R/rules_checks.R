@@ -711,7 +711,11 @@ check_certificate_matches_reserved <- function(context) {
   if (is.null(issue)) {
     return(rule_skip(paste0("could not read register issue #", context$issue)))
   }
-  reserved <- issue_reserved_certificate(issue)
+  reserved <- tryCatch(issue_reserved_certificate(issue), error = function(e) e)
+  if (inherits(reserved, "error")) {
+    return(rule_skip(paste0("could not read what register issue #", context$issue, " reserves: ",
+                            conditionMessage(reserved))))
+  }
   if (is.na(reserved)) {
     return(rule_skip(paste0("register issue #", context$issue, " reserves no identifier")))
   }
@@ -731,6 +735,14 @@ register_github_issue <- function(number) {
   gh::gh("GET /repos/codecheckers/register/issues/{number}", number = number)
 }
 
+#' The comments of one issue of the register repository, oldest first
+#' @keywords internal
+#' @noRd
+register_github_issue_comments <- function(number) {
+  gh::gh("GET /repos/codecheckers/register/issues/{number}/comments", number = number,
+         per_page = 100, .limit = Inf)
+}
+
 #' The label names of an issue as the GitHub API returns it
 #' @keywords internal
 #' @noRd
@@ -740,21 +752,69 @@ issue_label_names <- function(issue) {
 
 #' The certificate identifier a register issue reserves, see `CC-CFG-034`
 #'
-#' The one after the last `|` of the title, `Author names | YYYY-NNN`, when the
-#' issue is labelled `id assigned`. The chekhov bot also keeps a signed record
-#' on the issue; only the bot can verify that signature, so it is not read here.
+#' As chekhov's `heldCertificate()`: the one in the bot's record on the issue, or
+#' else the one after the last `|` of the title, `Author names | YYYY-NNN`, when
+#' the issue is labelled `id assigned`.
 #'
 #' @param issue The issue as the GitHub API returns it
-#' @return The identifier, or `NA` when none is known to be reserved
+#' @return The identifier, or `NA` when none is known to be reserved. An error
+#'   when the comments or the record cannot be read.
 #' @keywords internal
 #' @noRd
 issue_reserved_certificate <- function(issue) {
+  comments <- register_github_issue_comments(issue$number)
+  recorded <- chekhov_record(comments, issue$number)$roles$certificate
+  if (has_value(recorded)) {
+    if (!is.character(recorded) || length(recorded) > 1) {
+      stop("the bot's record does not hold one identifier")
+    }
+    return(trimws(recorded))
+  }
   in_place <- "^.*\\|\\s*([0-9]{4}-[0-9]{3})\\s*$"
   if (!"id assigned" %in% tolower(issue_label_names(issue)) || !grepl(in_place, issue$title)) {
     return(NA_character_)
   }
   sub(in_place, "\\1", issue$title)
 }
+
+#' The record the chekhov bot keeps of a check, see its `internal/people/record.go`
+#'
+#' A JSON payload in an HTML comment that opens the oldest such comment by the
+#' bot. The record is signed, but the signature is not verified here: somebody
+#' with write access to the register could have edited it, as they could the
+#' title and the labels.
+#'
+#' @param comments The comments of the issue as the GitHub API returns them
+#' @param number The issue's number
+#' @return The parsed record, `NULL` without one. An error for a record that is
+#'   unreadable, of a newer format or of another check.
+#' @keywords internal
+#' @noRd
+chekhov_record <- function(comments, number) {
+  # "roles" is how the record was marked before it held the identifier
+  marker <- "^\\s*<!-- chekhov:(record|roles) "
+  for (comment in comments) {
+    if (!identical(tolower(comment$user$login), CHEKHOV_LOGIN) || !isTRUE(grepl(marker, comment$body))) next
+    payload <- sub(marker, "", sub(" -->.*$", "", comment$body))
+    record <- tryCatch(jsonlite::parse_json(payload, simplifyVector = TRUE), error = function(e) NULL)
+    if (!is.list(record)) {
+      stop("the bot's record is not readable")
+    }
+    if (!isTRUE(record$v <= 1)) {
+      stop("the bot's record has a format this version does not know")
+    }
+    if (!identical(tolower(record$check), paste0("codecheckers/register#", number))) {
+      stop("the bot's record is of another check, ", record$check)
+    }
+    return(record)
+  }
+  NULL
+}
+
+#' The GitHub account of the chekhov bot
+#' @keywords internal
+#' @noRd
+CHEKHOV_LOGIN <- "chekhovbot"
 
 #' @keywords internal
 #' @noRd
@@ -1568,7 +1628,9 @@ check_repository_in_organisation <- function(context) {
     # a deposit has no organisation to be in
     if (!type %in% c("github", "gitlab")) next
     repository <- paste0(type, "::", specs[[i]][["project"]])
-    if (in_organisation(repository, every_venue)) next
+    # the bot lets the organisation itself pass, too
+    if (in_organisation(repository, every_venue) ||
+        tolower(repository) %in% tolower(every_venue)) next
     if (is.null(context$venue_table)) {
       return(rule_skip("no venues.csv with the organisations of the venues"))
     }

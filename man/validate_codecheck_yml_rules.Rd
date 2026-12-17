@@ -34,8 +34,9 @@ an error stays an error.}
 
 \item{issue}{Number of the check's issue in codecheckers/register. When
 given, the certificate identifier is compared with the one the issue
-reserves (`CC-CFG-034`): the one at the end of its title, if the issue is
-labelled `id assigned`. Without it, that rule is skipped.
+reserves (`CC-CFG-034`): the one in the chekhov bot's record on the issue,
+whose signature is not verified, or else the one at the end of its title,
+if the issue is labelled `id assigned`. Without it, that rule is skipped.
 The rule is new in specification 2.0; for a file of version 1.0 there is a
 warning that nothing is compared.}
 }

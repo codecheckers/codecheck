@@ -443,11 +443,12 @@ source("mocks.R")
 reserving <- function(title, labels = "id assigned") {
   function(number) list(number = number, title = title, labels = lapply(labels, function(l) list(name = l)))
 }
-cfg034 <- function(certificate, get_issue, issue = 231) {
+cfg034 <- function(certificate, get_issue, issue = 231, comments = list()) {
   config <- complete
   config$certificate <- certificate
   with_mocked_codecheck(
-    list(register_github_issue = get_issue),
+    list(register_github_issue = get_issue,
+         register_github_issue_comments = function(number) comments),
     validate_codecheck_yml_rules(config, rules = "CC-CFG-034", issue = issue,
                                  stop_on_error = FALSE, quiet = TRUE))
 }
@@ -476,6 +477,45 @@ asking <- function(number) asked <<- TRUE
 expect_equal(cfg034(NULL, asking)$outcome, "skipped")
 expect_equal(cfg034("2026-032", asking, issue = NULL)$outcome, "skipped")
 expect_false(asked)
+
+# The bot's record on the issue comes before the title, as in chekhov's
+# heldCertificate(): the oldest comment by the bot that opens with the marker.
+record <- function(certificate = "2026-032", check = "codecheckers/register#231", by = "chekhovbot",
+                   kind = "record", version = 1, before = "") {
+  roles <- paste0('"handling_editor":"editor"',
+                  if (!is.null(certificate)) paste0(',"certificate":"', certificate, '"'))
+  list(user = list(login = by),
+       body = paste0(before, "<!-- chekhov:", kind, ' {"v":', version, ',"check":"', check, '","roles":{',
+                     roles, "}} -->\n<!-- chekhov:sig abc== -->\n\n**Roles on this check**"))
+}
+untitled <- reserving("A, B", character(0))
+expect_equal(cfg034("2026-032", untitled, comments = list(record()))$outcome, "ok")
+expect_equal(cfg034("2026-032", untitled, comments = list(record(kind = "roles")))$outcome, "ok")
+expect_equal(cfg034("2026-032", untitled, comments = list(record(check = "Codecheckers/Register#231")))$outcome, "ok")
+expect_equal(cfg034("2026-032", reserving("A, B | 2026-105"), comments = list(record()))$outcome, "ok",
+             info = "the record comes before the title")
+other_record <- cfg034("2026-032", reserving("A, B | 2026-032"), comments = list(record("2026-105")))
+expect_equal(other_record$outcome, "error")
+expect_true(grepl("2026-105", other_record$detail, fixed = TRUE))
+expect_equal(cfg034("2026-032", untitled, comments = list(record(), record("2026-105")))$outcome, "ok",
+             info = "the oldest record counts")
+expect_equal(cfg034("2026-032", untitled, comments = list(record(" 2026-032 ")))$outcome, "ok")
+two_recorded <- record()
+two_recorded$body <- sub('"2026-032"', '["2026-032","2026-033"]', two_recorded$body, fixed = TRUE)
+expect_equal(cfg034("2026-032", untitled, comments = list(two_recorded))$outcome, "skipped")
+# a record without an identifier leaves it to the title
+expect_equal(cfg034("2026-032", reserving("A, B | 2026-105"), comments = list(record(NULL)))$outcome, "error")
+# what is no record of the bot is not read
+for (comment in list(record("2026-105", by = "somebody"), record("2026-105", before = "> quoted "),
+                     list(user = NULL, body = "hello"), list(user = list(login = "chekhovbot"), body = NULL))) {
+  expect_equal(cfg034("2026-032", reserving("A, B | 2026-032"), comments = list(comment))$outcome, "ok")
+}
+# a record the bot would not act on decides nothing, and neither does the title
+for (comment in list(record(check = "codecheckers/register#230"), record(version = 2),
+                     list(user = list(login = "chekhovbot"), body = "<!-- chekhov:record {broken -->"),
+                     list(user = list(login = "chekhovbot"), body = '<!-- chekhov:record {"v":1'))) {
+  expect_equal(cfg034("2026-032", reserving("A, B | 2026-105"), comments = list(comment))$outcome, "skipped")
+}
 
 # several certificates are no identifier to compare, and no crash
 expect_equal(cfg034(c("2026-032", "2026-033"), reserving("A, B | 2026-032"))$outcome, "skipped")
