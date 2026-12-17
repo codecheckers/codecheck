@@ -1,12 +1,13 @@
 %YAML 1.1
 ---
-version: https://codecheck.org.uk/spec/config/1.0
+version: https://codecheck.org.uk/spec/config/2.0
 
 paper:
   title: >
     FIXME: Paper title
   authors:
     - name: FIXME
+      ORCID: 0000-0000-0000-0000
     - name: Josiah Carberry
       ORCID: 0000-0002-1825-0097
   reference: https://doi.org/FIXME
@@ -25,7 +26,7 @@ summary: >
   FIXME: Short summary of the CODECHECK certificate
 repository: https://github.com/FIXME/FIXME
 check_time: "2020-04-13 10:00:00"
-certificate: 2020-XYZ
+certificate: YYYY-NNN
 # Use the version-specific Zenodo DOI, not the "concept DOI" (which always
 # points at the latest version) - see https://zenodo.org/help/versioning
 report: https://doi.org/10.5281/zenodo.FIXME

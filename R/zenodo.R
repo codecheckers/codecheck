@@ -23,7 +23,7 @@
 #' @author Stephen Eglen
 #' @importFrom zen4R ZenodoRecord
 #' @importFrom utils askYesNo
-#' @importFrom yaml read_yaml write_yaml
+#' @importFrom yaml read_yaml
 #'
 #' @export
 get_or_create_zenodo_record <- function(zen, metadata = codecheck_metadata(getwd()), warn=TRUE, yml_file = "codecheck.yml") {
@@ -100,14 +100,7 @@ get_or_create_zenodo_record <- function(zen, metadata = codecheck_metadata(getwd
 
         if (file.exists(yml_path)) {
           tryCatch({
-            # Read current YAML
-            yaml_data <- yaml::read_yaml(yml_path)
-
-            # Update report field
-            yaml_data$report <- new_doi_url
-
-            # Write back to file
-            yaml::write_yaml(yaml_data, yml_path)
+            set_codecheck_yml_field(yml_path, "report", new_doi_url)
 
             message("\u2713 Updated codecheck.yml with Zenodo DOI: ", new_doi_url)
             message("  Remember to reload metadata after this change if needed")

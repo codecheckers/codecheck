@@ -21,7 +21,7 @@ opts_chunk$set(cache = FALSE)
 root <- find_root("codecheck.yml")
 ```
 
-```{r check_sibling_template, eval=TRUE, include=FALSE}
+```{r check_sibling_template, eval=TRUE, include=FALSE, warning=NA}
 ## Warn if codecheck.qmd is also present next to this file - having both
 ## makes it unclear which one is the canonical certificate source.
 if (file.exists(file.path(root, "codecheck", "codecheck.qmd"))) {
@@ -35,14 +35,14 @@ if (file.exists(file.path(root, "codecheck", "codecheck.qmd"))) {
 codecheck::validate_yaml_syntax(file.path(root, "codecheck.yml"))
 ```
 
-```{r check_certificate_id, eval=TRUE, include=FALSE}
+```{r check_certificate_id, eval=TRUE, include=FALSE, message=NA}
 ## Check if certificate identifier is set properly and try to update from GitHub
 ## This will check if the certificate is a placeholder and attempt to retrieve
 ## the actual certificate ID from GitHub issues matching the author names
 
 # Check if certificate is a placeholder
 yml_path <- file.path(root, "codecheck.yml")
-if (codecheck::is_placeholder_certificate(yml_path)) {
+if (codecheck::is_placeholder_certificate(yml_path, check_doi = FALSE)) {
   message("CERTIFICATE ID NOT SET")
 
   # Try to automatically retrieve and update certificate from GitHub
@@ -53,14 +53,22 @@ if (codecheck::is_placeholder_certificate(yml_path)) {
   )
 
   if (!is.null(result$certificate) && result$certificate != "") {
-    message("\n✓ Certificate found! To apply the update, run:")
+    message("\nℹ Possible match: ", result$certificate, " of register issue #", result$issue_number, ".")
+    message("If that issue is your check, set this certificate in codecheck.yml, or run:")
     message("\n  codecheck::update_certificate_from_github(apply_update = TRUE)")
-    message("\nOr manually update codecheck.yml with certificate: ", result$certificate)
   } else {
     message("\nℹ No matching certificate found in GitHub issues.")
     message("You may need to manually set the certificate identifier in codecheck.yml")
   }
 }
+```
+
+```{r check_certificate_reserved, eval=TRUE, include=FALSE, warning=NA, message=NA}
+## Warn if the certificate identifier is not reserved in the CODECHECK register,
+## because it may then be given to another check, or say which check holds it.
+## Never stops the rendering; warning=NA and message=NA show this in the
+## console, not in the certificate.
+codecheck::warn_unreserved_certificate(yml_path)
 ```
 
 ```{r codecheck_logo, echo=FALSE,results='asis'}

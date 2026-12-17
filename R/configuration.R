@@ -530,7 +530,9 @@ validate_yaml_syntax <- function(yml_file, stop_on_error = TRUE) {
 #' to find the corresponding certificate identifier.
 #'
 #' Issue titles in the register follow the format: "Author Last, Author First | YYYY-NNN"
-#' where YYYY-NNN is the certificate identifier.
+#' where YYYY-NNN is the certificate identifier. An issue matches when its title
+#' has the family name of one of the authors as a whole word. A certificate is
+#' only returned when exactly one issue matches and has one identifier.
 #'
 #' @param yml_file Path to the codecheck.yml file, or a list with codecheck metadata
 #' @param repo GitHub repository in the format "owner/repo". Defaults to "codecheckers/register"
@@ -543,6 +545,7 @@ validate_yaml_syntax <- function(yml_file, stop_on_error = TRUE) {
 #'     \item issue_number: The GitHub issue number if found, otherwise NULL
 #'     \item issue_title: The full issue title if found, otherwise NULL
 #'     \item matched_author: The author name that was matched, otherwise NULL
+#'     \item message: Which issues match, only if they do not give one certificate
 #'   }
 #'
 #' @examples
@@ -585,7 +588,8 @@ get_certificate_from_github_issue <- function(yml_file,
   }
 
   authors <- config$paper$authors
-  author_names <- sapply(authors, function(a) a$name)
+  # an author without a name is passed over
+  author_names <- as.character(unlist(lapply(authors, function(a) a$name)))
 
   # Split repo into owner and name
   repo_parts <- strsplit(repo, "/")[[1]]
@@ -600,46 +604,112 @@ get_certificate_from_github_issue <- function(yml_file,
                    state = state,
                    per_page = max_issues)
 
-  # Certificate pattern: YYYY-NNN
-  cert_pattern <- "\\d{4}-\\d{3}"
+  # The endpoint lists pull requests too
+  issues <- Filter(function(issue) is.null(issue$pull_request), issues)
+  named <- lapply(issues, function(issue) {
+    author_names[vapply(author_names, title_names_author, logical(1), title = issue$title)]
+  })
+  matching <- which(lengths(named) > 0)
 
-  # Try to match each author with issue titles
-  for (author_name in author_names) {
-    # Split author name into parts (handles "First Last" or "Last, First" formats)
-    name_parts <- strsplit(author_name, "[, ]+")[[1]]
-
-    for (issue in issues) {
-      issue_title <- issue$title
-
-      # Check if any part of the author name appears in the issue title
-      # (case-insensitive matching)
-      name_match <- any(sapply(name_parts, function(part) {
-        grepl(part, issue_title, ignore.case = TRUE)
-      }))
-
-      if (name_match) {
-        # Extract certificate identifier from title
-        cert_match <- regmatches(issue_title, regexpr(cert_pattern, issue_title))
-
-        if (length(cert_match) > 0) {
-          return(list(
-            certificate = cert_match[1],
-            issue_number = issue$number,
-            issue_title = issue_title,
-            matched_author = author_name
-          ))
-        }
-      }
+  # The only issue of these authors, with one identifier. An issue without one
+  # counts as well: it may be this check's, and the identifier in another
+  # issue another check's. A range is of a group, and does not say which.
+  if (length(matching) == 1) {
+    issue <- issues[[matching]]
+    certificate <- title_certificate_ids(issue$title)
+    if (length(certificate) == 1) {
+      return(list(
+        certificate = certificate,
+        issue_number = issue$number,
+        issue_title = issue$title,
+        matched_author = named[[matching]][1]
+      ))
     }
   }
 
-  # No match found
-  return(list(
-    certificate = NULL,
-    issue_number = NULL,
-    issue_title = NULL,
-    matched_author = NULL
-  ))
+  no_match <- list(certificate = NULL, issue_number = NULL, issue_title = NULL,
+                   matched_author = NULL)
+  if (length(matching) > 0) {
+    described <- vapply(issues[matching], function(issue) paste0("#", issue$number, " ", issue$title),
+                        character(1))
+    no_match$message <- paste("not exactly one issue with one identifier matches:",
+                              paste(described, collapse = "; "))
+  }
+  no_match
+}
+
+#' Whether an issue title names an author, by the family name as a whole word
+#'
+#' The family name is what comes before a comma, or else the last part of the
+#' name, without a suffix such as "Jr". If that is a single letter or an initial,
+#' nothing matches: what is before it may be the family name ("Doe J.") or a
+#' given name ("Jane D."), and given names match too many titles.
+#' `split_person_name()` does not read suffixes and names of one part.
+#'
+#' @param author The name, as "Jane Doe", "J. Doe" or "Doe, Jane"
+#' @keywords internal
+#' @noRd
+title_names_author <- function(author, title) {
+  family <- trimws(sub(",.*$", "", author))
+  if (!grepl(",", author)) {
+    family <- sub("\\s+(jr|sr|ii|iii|iv)\\.?$", "", family, ignore.case = TRUE)
+    family <- sub("^.*\\s", "", family)
+  }
+  if (nchar(family) < 2 || endsWith(family, ".")) {
+    return(FALSE)
+  }
+  grepl(paste0("(*UCP)(?<![\\p{L}-])\\Q", family, "\\E(?![\\p{L}-])"), title,
+        ignore.case = TRUE, perl = TRUE)
+}
+
+#' Set one top-level field of a `codecheck.yml` to a single value
+#'
+#' Edits the text instead of writing the parsed file back, which would lose the
+#' YAML directive, the `---` marker (`CC-CFG-002`) and all comments.
+#'
+#' @param field Name of the field, added at the end when the file does not have it
+#' @param value The value, a string that needs no quotes in YAML
+#' @return Nothing; an error, and the file unchanged, when replacing the line
+#'   would not set the field or would change anything else
+#' @keywords internal
+#' @noRd
+set_codecheck_yml_field <- function(yml_file, field, value) {
+  text <- rawToChar(readBin(yml_file, "raw", file.size(yml_file)))
+  Encoding(text) <- "UTF-8"
+  # keep the line endings and a byte order mark
+  eol <- if (grepl("\r\n", text, fixed = TRUE)) "\r\n" else "\n"
+  bom <- if (startsWith(text, "\ufeff")) "\ufeff" else ""
+  lines <- strsplit(substring(text, nchar(bom) + 1), "\r?\n")[[1]]
+  parse <- function(lines) yaml::yaml.load(paste0(lines, "\n", collapse = ""))
+
+  expected <- parse(lines)
+  expected[[field]] <- value
+
+  line <- paste0(field, ": ", value)
+  node <- grep(paste0("^[\"']?", field, "[\"']?\\s*:"), lines)
+  if (length(node) == 0) {
+    end <- match("...", lines, nomatch = length(lines) + 1)
+    lines <- append(lines, line, after = end - 1)
+  } else {
+    node <- node[1]
+    comment <- regmatches(lines[node], regexpr("\\s+#.*$", lines[node]))
+    lines[node] <- paste0(line, comment)
+    # the old value may go on below, indented or as a list, with blank lines
+    below <- seq_along(lines) > node
+    ends <- which(below & grepl("^[^ \t-]|^---", lines))
+    value_lines <- which(below & grepl("^[ \t]+\\S|^- ", lines))
+    value_lines <- value_lines[value_lines < min(ends, length(lines) + 1)]
+    if (length(value_lines) > 0) {
+      lines <- lines[-seq(node + 1, max(value_lines))]
+    }
+  }
+
+  written <- tryCatch(parse(lines), error = function(e) NULL)
+  if (!identical(written[names(expected)], expected)) {
+    stop("could not set only the ", field, " in ", yml_file)
+  }
+  text <- enc2utf8(paste0(bom, paste0(lines, eol, collapse = "")))
+  writeBin(charToRaw(text), yml_file)
 }
 
 #' The rules `validate_codecheck_yml()` enforces

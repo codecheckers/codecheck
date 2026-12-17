@@ -6,6 +6,9 @@
 * `register_check()` no longer stops at such a repository: `check_repository_org()` and `CONFIG$ALLOWED_REPO_ORGS` are gone, and a venue's further organisations are listed in the `organisations` column of `venues.csv`.
 * `validate_codecheck_yml_rules()` has a new argument `issue`, the check's register issue, to compare the certificate identifier with the one reserved there (`CC-CFG-034`, register#231).
 * `register_check()` makes this comparison for every entry with an issue and stops at a mismatch once all entries are checked; the identifier is read from the chekhov bot's record on the issue or else from its title.
+* New `warn_unreserved_certificate()` warns when the certificate identifier in `codecheck.yml` is not reserved and may be given to another check, or names the check that holds it; the certificate templates call it at every render (register#231).
+* `create_codecheck_files()` creates a `codecheck.yml` that declares version 2.0 of the specification, so that all current rules apply to it.
+* `complete_codecheck_yml()` adds the specification version that applies to the file, the newest unless the check is older, no longer always 1.0.
 * The organisations for the checks of every venue are the setting `CONFIG$CODECHECK_ORGANISATIONS`, also for the Zenodo policy check, which had them hardcoded.
 
 ## Bug Fixes
@@ -15,6 +18,9 @@
 * A `codecheck.yml` with several values for `certificate`, `report`, `version` or `paper.reference` fails a rule (`CC-CFG-026`, `CC-CFG-011`, `CC-CFG-015`, `CC-CFG-027`) instead of stopping the validation with an R error.
 * The rules, redirect and 404 pages have their text size back, and the statistics page its smaller cards and numbers, as before Bootstrap 5 (register#260).
 * Links with a style of their own keep it, e.g. the cards of the statistics page, and the line above the footer is solid green again (register#260).
+* `get_certificate_from_github_issue()` matches the authors' family names as whole words, no longer any initial or given name, and returns a certificate only when exactly one issue matches.
+* `update_certificate_from_github()` and `get_or_create_zenodo_record()` change only the certificate or the report DOI in `codecheck.yml` and keep the `---` marker and the comments.
+* The hints of the certificate templates about a missing certificate identifier, and the warning about having both `codecheck.Rmd` and `codecheck.qmd`, show in the console when rendering.
 * The Wikibase's example queries say that a checked work is a preprint by the Crossref or DataCite record of its DOI, no longer by the register.
 
 # codecheck 0.38.0

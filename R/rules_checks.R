@@ -750,6 +750,11 @@ issue_label_names <- function(issue) {
   vapply(issue$labels, function(l) as.character(l$name), character(1))
 }
 
+#' The label of a register issue whose title reserves a certificate identifier
+#' @keywords internal
+#' @noRd
+ID_ASSIGNED_LABEL <- "id assigned"
+
 #' The certificate identifier a register issue reserves, see `CC-CFG-034`
 #'
 #' As chekhov's `heldCertificate()`: the one in the bot's record on the issue, or
@@ -771,7 +776,7 @@ issue_reserved_certificate <- function(issue) {
     return(trimws(recorded))
   }
   in_place <- "^.*\\|\\s*([0-9]{4}-[0-9]{3})\\s*$"
-  if (!"id assigned" %in% tolower(issue_label_names(issue)) || !grepl(in_place, issue$title)) {
+  if (!ID_ASSIGNED_LABEL %in% tolower(issue_label_names(issue)) || !grepl(in_place, issue$title)) {
     return(NA_character_)
   }
   sub(in_place, "\\1", issue$title)
@@ -1709,13 +1714,14 @@ context_register_issues <- function(context) {
 #' All issues of the register repository, without its pull requests
 #'
 #' @param repo GitHub repository as "owner/name"
+#' @param ... Further arguments of `gh::gh()`, e.g. `labels` to filter by
 #' @return A data frame of issue `number` and `title`, and a list column
 #'   `labels` of each issue's label names, read by `CC-REG-008`.
 #' @keywords internal
 #' @noRd
-register_github_issues <- function(repo = "codecheckers/register") {
+register_github_issues <- function(repo = "codecheckers/register", ...) {
   issues <- gh::gh("GET /repos/{repo}/issues", repo = repo, state = "all",
-                   per_page = 100, .limit = Inf)
+                   per_page = 100, .limit = Inf, ...)
   # the endpoint lists pull requests too, but an Issue number must be an issue
   issues <- Filter(function(i) is.null(i$pull_request), issues)
   result <- data.frame(number = vapply(issues, function(i) as.integer(i$number), integer(1)),

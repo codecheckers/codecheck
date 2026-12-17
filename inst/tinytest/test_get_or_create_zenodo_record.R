@@ -434,3 +434,38 @@ expect_true(grepl("^https://doi\\.org/10\\.5281/zenodo\\.\\d{7,}$", metadata13_a
             info = "Updated DOI should have correct full URL format")
 
 unlink(test_dir13, recursive = TRUE)
+
+# Test 14: only the line of the report changes ----
+# the YAML directive, the document marker and the comments of the template stay
+yml_path14 <- tempfile(fileext = ".yml")
+update_report <- function(lines) {
+  writeLines(lines, yml_path14)
+  record <- suppressMessages(codecheck::get_or_create_zenodo_record(
+    create_mock_zenodo_manager(), yaml::read_yaml(yml_path14), warn = FALSE, yml_file = yml_path14))
+  list(lines = readLines(yml_path14),
+       report = paste0("report: https://doi.org/", record$metadata$prereserve_doi$doi))
+}
+template14 <- readLines(system.file("extdata", "templates", "codecheck.yml", package = "codecheck"))
+updated14 <- update_report(template14)
+expect_equal(updated14$lines, sub("^report: .*$", updated14$report, template14))
+
+# without the node it is added
+without14 <- template14[!grepl("^report:", template14)]
+updated14 <- update_report(without14)
+expect_equal(updated14$lines, c(without14, updated14$report))
+
+# also when the value is on the lines below, or the key has quotes
+for (report14 in list(c("report: >", "  https://doi.org/10.5281/zenodo.FIXME"),
+                      c("report:", "- https://doi.org/10.5281/zenodo.FIXME"),
+                      "\"report\": https://doi.org/10.5281/zenodo.FIXME",
+                      "report : https://doi.org/10.5281/zenodo.FIXME")) {
+  updated14 <- update_report(c("---", report14, "", "# the source", "source: S"))
+  expect_equal(updated14$lines, c("---", updated14$report, "", "# the source", "source: S"),
+               info = report14[1])
+}
+
+# a file without lines of its own for the fields stays, with a warning that has the DOI
+elsewhere14 <- c("---", "{report: FIXME, source: S}")
+expect_warning(updated14 <- update_report(elsewhere14), pattern = "manually add this DOI.*zenodo\\.[0-9]+")
+expect_equal(updated14$lines, elsewhere14)
+unlink(yml_path14)
