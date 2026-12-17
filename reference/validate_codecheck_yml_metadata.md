@@ -59,10 +59,10 @@ Retrieves what OpenAlex knows about the paper's DOI and compares it with
 the local codecheck.yml metadata: whether the reference resolves, the
 title, the number of authors, their names and their ORCIDs. These are
 the rules \`CC-MET-004\` to \`CC-MET-008\`, run through
-\[validate_codecheck_yml_rules()\] together with the two rules they
-depend on, \`CC-CFG-016\` paper-present and \`CC-CFG-021\`
-paper-reference, and reported at the severity the rule file of the
-declared specification version gives them.
+\[validate_codecheck_yml_rules()\] together with the rules they depend
+on, \`CC-CFG-016\` paper-present, \`CC-CFG-021\` paper-reference and
+\`CC-CFG-027\` reference-is-url, and reported at the severity the rule
+file of the declared specification version gives them.
 
 A record that cannot be retrieved, because the API is unreachable or
 rate limited, makes the comparisons skip. It never fails the validation.

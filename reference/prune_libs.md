@@ -40,8 +40,8 @@ names, invisibly
 
 ## Details
 
-The libraries managed by \[setup_external_libraries()\] (Bootstrap, Font
-Awesome, Academicons) and the package's own JavaScript, copied by
+The libraries managed by \[setup_external_libraries()\] (Font Awesome,
+Academicons) and the package's own JavaScript, copied by
 \[copy_package_javascript()\] into \`docs/libs/codecheck\`, are always
 kept, since their presence is intentional regardless of whether the
 current HTML output happens to link to every file inside them.

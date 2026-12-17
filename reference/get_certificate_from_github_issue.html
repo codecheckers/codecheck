@@ -85,11 +85,14 @@ to find the corresponding certificate identifier.</p>
 <li><p>issue_number: The GitHub issue number if found, otherwise NULL</p></li>
 <li><p>issue_title: The full issue title if found, otherwise NULL</p></li>
 <li><p>matched_author: The author name that was matched, otherwise NULL</p></li>
+<li><p>message: Which issues match, only if they do not give one certificate</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Issue titles in the register follow the format: "Author Last, Author First | YYYY-NNN"
-where YYYY-NNN is the certificate identifier.</p>
+where YYYY-NNN is the certificate identifier. An issue matches when its title
+has the family name of one of the authors as a whole word. A certificate is
+only returned when exactly one issue matches and has one identifier.</p>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

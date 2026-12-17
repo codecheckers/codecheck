@@ -40,6 +40,37 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="codecheck-development-version">codecheck (development version)<a class="anchor" aria-label="anchor" href="#codecheck-development-version"></a></h2>
+<div class="section level3">
+<h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/validate_register_rules.html">validate_register_rules()</a></code>, and with it <code><a href="../reference/register_check.html">register_check()</a></code>, warns about a GitHub or GitLab repository outside <code>codecheckers</code>, <code>cdchck</code> and the organisations that <code>venues.csv</code> lists for the venue (<code>CC-REG-009</code>, codecheckers/chekhov#76).</li>
+<li>
+<code><a href="../reference/register_check.html">register_check()</a></code> no longer stops at such a repository: <code>check_repository_org()</code> and <code>CONFIG$ALLOWED_REPO_ORGS</code> are gone, and a venue’s further organisations are listed in the <code>organisations</code> column of <code>venues.csv</code>.</li>
+<li>
+<code><a href="../reference/validate_codecheck_yml_rules.html">validate_codecheck_yml_rules()</a></code> has a new argument <code>issue</code>, the check’s register issue, to compare the certificate identifier with the one reserved there (<code>CC-CFG-034</code>, register#231).</li>
+<li>
+<code><a href="../reference/register_check.html">register_check()</a></code> makes this comparison for every entry with an issue and stops at a mismatch once all entries are checked; the identifier is read from the chekhov bot’s record on the issue or else from its title.</li>
+<li>New <code><a href="../reference/warn_unreserved_certificate.html">warn_unreserved_certificate()</a></code> warns when the certificate identifier in <code>codecheck.yml</code> is not reserved and may be given to another check, or names the check that holds it; the certificate templates call it at every render (register#231).</li>
+<li>
+<code><a href="../reference/create_codecheck_files.html">create_codecheck_files()</a></code> creates a <code>codecheck.yml</code> that declares version 2.0 of the specification, so that all current rules apply to it.</li>
+<li>
+<code><a href="../reference/complete_codecheck_yml.html">complete_codecheck_yml()</a></code> adds the specification version that applies to the file, the newest unless the check is older, no longer always 1.0.</li>
+<li>The organisations for the checks of every venue are the setting <code>CONFIG$CODECHECK_ORGANISATIONS</code>, also for the Zenodo policy check, which had them hardcoded.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>The footer links are green again, like the main menu and the breadcrumbs.</li>
+<li>The links to a repository with a directory, e.g. <code>github::reproducible-agile/reviews-2026|reports/007</code>, open that directory instead of a page that does not exist, on certificate pages and in the JSON and CSV files.</li>
+<li>A <code>codecheck.yml</code> with several values for <code>certificate</code>, <code>report</code>, <code>version</code> or <code>paper.reference</code> fails a rule (<code>CC-CFG-026</code>, <code>CC-CFG-011</code>, <code>CC-CFG-015</code>, <code>CC-CFG-027</code>) instead of stopping the validation with an R error.</li>
+<li>The rules, redirect and 404 pages have their text size back, and the statistics page its smaller cards and numbers, as before Bootstrap 5 (register#260).</li>
+<li>Links with a style of their own keep it, e.g. the cards of the statistics page, and the line above the footer is solid green again (register#260).</li>
+<li>
+<code><a href="../reference/get_certificate_from_github_issue.html">get_certificate_from_github_issue()</a></code> matches the authors’ family names as whole words, no longer any initial or given name, and returns a certificate only when exactly one issue matches.</li>
+<li>
+<code><a href="../reference/update_certificate_from_github.html">update_certificate_from_github()</a></code> and <code><a href="../reference/get_or_create_zenodo_record.html">get_or_create_zenodo_record()</a></code> change only the certificate or the report DOI in <code>codecheck.yml</code> and keep the <code>---</code> marker and the comments.</li>
+<li>The hints of the certificate templates about a missing certificate identifier, and the warning about having both <code>codecheck.Rmd</code> and <code>codecheck.qmd</code>, show in the console when rendering.</li>
+<li>The Wikibase’s example queries say that a checked work is a preprint by the Crossref or DataCite record of its DOI, no longer by the register.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.38.0" id="codecheck-0380">codecheck 0.38.0<a class="anchor" aria-label="anchor" href="#codecheck-0380"></a></h2>
@@ -519,7 +550,7 @@
 <code><a href="../reference/register_check.html">register_check()</a></code> now checks the register newest-first by default (closes codecheckers/codecheck#79). Pass <code>from = 1, to = nrow(register)</code> for the previous oldest-first order.</li>
 <li>
 <code><a href="../reference/register_check.html">register_check()</a></code> now also checks the checked repository itself: organisation/group membership, archived status, CODECHECK badge, license, and <code>codecheck</code> topic tag (closes codecheckers/codecheck#25, <a href="https://github.com/codecheckers/codecheck/issues/75" class="external-link">#75</a>, <a href="https://github.com/codecheckers/codecheck/issues/14" class="external-link">#14</a>).</li>
-<li>The allowed GitHub organisations/GitLab groups for <code><a href="../reference/check_repository_org.html">check_repository_org()</a></code> are now configurable via <code>CONFIG$ALLOWED_REPO_ORGS</code>; <code>github.com/reproducible-agile</code> was added to the default list.</li>
+<li>The allowed GitHub organisations/GitLab groups for <code>check_repository_org()</code> are now configurable via <code>CONFIG$ALLOWED_REPO_ORGS</code>; <code>github.com/reproducible-agile</code> was added to the default list.</li>
 <li>
 <code><a href="../reference/validate_codecheck_yml.html">validate_codecheck_yml()</a></code> now checks that <code>codecheck.yml</code> is valid UTF-8, starts with the YAML document marker, and has at least one <code>codechecker</code> entry; <code><a href="../reference/register_check.html">register_check()</a></code> now rejects a register containing duplicate certificate IDs (closes codecheckers/codecheck#9).</li>
 <li>

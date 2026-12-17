@@ -86,14 +86,17 @@
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>**Note**: The validation of `codecheck.yml` files happens in function `validate_codecheck_yml()`.
-The rules about the register as a whole - identifier sequence, venue types
-and venues - are run first with [validate_register_rules()]; a rule failed at
-severity error stops the check once every entry has been checked.
+The rules about the register as a whole - identifier sequence, venue types,
+venues and the organisations of the repositories - are run first with
+[validate_register_rules()]; a rule failed at severity error stops the check
+once every entry has been checked. So does a `codecheck.yml` whose certificate
+identifier is not the one reserved in the row's `Issue` (`CC-CFG-034`, from
+specification 2.0 on).
 Certificate IDs must also be unique across the whole register; this is checked
 once up front, over all rows, before any per-entry checks run.</p>
-<p>Also checks the checked repository itself: organisation membership
-(`check_repository_org()`), archived status (`check_repository_archived()`),
-CODECHECK badge presence (`check_repository_badge()`), license presence
+<p>Also checks the checked repository itself: archived status
+(`check_repository_archived()`), CODECHECK badge presence
+(`check_repository_badge()`), license presence
 (`check_repository_license()`) and the `codecheck` topic tag
 (`check_repository_topic()`).</p>
 <p>By default entries are checked newest-first (`from` defaults to the last

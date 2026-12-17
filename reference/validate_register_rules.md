@@ -4,12 +4,16 @@ Runs the rules about the register as a whole, rather than about one
 \`codecheck.yml\`: that certificate identifiers continue their year's
 sequence (\`CC-REG-002\`), that every \`Type\` is one of the four venue
 types (\`CC-REG-004\`), that every \`Venue\` is listed in \`venues.csv\`
-(\`CC-REG-005\`), and that every \`Issue\` number is an issue of
+(\`CC-REG-005\`), that every \`Issue\` number is an issue of
 codecheckers/register (\`CC-REG-006\`) whose title carries the
 certificate identifier (\`CC-REG-007\`) and whose labels name the row's
-\`Type\` and \`Venue\` (\`CC-REG-008\`). Severities come from the rule
-file, as for \[validate_codecheck_yml_rules()\]. \[register_check()\]
-runs this first.
+\`Type\` and \`Venue\` (\`CC-REG-008\`), and that every GitHub or GitLab
+repository is in the \`codecheckers\` organisation, the \`cdchck\` group
+(the setting \`CONFIG\$CODECHECK_ORGANISATIONS\`) or an organisation
+that the \`organisations\` column of \`venues.csv\` lists for the row's
+\`Venue\` (\`CC-REG-009\`). Severities come from the rule file, as for
+\[validate_codecheck_yml_rules()\]. \[register_check()\] runs this
+first.
 
 ## Usage
 
@@ -34,7 +38,8 @@ validate_register_rules(
 - venues_file:
 
   Path to \`venues.csv\`. When it does not exist, \`CC-REG-005\` is
-  skipped.
+  skipped, and so is \`CC-REG-009\` if a repository is outside
+  \`codecheckers\` and \`cdchck\`.
 
 - spec_version:
 

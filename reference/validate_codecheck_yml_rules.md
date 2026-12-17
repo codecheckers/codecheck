@@ -14,7 +14,8 @@ validate_codecheck_yml_rules(
   rules = NULL,
   strict = FALSE,
   stop_on_error = TRUE,
-  quiet = FALSE
+  quiet = FALSE,
+  issue = NULL
 )
 ```
 
@@ -49,6 +50,16 @@ validate_codecheck_yml_rules(
 
   Do not print the per-rule report.
 
+- issue:
+
+  Number of the check's issue in codecheckers/register. When given, the
+  certificate identifier is compared with the one the issue reserves
+  (\`CC-CFG-034\`): the one in the chekhov bot's record on the issue,
+  whose signature is not verified, or else the one at the end of its
+  title, if the issue is labelled \`id assigned\`. Without it, that rule
+  is skipped. The rule is new in specification 2.0; for a file of
+  version 1.0 there is a warning that nothing is compared.
+
 ## Value
 
 Invisibly, a data frame with one row per rule and the columns \`id\`,
@@ -79,5 +90,6 @@ counts as a failed check.
 if (FALSE) { # \dontrun{
 validate_codecheck_yml_rules("codecheck.yml")
 validate_codecheck_yml_rules("codecheck.yml", spec_version = "1.0")
+validate_codecheck_yml_rules("codecheck.yml", issue = 231)
 } # }
 ```

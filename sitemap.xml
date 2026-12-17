@@ -68,8 +68,6 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_report_hyperlinks_reg.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_report_links.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_repository_hyperlink.html</loc></url>
-<url><loc>http://codecheck.org.uk/codecheck/reference/add_repository_links_csv.html</loc></url>
-<url><loc>http://codecheck.org.uk/codecheck/reference/add_repository_links_json.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_sortable_th_attributes.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_venue_hyperlinks_reg.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/add_venue_type_hyperlinks_non_reg.html</loc></url>
@@ -114,7 +112,6 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_repository_archived.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_repository_badge.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_repository_license.html</loc></url>
-<url><loc>http://codecheck.org.uk/codecheck/reference/check_repository_org.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_repository_topic.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_researchequals_record.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/check_time_has_time_of_day.html</loc></url>
@@ -533,6 +530,7 @@
 <url><loc>http://codecheck.org.uk/codecheck/reference/venue_type_color.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/verify_wikidata_export.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/warn_if_pdf_reference.html</loc></url>
+<url><loc>http://codecheck.org.uk/codecheck/reference/warn_unreserved_certificate.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/wikibase_about_wikitext.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/wikibase_certificates_wikitext.html</loc></url>
 <url><loc>http://codecheck.org.uk/codecheck/reference/wikibase_claims.html</loc></url>

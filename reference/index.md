@@ -68,14 +68,6 @@
   : Replaces a placeholder in Markdown content with a hyperlink to the
   repository, based on the repository type (e.g., GitHub, OSF, GitLab).
 
-- [`add_repository_links_csv()`](http://codecheck.org.uk/codecheck/reference/add_repository_links_csv.md)
-  : Function for adding repository links in the register table for CSV
-  files.
-
-- [`add_repository_links_json()`](http://codecheck.org.uk/codecheck/reference/add_repository_links_json.md)
-  : Function for adding repository links in the register table for the
-  creation of the json file.
-
 - [`add_sortable_th_attributes()`](http://codecheck.org.uk/codecheck/reference/add_sortable_th_attributes.md)
   : Adds data-sort hints to \<th\> cells so stupidtable.js (see
   table-sort-init.js) knows which columns are sortable and how to
@@ -146,9 +138,6 @@
 
 - [`check_repository_license()`](http://codecheck.org.uk/codecheck/reference/check_repository_license.md)
   : Check that a repository has a license
-
-- [`check_repository_org()`](http://codecheck.org.uk/codecheck/reference/check_repository_org.md)
-  : Check that a repository is in an allowed organisation/group
 
 - [`check_repository_topic()`](http://codecheck.org.uk/codecheck/reference/check_repository_topic.md)
   : Check that a repository advertises the "codecheck" topic tag
@@ -808,6 +797,9 @@
 
 - [`verify_wikidata_export()`](http://codecheck.org.uk/codecheck/reference/verify_wikidata_export.md)
   : Check what actually arrived on Wikidata
+
+- [`warn_unreserved_certificate()`](http://codecheck.org.uk/codecheck/reference/warn_unreserved_certificate.md)
+  : Warn about a certificate identifier that is not reserved
 
 - [`wikidata_creates()`](http://codecheck.org.uk/codecheck/reference/wikidata_creates.md)
   : Whether the export may create this kind of entity on a target

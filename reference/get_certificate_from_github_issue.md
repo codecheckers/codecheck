@@ -48,10 +48,15 @@ A list with the following elements:
 
 - matched_author: The author name that was matched, otherwise NULL
 
+- message: Which issues match, only if they do not give one certificate
+
 ## Details
 
 Issue titles in the register follow the format: "Author Last, Author
-First \| YYYY-NNN" where YYYY-NNN is the certificate identifier.
+First \| YYYY-NNN" where YYYY-NNN is the certificate identifier. An
+issue matches when its title has the family name of one of the authors
+as a whole word. A certificate is only returned when exactly one issue
+matches and has one identifier.
 
 ## Author
 

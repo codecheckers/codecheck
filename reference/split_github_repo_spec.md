@@ -20,4 +20,5 @@ split_github_repo_spec(x)
 
 ## Value
 
-a named list with \`org\` and \`repo\`
+a named list with \`org\`, \`repo\` and \`path\`, which is \`""\`
+without a sub-path
